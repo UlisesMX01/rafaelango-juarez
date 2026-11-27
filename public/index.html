@@ -79,6 +79,15 @@ body.touch #keys{display:none}
 #plist .row button{min-height:40px;padding:6px 14px}
 #start .fine{font-size:12px;opacity:.75;margin-top:12px}
 @media(max-width:600px){#start .wrap{grid-template-columns:1fr}#start svg.hero{max-width:220px;margin:0 auto}#start{align-items:flex-start;background:linear-gradient(180deg,#f7b45a 0%,#e07a3f 24%,#7a3a2a 40%,#17351f 41%,#0f2516 100%)}}
+#misov{position:fixed;inset:0;z-index:16;background:rgba(10,20,14,.95);display:none;flex-direction:column;align-items:center;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
+#misov .mhead{width:min(100%,620px);display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+#misov h2{font:400 26px Rye,serif;color:var(--gold);margin:0}
+#misov .mhead button,#mlist .go{font:600 15px 'Work Sans';background:var(--gold);color:#2a1a05;border:0;border-radius:22px;padding:8px 18px;min-height:44px;cursor:pointer}
+#mlist{width:min(100%,620px);display:grid;gap:10px}
+#mlist .mc{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
+#mlist .mc h3{margin:0;font:400 18px Rye,serif;color:var(--cream)}#mlist .mc p{margin:0;font-size:14px;opacity:.9;grid-column:1}
+#mlist .mc .meta{font-size:13px;color:var(--gold);font-weight:600;grid-column:1}#mlist .mc .go{grid-row:1/span 3;grid-column:2}
+#mlist .mc.on{outline:2px solid var(--gold)}
 #mapov{position:fixed;inset:0;z-index:15;background:rgba(10,20,14,.94);display:none;align-items:center;justify-content:flex-start;flex-direction:column;gap:10px;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
 #mapov canvas{max-width:100%;flex:none;border-radius:12px;border:3px solid var(--gold)}
 #mapov button{font:600 15px 'Work Sans';background:var(--gold);color:#2a1a05;border:0;border-radius:24px;padding:10px 22px;min-height:44px}
@@ -95,13 +104,15 @@ body.touch #keys{display:none}
 <div id="joy"><i></i></div>
 <div class="hud" id="br">
   <button class="btn" id="act" type="button">Montar</button>
+  <button class="btn" id="bMis" type="button"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Misiones</button>
   <button class="btn" id="bRun" type="button"><svg viewBox="0 0 24 24"><path d="M13 4l-2 6h6l-8 10 2-7H5z"/></svg>Correr</button>
   <button class="btn" id="bCall" type="button"><svg viewBox="0 0 24 24"><path d="M4 12h9a4 4 0 1 0 0-1"/><path d="M17 8l3-3M18 12h3M17 16l3 3"/></svg>Caballo</button>
   <button class="btn" id="bRain" type="button"><svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1 3.5 3.5 0 0 1 0 7z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>Lluvia</button>
   <button class="btn" id="bMap" type="button"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
 </div>
-<div class="hud" id="keys">WASD mover · Shift correr · E montar/bajar · H llamar caballo · M mapa · L lluvia · arrastra para mirar</div>
+<div class="hud" id="keys">WASD mover · N misiones · Shift correr · E montar/bajar · H llamar caballo · M mapa · L lluvia · arrastra para mirar</div>
 
+<div id="misov" role="dialog" aria-label="Misiones"><div class="mhead"><h2>Misiones</h2><button id="closeMis" type="button">Cerrar</button></div><div id="mlist"></div></div>
 <div id="mapov"><button id="closeMap" type="button">Cerrar mapa</button><canvas id="bigmap"></canvas><div id="plist"></div></div>
 
 <div id="start">
@@ -632,7 +643,7 @@ function updateMissions(dt){
 // ---------- input
 const keys={};
 addEventListener('keydown',e=>{if(!playing)return;keys[e.code]=true;
-  if(e.code==='KeyE')doAction();if(e.code==='KeyH')callHorse();if(e.code==='KeyM')toggleMap();if(e.code==='KeyL')toggleRain();if(e.code==='Escape'&&mapOpen)toggleMap()});
+  if(e.code==='KeyE')doAction();if(e.code==='KeyH')callHorse();if(e.code==='KeyM')toggleMap();if(e.code==='KeyN'||(e.code==='Escape'&&misOpen))toggleMis();if(e.code==='KeyL')toggleRain();if(e.code==='Escape'&&mapOpen)toggleMap()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 const joy={x:0,y:0,id:null,cx:0,cy:0},drag={id:null,x:0,y:0},joyEl=$('joy'),knob=joyEl.querySelector('i');
 canvas.addEventListener('pointerdown',e=>{if(!playing)return;
@@ -645,7 +656,7 @@ canvas.addEventListener('pointermove',e=>{
 const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;knob.style.transform='';joyEl.style.left='';joyEl.style.top='';joyEl.style.bottom=''}if(e.pointerId===drag.id)drag.id=null};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});
-tap('act',doAction);tap('bCall',callHorse);tap('bRain',toggleRain);tap('bMap',toggleMap);tap('bRun',()=>{P.run=!P.run;$('bRun').classList.toggle('on',P.run)});
+tap('act',doAction);tap('bMis',toggleMis);$('closeMis').addEventListener('click',toggleMis);tap('bCall',callHorse);tap('bRain',toggleRain);tap('bMap',toggleMap);tap('bRun',()=>{P.run=!P.run;$('bRun').classList.toggle('on',P.run)});
 $('closeMap').addEventListener('click',toggleMap);$('online').addEventListener('click',e=>{e.stopPropagation();toggleMap()});$('mini').addEventListener('click',toggleMap);
 function input(){let x=joy.x,y=joy.y;
   if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;if(keys.KeyW||keys.ArrowUp)y-=1;if(keys.KeyS||keys.ArrowDown)y+=1;
@@ -776,6 +787,30 @@ function drawMini(){const c=$('mini'),g=c.getContext('2d'),W=c.width,a=actor(),[
   for(const e of MP.peers.values())if(e.vis)dot(g,...w2(e.x,e.z),4.5,'#5fd3e8','#fff');
   g.rotate(-P.h);g.beginPath();g.moveTo(0,8);g.lineTo(5,-5);g.lineTo(0,-2);g.lineTo(-5,-5);g.closePath();g.fillStyle='#f2a516';g.fill();g.strokeStyle='#2a1a05';g.lineWidth=1.5;g.stroke();g.restore()}
 let mapOpen=false;
+const MINFO={cabalgata:['Cabalga con 36 jinetes por las calles del pueblo, de ida y vuelta al parque. Necesitas tu caballo.','Hasta $220'],
+  cafe:['Lleva un costal de café del Palacio Municipal a la Estación Juárez antes de que se acabe el tiempo.','$90 + propina'],
+  flores:['Lleva un ramo de cempasúchil de la florería al Panteón, contra reloj.','$110 + propina'],
+  arreo:['Arrea las 6 vacas del rancho ganadero hasta meterlas al corral.','$120 a $260'],
+  becerros:['Se escaparon 5 becerros al monte. Encuéntralos y tráelos al corral.','$250 a $450'],
+  jaripeo:['Súbete al toro en el ruedo y aguanta 8 segundos sin caerte.','$180'],
+  lazo:['A caballo en el ruedo, laza 3 becerros en 100 segundos.','$180 o más']};
+let misOpen=false;
+function toggleMis(){misOpen=!misOpen;$('misov').style.display=misOpen?'flex':'none';if(misOpen)renderMis()}
+function renderMis(){const el=$('mlist');el.textContent='';const a=actor();
+  const list=markers.map(m=>({m,d:Math.hypot(a.x-m.x,a.z-m.z)})).sort((x,y)=>x.d-y.d);
+  for(const{m,d}of list){const card=document.createElement('div');card.className='mc'+(active&&active.m===m?' on':'');
+    const h=document.createElement('h3');h.textContent=m.name;const inf=MINFO[m.id]||['',''];const pp=document.createElement('p');pp.textContent=inf[0];
+    const meta=document.createElement('div');meta.className='meta';meta.textContent=active&&active.m===m?'En curso':`${inf[1]} · ${d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km'}`;
+    const b=document.createElement('button');b.type='button';b.className='go';
+    if(active&&active.m===m){b.textContent='Cancelar';b.addEventListener('click',()=>{endMission(false,'Misión cancelada');toggleMis()})}
+    else{b.textContent='Ir';b.disabled=!!active||P.mode==='bull';if(b.disabled)b.style.opacity=.5;b.addEventListener('click',()=>goMission(m))}
+    card.append(h,b,pp,meta);el.append(card)}
+  if(active){const n=document.createElement('p');n.style.cssText='font-size:13px;opacity:.8;margin:4px 0 0';n.textContent='Termina o cancela la misión en curso para ir a otra.';el.append(n)}}
+function goMission(m){const ang=Math.atan2(m.z-actor().z,m.x-actor().x)+Math.PI,x=m.x+Math.cos(ang)*7,z=m.z+Math.sin(ang)*7;
+  if(P.mode==='horse'){H.pos.set(x,0,z);resolve(H.pos,.9);H.speed=0;H.h=Math.atan2(m.x-x,m.z-z)}
+  else if(P.mode==='truck'){T.pos.set(x,0,z);T.speed=0;resolve(T.pos,1.9);T.h=Math.atan2(m.x-x,m.z-z)}
+  else{P.pos.set(x,0,z);resolve(P.pos,.4);P.h=Math.atan2(m.x-x,m.z-z);H.pos.set(x+Math.cos(ang+1.6)*3,0,z+Math.sin(ang+1.6)*3);resolve(H.pos,1)}
+  camYaw=Math.atan2(m.x-x,m.z-z);m.armed=true;toggleMis();toast(m.name,'Entra al círculo dorado para empezar.'+(m.id==='cabalgata'||m.id==='lazo'?' Súbete a tu caballo primero.':''))}
 function toggleMap(){mapOpen=!mapOpen;$('mapov').style.display=mapOpen?'flex':'none';if(!mapOpen)return;
   renderPlist();const c=$('bigmap'),s=Math.min((innerWidth-28)/mapC.width,(innerHeight*.62)/mapC.height);c.width=mapC.width;c.height=mapC.height;c.style.width=mapC.width*s+'px';c.style.height=mapC.height*s+'px';
   const g=c.getContext('2d'),[XMIN,,ZMIN]=D.bounds,tp=(x,z)=>[(x-XMIN)*MS,(z-ZMIN)*MS];g.drawImage(mapC,0,0);
@@ -792,7 +827,7 @@ let hudT=0,lastObj='';
 function hud(dt){toastT-=dt;if(toastT<0)$('toast').style.opacity=0;hudT-=dt;if(hudT>0)return;hudT=.2;
   $('money').textContent='$'+store.money;{const n=MP.others;$('online').textContent=MP.status==='on'?`Sala ${salaCode} · `+(n?`${n} más`:'solo tú'):MP.status==='connecting'?'Conectando…':MP.status==='full'?'Sala llena':'Juego individual'}const w=nearWhat();const act=$('act');if(w){act.style.display='flex';act.textContent=w[0]+(touch?'':' (E)')}else act.style.display='none';
   const a=actor();let html;
-  if(!active){let best=null;for(const m of markers){const d=Math.hypot(a.x-m.x,a.z-m.z);if(!best||d<best.d)best={m,d}}html=(crowd.running||crowd.wait>0)?`<h3>¡Hay cabalgata!</h3>${crowd.wait>0?`Sale en ${Math.ceil(crowd.wait)} s.`:'Va en camino.'} Acércate a los jinetes a caballo para unirte.<div class="bar"><i style="width:${Math.min(100,crowd.s0/routeLen*100)}%"></i></div>`:`<h3>Explora Juárez</h3>Misión más cercana: <b>${best.m.name}</b> · ${Math.round(best.d)} m<br>Busca las columnas doradas.`}
+  if(!active){let best=null;for(const m of markers){const d=Math.hypot(a.x-m.x,a.z-m.z);if(!best||d<best.d)best={m,d}}html=(crowd.running||crowd.wait>0)?`<h3>¡Hay cabalgata!</h3>${crowd.wait>0?`Sale en ${Math.ceil(crowd.wait)} s.`:'Va en camino.'} Acércate a los jinetes a caballo para unirte.<div class="bar"><i style="width:${Math.min(100,crowd.s0/routeLen*100)}%"></i></div>`:`<h3>Explora Juárez</h3>Misión más cercana: <b>${best.m.name}</b> · ${Math.round(best.d)} m<br>Toca <b>Misiones</b> para ver todas.`}
   else{const m=active.m;
     if(m.id==='cabalgata')html=`<h3>${m.name}</h3>${crowd.wait>0?`<b>Sale en ${Math.ceil(crowd.wait)} s</b> · ponte junto a los jinetes`:active.near?'Vas con la cabalgata':'<b>¡Alcanza a los jinetes!</b>'+(active.out>3?` · ${Math.ceil(15-active.out)} s`:'')}<div class="bar"><i style="width:${Math.min(100,crowd.s0/routeLen*100)}%"></i></div>`;
     else if(m.to)html=`<h3>${m.name}</h3>Lleva el ${m.what} a <b>${m.toName}</b> · ${Math.round(Math.hypot(a.x-m.to[0],a.z-m.to[1]))} m<br>Tiempo <span class="t">${fmt(active.limit-active.t)}</span>`;
