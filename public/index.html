@@ -37,6 +37,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--green);color:var
 .bal{position:relative;height:12px;border-radius:6px;margin-top:6px;background:linear-gradient(90deg,#c0392b,#e8a33d 25%,#6aa84f 42%,#6aa84f 58%,#e8a33d 75%,#c0392b)}
 .bal i{position:absolute;top:-3px;width:6px;height:18px;margin-left:-3px;border-radius:3px;background:#fff;box-shadow:0 0 0 2px #000}
 .look{display:grid;gap:8px;margin:0 0 12px}.look .lr{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.look .lr>span{width:74px;font-weight:600;font-size:14px}
+.look .seg{display:flex;gap:6px}.sg{font:600 14px 'Work Sans';min-height:40px;padding:6px 16px;border-radius:20px;border:2px solid rgba(255,255,255,.35);background:rgba(16,30,20,.55);color:var(--cream);cursor:pointer}.sg[aria-pressed=true]{background:var(--gold);color:#2a1a05;border-color:var(--gold)}
 .look .sws{display:flex;gap:4px;flex-wrap:wrap}.sw{width:38px;height:38px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;padding:0}.sw[aria-pressed=true]{border-color:var(--gold);box-shadow:0 0 0 2px #2a1a05}
 .sw.pat{background:radial-gradient(circle at 30% 32%,#c48f97 3px,transparent 4px),radial-gradient(circle at 68% 62%,#c48f97 3px,transparent 4px),radial-gradient(circle at 40% 78%,#8c695f 2px,transparent 3px),#efe4dc}
 #place{font-size:12px;font-weight:600;text-shadow:0 1px 3px #000;max-width:150px;text-align:right}
@@ -117,7 +118,7 @@ body.touch #keys{display:none}
 
 <div id="start">
   <div class="wrap">
-    <svg class="hero" viewBox="0 0 300 330" role="img" aria-label="Rafaelango, vaquero con sombrero blanco y camisa vaquera">
+    <svg class="hero" id="svHero" viewBox="0 0 300 330" role="img" aria-label="Rafaelango, vaquero con sombrero blanco y camisa vaquera">
       <circle cx="150" cy="150" r="138" fill="#fbd38a" opacity=".35"/>
       <path d="M40 300 Q150 250 260 300 L260 330 L40 330z" fill="#17351f"/>
       <path id="svShirt" d="M95 300 L98 210 Q100 185 150 180 Q200 185 202 210 L205 300z" fill="#efe4dc"/>
@@ -125,6 +126,7 @@ body.touch #keys{display:none}
       <path d="M110 214 h30 v12 h-30z M160 214 h30 v12 h-30z" fill="#d8c3bb"/>
       <g fill="#fff"><circle cx="150" cy="220" r="3"/><circle cx="150" cy="240" r="3"/><circle cx="150" cy="260" r="3"/><circle cx="150" cy="280" r="3"/><circle cx="125" cy="222" r="2.5"/><circle cx="175" cy="222" r="2.5"/></g>
       <rect x="136" y="160" width="28" height="26" fill="#c68e62"/>
+      <g id="svHairF" style="display:none" fill="#2b1a12"><path d="M108 112 Q104 170 116 196 L184 196 Q196 170 192 112z"/><path d="M178 180 Q196 210 186 250 Q182 262 176 252 Q186 222 170 196z"/><circle cx="183" cy="252" r="5" fill="#d94f6a"/></g>
       <ellipse cx="150" cy="128" rx="40" ry="44" fill="#c68e62"/>
       <path d="M110 120 Q114 92 150 90 Q186 92 190 120 Q170 104 150 108 Q130 104 110 120z" fill="#3a2418"/>
       <circle cx="136" cy="130" r="4.5" fill="#2a1a10"/><circle cx="164" cy="130" r="4.5" fill="#2a1a10"/>
@@ -140,7 +142,7 @@ body.touch #keys{display:none}
       <div class="sub">El vaquero de Juárez, Chiapas · prototipo 0.1</div>
       <p>Recorre las calles reales de Juárez a pie, a caballo o en camioneta. Únete a la cabalgata, lleva encargos por el pueblo y arrea el ganado en el rancho.</p>
       <ul id="ctl"></ul>
-      <label class="nm">Tu nombre de vaquero<input id="nick" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Escribe tu nombre"></label>
+      <label class="nm">Tu nombre<input id="nick" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Escribe tu nombre"></label>
       <div class="look" id="look" aria-label="Tu vaquero"></div>
       <label class="nm">Código de sala<input id="sala" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="Vacío = jugar solo"></label>
       <div class="salarow"><button id="newSala" type="button" class="ghost">Crear sala nueva</button></div>
@@ -230,8 +232,8 @@ const HATS=[0xf2ede2,0xd9b56a,0x2a211c,0x6b4a2f,0x8d8d8d,0x9e2b25],HAT_N=['Blanc
 const SHIRTS=[0xefe4dc,0xd94f3d,0x3d7dd9,0x6aa84f,0xe8a33d,0x8e5bb5,0xf2f0ea,0x2f2f2f],SHIRT_N=['Vaquera rosa','Roja','Azul','Verde','Naranja','Morada','Blanca','Negra'];
 const COATS=[0xb9853f,0x6b3d1f,0x2b1d14,0xf0ebe0,0x8a5a3a,0x8a8a88],COAT_N=['Palomino','Alazán','Prieto','Blanco','Castaño','Tordillo'];
 const TRUCKC=[0x2f6f9f,0xc0392b,0x2e7d4f,0xe8a33d,0x6b5b4b,0x8e5bb5,0xe8e3d6,0x2f2f2f];
-function normLook(o){const a=Array.isArray(o)?o:[o&&o.h,o&&o.s,o&&o.c],f=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;return{h:f(a[0],HATS.length,0),s:f(a[1],SHIRTS.length,0),c:f(a[2],COATS.length,0)}}
-const lookArr=l=>[l.h,l.s,l.c],lookKey=l=>l.h+'-'+l.s+'-'+l.c;
+function normLook(o){const a=Array.isArray(o)?o:[o&&o.h,o&&o.s,o&&o.c,o&&o.g],f=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;return{h:f(a[0],HATS.length,0),s:f(a[1],SHIRTS.length,0),c:f(a[2],COATS.length,0),g:f(a[3],2,0)}}
+const lookArr=l=>[l.h,l.s,l.c,l.g],lookKey=l=>l.h+'-'+l.s+'-'+l.c+'-'+l.g;
 function makeCowboy(look){look=normLook(look);
   const g=new THREE.Group(),skin=M(0xc68e62),jean=M(0x2c3550),boot=M(0x5b3720),hat=M(HATS[look.h]),hatB=M(look.h===0?0xd6cbb6:0x3b2414);
   const sm=look.s===0?new THREE.MeshLambertMaterial({map:shirtSide}):M(SHIRTS[look.s]),sf=look.s===0?new THREE.MeshLambertMaterial({map:shirtFront}):sm;
@@ -239,7 +241,7 @@ function makeCowboy(look){look=normLook(look);
   const lL=mesh(legGeo,jean,-.12,.8,0),lR=mesh(legGeo,jean,.12,.8,0);
   const bootGeo=new THREE.BoxGeometry(.22,.2,.32);bootGeo.translate(0,-.72,.04);
   lL.add(mesh(bootGeo,boot));lR.add(mesh(bootGeo,boot));
-  const torso=new THREE.Mesh(new THREE.BoxGeometry(.5,.6,.28),[sm,sm,sm,sm,sf,sm]);torso.position.y=1.1;torso.castShadow=true;
+  const fem=look.g===1;const torso=new THREE.Mesh(new THREE.BoxGeometry(fem?.44:.5,.6,fem?.26:.28),[sm,sm,sm,sm,sf,sm]);torso.position.y=1.1;torso.castShadow=true;
   const belt=mesh(new THREE.BoxGeometry(.52,.08,.3),M(0x3b2414),0,.82,0);belt.add(mesh(new THREE.BoxGeometry(.12,.08,.02),M(0xc9c9c9),0,0,.16));
   const armGeo=new THREE.BoxGeometry(.15,.56,.17);armGeo.translate(0,-.28,0);
   const aL=new THREE.Mesh(armGeo,sm),aR=new THREE.Mesh(armGeo,sm);aL.position.set(-.33,1.37,0);aR.position.set(.33,1.37,0);aL.castShadow=aR.castShadow=true;
@@ -254,6 +256,12 @@ function makeCowboy(look){look=normLook(look);
   const crown=mesh(new THREE.CylinderGeometry(.19,.23,.27,16),hat,0,.15,0);crown.scale.z=.82;hg.add(crown);
   hg.add(mesh(new THREE.CylinderGeometry(.232,.232,.05,16),hatB,0,.05,0));
   const dent=mesh(new THREE.BoxGeometry(.06,.04,.26),hatB,0,.28,0);hg.add(dent);
+  if(fem){aL.position.x=-.3;aR.position.x=.3;const hc=M(0x2b1a12);
+    head.add(mesh(new THREE.BoxGeometry(.4,.42,.14),hc,0,-.12,-.14));// cabello largo atrás
+    for(const sd of[-1,1])head.add(mesh(new THREE.BoxGeometry(.06,.3,.2),hc,sd*.195,-.06,-.02,false));
+    const br=mesh(new THREE.CylinderGeometry(.055,.035,.5,8),hc,0,-.5,-.2);br.rotation.x=.25;head.add(br);head.add(mesh(new THREE.SphereGeometry(.05,8,6),M(0xd94f6a),0,-.27,-.18,false));
+    for(const sd of[-1,1])head.add(mesh(new THREE.SphereGeometry(.022,8,6),M(0xe8c45a),sd*.2,-.06,.02,false));
+    head.add(mesh(new THREE.BoxGeometry(.08,.02,.02),M(0xc0505a),0,-.08,.195,false))}
   g.add(lL,lR,torso,belt,aL,aR,head,hg);
   g.userData={lL,lR,aL,aR};return g}
 function makePerson(shirt,pants=0x33405a,hat=true,skin=0xb07850){
@@ -869,9 +877,12 @@ function hud(dt){toastT-=dt;if(toastT<0)$('toast').style.opacity=0;hudT-=dt;if(h
 
 // ---------- selector de ropa
 {const hex=n=>'#'+n.toString(16).padStart(6,'0');store.look=normLook(store.look||[0,0,0]);
-  const rows=[['Sombrero',HATS,HAT_N,'h'],['Camisa',SHIRTS,SHIRT_N,'s'],['Caballo',COATS,COAT_N,'c']],box=$('look');
-  const paint=()=>{const L=store.look,hc=hex(HATS[L.h]);$('svBrim').setAttribute('fill',hc);$('svCrown').setAttribute('fill',hc);$('svShirt').setAttribute('fill',hex(SHIRTS[L.s]));$('svDots').style.display=L.s===0?'':'none';$('svHorse').setAttribute('fill',hex(COATS[L.c]));
-    for(const b of box.querySelectorAll('.sw'))b.setAttribute('aria-pressed',String(store.look[b.dataset.k]===+b.dataset.i))};
+  const box=$('look');
+  {const r=document.createElement('div');r.className='lr';const sp=document.createElement('span');sp.textContent='Personaje';const w=document.createElement('div');w.className='seg';
+    ['Vaquero','Vaquera'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='sg';b.textContent=t;b.dataset.k='g';b.dataset.i=i;b.addEventListener('click',()=>{store.look.g=i;save();paint()});w.append(b)});r.append(sp,w);box.append(r)}
+  const rows=[['Sombrero',HATS,HAT_N,'h'],['Camisa',SHIRTS,SHIRT_N,'s'],['Caballo',COATS,COAT_N,'c']];
+  const paint=()=>{const L=store.look,hc=hex(HATS[L.h]);$('svBrim').setAttribute('fill',hc);$('svCrown').setAttribute('fill',hc);$('svShirt').setAttribute('fill',hex(SHIRTS[L.s]));$('svDots').style.display=L.s===0?'':'none';$('svHorse').setAttribute('fill',hex(COATS[L.c]));$('svHairF').style.display=L.g===1?'':'none';$('svHero').setAttribute('aria-label',(L.g===1?'Vaquera':'Vaquero')+' con sombrero y camisa vaquera');
+    for(const b of box.querySelectorAll('.sw,.sg'))b.setAttribute('aria-pressed',String(store.look[b.dataset.k]===+b.dataset.i))};
   for(const[lab,cols,names,k]of rows){const r=document.createElement('div');r.className='lr';const sp=document.createElement('span');sp.textContent=lab;const w=document.createElement('div');w.className='sws';
     cols.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='sw'+(k==='s'&&i===0?' pat':'');if(!(k==='s'&&i===0))b.style.background=hex(c);b.dataset.k=k;b.dataset.i=i;b.title=names[i];b.setAttribute('aria-label',lab+': '+names[i]);
       b.addEventListener('click',()=>{store.look[k]=i;save();paint()});w.append(b)});r.append(sp,w);box.append(r)}
@@ -1036,7 +1047,7 @@ $('play').addEventListener('click',()=>{myName=clean($('nick').value)||'Vaquero'
    const oh=H.g;H.g=makeHorse(COATS[store.look.c]);scene.remove(oh);scene.add(H.g);H.g.position.copy(H.pos);H.g.rotation.y=H.h}
   rafLabel=makeLabel(myName,'name');rafLabel.position.y=2.5;raf.add(rafLabel);
   audioInit();if(AU.ctx)AU.ctx.resume();setSnd(AU.on);
-  $('start').style.display='none';playing=true;camPitch=.32;toast('¡Bienvenido a Juárez, '+myName+'!','Estás en la Asociación Ganadera. De aquí sale la cabalgata.')});
+  $('start').style.display='none';playing=true;camPitch=.32;toast((store.look.g===1?'¡Bienvenida':'¡Bienvenido')+' a Juárez, '+myName+'!','Estás en la Asociación Ganadera. De aquí sale la cabalgata.')});
 
 (async()=>{try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
   D=await(await fetch('data.json')).json();build();$('play').disabled=false;$('play').textContent='Jugar'}
