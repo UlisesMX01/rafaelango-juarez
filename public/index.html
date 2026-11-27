@@ -529,12 +529,10 @@ function build(){
   const thR=nearestRoadPt(tx,tz),stR=nearestRoadPt(sx,sz),cmR=nearestRoadPt(ccx,ccz),flR=nearestRoadPt(140,230),cab=routeAt(6);
   defMission('cabalgata','Cabalgata del pueblo',cab.x,cab.z,{});
   defMission('cafe','Café para la estación',thR.x,thR.z,{to:[stR.x,stR.z],toName:'Estación Juárez',reward:90,what:'costal de café'});
-  defMission('flores','Flores al panteón',flR.x,flR.z,{to:[cmR.x,cmR.z],toName:'el Panteón',reward:110,what:'ramo de cempasúchil'});
   defMission('arreo','Arreo de ganado',RX-30,RZ,{});
   defMission('becerros','Becerros perdidos',RX-30,RZ-14,{});
   defMission('jaripeo','Jaripeo',ARENA.x-ARENA.r-6,ARENA.z-6,{});
   defMission('lazo','Rodeo: lazar becerros',ARENA.x-ARENA.r-6,ARENA.z+6,{});
-  addLabel('Florería',flR.x,6,flR.z,'place',300);
   // rain
   const rg=new THREE.BufferGeometry(),rp2=new Float32Array(1600*6);for(let i=0;i<1600;i++){const x=(rnd()-.5)*90,y=rnd()*40,z=(rnd()-.5)*90;rp2.set([x,y,z,x+.1,y-.9,z],i*6)}
   rg.setAttribute('position',new THREE.BufferAttribute(rp2,3));rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xb6c6d2,transparent:true,opacity:.5}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
@@ -800,7 +798,6 @@ function drawMini(){const c=$('mini'),g=c.getContext('2d'),W=c.width,a=actor(),[
 let mapOpen=false;
 const MINFO={cabalgata:['Cabalga con 36 jinetes por las calles del pueblo, de ida y vuelta al parque. Necesitas tu caballo.','Hasta $220'],
   cafe:['Lleva un costal de café del Palacio Municipal a la Estación Juárez antes de que se acabe el tiempo.','$90 + propina'],
-  flores:['Lleva un ramo de cempasúchil de la florería al Panteón, contra reloj.','$110 + propina'],
   arreo:['Arrea las 6 vacas del rancho ganadero hasta meterlas al corral.','$120 a $260'],
   becerros:['Se escaparon 5 becerros al monte. Encuéntralos y tráelos al corral.','$250 a $450'],
   jaripeo:['Súbete al toro en el ruedo y aguanta 8 segundos sin caerte.','$180'],
