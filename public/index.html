@@ -857,7 +857,14 @@ function renderMis(){const el=$('mlist');el.textContent='';const a=actor();
     if(active&&active.m===m){b.textContent='Cancelar';b.addEventListener('click',()=>{endMission(false,'Misión cancelada');toggleMis()})}
     else{b.textContent='Ir';b.disabled=!!active||P.mode==='bull';if(b.disabled)b.style.opacity=.5;b.addEventListener('click',()=>goMission(m))}
     card.append(h,b,pp,meta);el.append(card)}
-  {const n=document.createElement('p');n.style.cssText='font-size:13px;opacity:.85;margin:4px 0 0';n.textContent=(active?'Termina o cancela la misión en curso para ir a otra. ':'')+'Además, mientras exploras aparecen encuentros en el camino: gente que necesita ayuda.'+(store.guns?'':' Activa las pistolas al iniciar para jugar tiro al blanco y duelos.');el.append(n)}}
+  {const card=document.createElement('div');card.className='mc'+(active&&active.m.id==='encuentro'?' on':'');const h=document.createElement('h3');h.textContent='Encuentros en el camino';
+    const pp=document.createElement('p');pp.textContent='Gente que necesita ayuda: una camioneta atascada, un becerro atorado o alguien que pide aventón. Aparecen solos cada 3 o 4 minutos mientras exploras.';
+    const meta=document.createElement('div');meta.className='meta';meta.textContent=active&&active.m.id==='encuentro'?'En curso':`$50 a $80 · el siguiente en ${Math.max(0,Math.ceil(encT/60))} min`;
+    const b=document.createElement('button');b.type='button';b.className='go';
+    if(active&&active.m.id==='encuentro'){b.textContent='Cancelar';b.addEventListener('click',()=>{endMission(false,'Misión cancelada');toggleMis()})}
+    else{b.textContent='Buscar uno';b.disabled=!!active||P.mode==='bull';if(b.disabled)b.style.opacity=.5;b.addEventListener('click',()=>{encT=0;toggleMis();toast('Buscando a alguien que necesite ayuda…')})}
+    card.append(h,b,pp,meta);el.append(card)}
+  {const n=document.createElement('p');n.style.cssText='font-size:13px;opacity:.85;margin:4px 0 0';n.textContent=(active?'Termina o cancela la misión en curso para ir a otra.':'')+(store.guns?'':' Activa las pistolas al iniciar para jugar tiro al blanco y duelos.');el.append(n)}}
 function goMission(m){const ang=Math.atan2(m.z-actor().z,m.x-actor().x)+Math.PI,x=m.x+Math.cos(ang)*7,z=m.z+Math.sin(ang)*7;
   if(P.mode==='horse'){H.pos.set(x,0,z);resolve(H.pos,.9);H.speed=0;H.h=Math.atan2(m.x-x,m.z-z)}
   else if(P.mode==='truck'){T.pos.set(x,0,z);T.speed=0;resolve(T.pos,1.9);T.h=Math.atan2(m.x-x,m.z-z)}
@@ -1134,7 +1141,7 @@ XM.duelo={start(m){if(!store.guns)return false;if(P.mode==='truck'){toast('Bája
  hud(){const A=active;return`<h3>Duelo en el ruedo</h3>Ronda ${A.round+1} · tú ${A.wins} – ${A.losses} rival<br><b>${A.st==='wait'?'Listos… no dispares todavía':A.st==='fire'?'¡FUEGO!':'…'}</b>`}};
 
 // --- Encuentros en el camino (aparecen solos)
-let encT=150;
+let encT=90;
 function encTick(dt,a){if(!playing||P.mode==='bull')return;encT-=dt;if(encT>0)return;encT=170+Math.random()*90;let pt=null;
   for(let k=0;k<20&&!pt;k++){const ang=Math.random()*6.28,r=120+Math.random()*100,p=nearestRoadPt(a.x+Math.cos(ang)*r,a.z+Math.sin(ang)*r),d=Math.hypot(p.x-a.x,p.z-a.z);if(d>90&&d<300&&p.dx!==undefined)pt=p}
   if(!pt)return;startMission({id:'encuentro',name:'Encuentro en el camino',x:pt.x,z:pt.z,g:new THREE.Group(),kind:['atascada','becerro','aventon'][Math.floor(Math.random()*3)],pt})}
