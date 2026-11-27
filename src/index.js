@@ -50,7 +50,7 @@ export class Sala extends DurableObject {
       return new Response(null, { status: 101, webSocket: cliente });
     }
     const id = this.siguiente++;
-    const j = { id, ws: servidor, x: 0, z: 0, h: 0, m: 0, n: "Vaquero", s: 0, listo: false, cuenta: 0, ventana: Date.now() };
+    const j = { id, ws: servidor, x: 0, z: 0, h: 0, m: 0, n: "Vaquero", o: [0, 1, 1], listo: false, cuenta: 0, ventana: Date.now() };
     this.jugadores.set(id, j);
     servidor.addEventListener("message", (e) => this.mensaje(j, e.data));
     const adios = () => {
@@ -61,7 +61,7 @@ export class Sala extends DurableObject {
     servidor.addEventListener("error", adios);
     this.enviar(j, {
       t: "hi", id, now: Date.now(), cab: this.cabActiva(),
-      names: [...this.jugadores.values()].filter((q) => q !== j).map((q) => [q.id, q.n, q.s]),
+      names: [...this.jugadores.values()].filter((q) => q !== j).map((q) => [q.id, q.n, q.o]),
     });
     this.arrancar();
     return new Response(null, { status: 101, webSocket: cliente });
@@ -82,8 +82,9 @@ export class Sala extends DurableObject {
       j.x = x; j.z = z; j.h = num(d.h, -100, 100) ?? 0; j.m = d.m === 1 || d.m === 2 ? d.m : 0; j.listo = true;
     } else if (d.t === "n") {
       j.n = limpiar(d.n) || "Vaquero";
-      j.s = Number.isInteger(d.s) && d.s >= 0 && d.s < 8 ? d.s : 0;
-      this.todos({ t: "n", id: j.id, n: j.n, s: j.s }, j);
+      // ropa: [sombrero, camisa, caballo]
+      j.o = Array.isArray(d.o) && d.o.length === 3 && d.o.every((v) => Number.isInteger(v) && v >= 0 && v < 10) ? d.o : [0, 1, 1];
+      this.todos({ t: "n", id: j.id, n: j.n, o: j.o }, j);
     } else if (d.t === "cab") {
       if (this.cabActiva() === null) {
         const dur = num(d.dur, 60, 900) ?? 300;
