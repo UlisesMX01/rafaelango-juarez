@@ -489,7 +489,7 @@ function build(){
   for(let i=0;i<6;i++){const g=makeCow(i);scene.add(g);cows.push({g,x:0,z:0,vx:0,vz:0,h:0,wt:0,wa:0,ws:0,ph:rnd()*6,penned:false,main:true,hx:RX,hz:RZ,leash:150})}
   scatterCows();
   // extra ranches (oriented so the gate faces the lane)
-  const RNAMES=['Rancho El Ceibo','Rancho La Esperanza','Rancho Los Laureles','Rancho San José'];
+  const RNAMES=['Rancho El Ceibo','Rancho La Conformidad del Abuelo','Rancho Los Laureles','Rancho San José'];
   (D.ranches||[]).forEach((r,i)=>{const[cx,cz]=r.c,qx=r.lane[0],qz=r.lane[1];let ux=qx-cx,uz=qz-cz;const ul=Math.hypot(ux,uz)||1;ux/=ul;uz/=ul;
     const th=Math.atan2(uz,-ux),ct=Math.cos(th),st=Math.sin(th),W=(lx,lz)=>[cx+lx*ct+lz*st,cz-lx*st+lz*ct];
     const F=(a,b,c2,d)=>{const p1=W(a,b),p2=W(c2,d);fence(p1[0],p1[1],p2[0],p2[1])};
@@ -835,7 +835,7 @@ const MINFO={cabalgata:['Sale de la Asociación Ganadera con 36 jinetes, pasa po
   becerros:['Se escaparon 5 becerros al monte. Encuéntralos y tráelos al corral.','$250 a $450'],
   jaripeo:['Súbete al toro en el ruedo y aguanta 8 segundos sin caerte.','$180'],
   lazo:['A caballo en el ruedo, laza 3 terneras en 100 segundos.','$180 o más'],
-  potros:['Sube al potro bronco del Rancho La Esperanza y aguanta 8 segundos. Si lo domas, se queda como tu caballo.','$150 y caballo nuevo'],
+  potros:['Sube al potro bronco del Rancho La Conformidad del Abuelo y aguanta 8 segundos. Si lo domas, se queda como tu caballo.','$150 y caballo nuevo'],
   abigeos:['Unos ladrones se llevaron 4 vacas del Rancho Los Laureles. Sigue las huellas, espántalos y regresa el ganado.','$250 a $420'],
   tareas:['Ordeña, dale de comer al ganado y repara la cerca en el Rancho San José.','$150'],
   pesca:['Pesca 3 peces en el jagüey del Rancho El Ceibo.','$120'],
