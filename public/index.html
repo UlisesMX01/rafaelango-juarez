@@ -361,6 +361,10 @@ function build(){
   // roads
   D.roads.push({t:'k',n:-1,p:D.lane});
   for(const r of D.ranches||[])D.roads.push({t:'k',n:-1,p:r.lane});
+  {const g=D.ganadera,u=g.u,th=Math.atan2(-(-u[1]),-u[0]);// local +z points to the boulevard
+    const fx=-(-u[1]),fz=-u[0];const zx=g.front[0]-g.c[0],zz=g.front[1]-g.c[1],zl=Math.hypot(zx,zz);
+    const ZX=zx/zl,ZZ=zz/zl,XX=ZZ,XZ=-ZX;GAN={c:g.c,th:Math.atan2(ZX,ZZ),W:(lx,lz)=>[g.c[0]+lx*XX+lz*ZX,g.c[1]+lx*XZ+lz*ZZ]};
+    const a=GAN.W(0,19);D.roads.push({t:'k',n:-1,p:[a[0],a[1],g.front[0],g.front[1]]})}
   ARENA={x:D.ranch[0]-15,z:D.ranch[1]+58,r:18,gates:[],gateMeshes:[]};D.roads.push({t:'k',n:-1,p:[D.ranch[0]-30,D.ranch[1]+6,ARENA.x-ARENA.r-7,ARENA.z]});
   const RW={s:9,u:7,r:6,v:4,k:3.5,f:2.5},RC={s:0x4a4b4f,u:0x56575b,r:0xa29d91,v:0xa58f6c,k:0x9b7a52,f:0xc9b79a},RY={s:.07,u:.066,r:.062,v:.05,k:.045,f:.056};
   const bk={},dash=[];
@@ -487,6 +491,22 @@ function build(){
     const[lx2,lz2]=W(16,-14);addLabel(RNAMES[i%4],lx2,7,lz2,'place',450);
     const[hmx,hmz]=W(16,33);RANCHES.push({name:RNAMES[i%4],W,cx,cz});
     for(let k=0;k<3;k++){const g=makeCow(i+k);scene.add(g);cows.push({g,x:hmx+(rnd()-.5)*30,z:hmz+(rnd()-.5)*20,vx:0,vz:0,h:rnd()*6,wt:0,wa:0,ws:0,ph:rnd()*6,penned:false,main:false,hx:hmx,hz:hmz,leash:13})}});
+  // Asociación Ganadera Local (punto de reunión)
+  {const W=GAN.W,th=GAN.th,F=(a,b,c2,d)=>{const p1=W(a,b),p2=W(c2,d);fence(p1[0],p1[1],p2[0],p2[1])};
+    polyMesh([W(-27,-19),W(27,-19),W(27,19),W(-27,19)],0xb59a6e,.03);
+    F(-27,-19,27,-19);F(-27,-19,-27,19);F(27,-19,27,19);F(-27,19,-6,19);F(6,19,27,19);
+    const [ox,oz]=W(-14,8);const off=new THREE.Group();off.position.set(ox,0,oz);off.rotation.y=th;
+    off.add(mesh(new THREE.BoxGeometry(16,4.6,9),M(0xf3e6c8),0,2.3,0),mesh(new THREE.BoxGeometry(16.6,.4,9.6),M(0x2e7d4f),0,4.8,0),mesh(new THREE.BoxGeometry(1.6,2.5,.1),M(0x6b4528),0,1.25,4.52));
+    for(const wx of[-5.5,5.5])off.add(mesh(new THREE.BoxGeometry(2.2,1.3,.1),M(0x2b3a40),wx,2.4,4.52,false));
+    const sign=ctex(512,72,(g2,w,h)=>{g2.fillStyle='#2e7d4f';g2.fillRect(0,0,w,h);g2.strokeStyle='#f3e6c8';g2.lineWidth=5;g2.strokeRect(5,5,w-10,h-10);g2.fillStyle='#fbf3e2';g2.font='700 34px "Work Sans",sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillText('ASOCIACIÓN GANADERA LOCAL',w/2,h/2+2)});
+    off.add(mesh(new THREE.PlaneGeometry(11,1.55),new THREE.MeshBasicMaterial({map:sign}),0,3.75,4.58,false));scene.add(off);addRect(ox,oz,th,16,9,6);
+    F(2,-18,26,-18);F(2,-18,2,-2);F(26,-18,26,-2);F(14,-18,14,-2);F(2,-2,6,-2);F(9,-2,18,-2);F(21,-2,26,-2);
+    for(let k=0;k<4;k++){const[hx,hz]=W(k<2?8:20,-10);const g2=makeCow(k+2);scene.add(g2);cows.push({g:g2,x:hx+(k%2?2:-2),z:hz,vx:0,vz:0,h:rnd()*6,wt:0,wa:0,ws:0,ph:rnd()*6,penned:false,main:false,hx,hz,leash:4})}
+    const[bx,bz]=W(-14,-10);const bas=mesh(new THREE.BoxGeometry(3.2,.3,7.5),M(0x8d8d8d),bx,.15,bz,false);bas.rotation.y=th;scene.add(bas);
+    const[kx,kz]=W(-19,-10);const bk=mesh(new THREE.BoxGeometry(2.2,2.6,2.2),M(0x2e7d4f),kx,1.3,kz);bk.rotation.y=th;scene.add(bk);addRect(kx,kz,th,2.2,2.2,3);
+    const[ex,ez]=W(24,-6);const ramp=mesh(new THREE.BoxGeometry(2.6,.25,6),M(0x8a6a48),ex,.75,ez);ramp.rotation.set(0,th,0);ramp.rotateX(-.25);scene.add(ramp);addRect(ex,ez,th,2.6,6,1.6);
+    const[tx3,tz3]=W(-2,-14);const tr=mesh(new THREE.BoxGeometry(4,.7,1),M(0x7d8a8f),tx3,.35,tz3);tr.rotation.y=th;scene.add(tr);addRect(tx3,tz3,th,4,1,1);
+    const[lx3,lz3]=W(-14,8);addLabel('Asociación Ganadera Local',lx3,8.5,lz3,'place',600)}
   // arena (ruedo) for jaripeo and lazo
   {const{x:AX,z:AZ,r:AR}=ARENA;const sand=mesh(new THREE.CircleGeometry(AR,40),M(0xcdb38a),AX,.04,AZ,false);sand.rotation.x=-Math.PI/2;scene.add(sand);
     const N=30,seg=2*AR*Math.sin(Math.PI/N)+.15;
@@ -504,17 +524,13 @@ function build(){
   routePts=pairs(D.route);routeCum=[0];for(let i=1;i<routePts.length;i++)routeCum.push(routeCum[i-1]+Math.hypot(routePts[i][0]-routePts[i-1][0],routePts[i][1]-routePts[i-1][1]));routeLen=routeCum[routeCum.length-1];
   buildCrowd(36);
   // actors
-  const lead=routeAt(14);P.pos.set(lead.x,0,lead.z);P.h=Math.atan2(-lead.dx,-lead.dz);
+  {const[x,z]=GAN.W(-4,6);P.pos.set(x,0,z);P.h=GAN.th}
   store.look=normLook(store.look||[0,0,0]);raf=makeCowboy(store.look);scene.add(raf);rafLabel=makeLabel(myName,'name');rafLabel.position.y=2.5;raf.add(rafLabel);
   H={g:makeHorse(COATS[store.look.c]),pos:new THREE.Vector3(),h:P.h,ph:0,speed:0};scene.add(H.g);
-  const hp=routeAt(20);H.pos.set(hp.x-hp.dz*1.5,0,hp.z+hp.dx*1.5);
+  {const[x,z]=GAN.W(0,6);H.pos.set(x,0,z);H.h=GAN.th}
   T={g:makeTruck(0x2f6f9f),pos:new THREE.Vector3(),h:0,speed:0};scene.add(T.g);
   NL.spot=new THREE.SpotLight(0xfff2c8,0,70,.55,.5,1);NL.spot.position.set(0,1.3,2.6);const stg=new THREE.Object3D();stg.position.set(0,0,18);T.g.add(NL.spot,stg);NL.spot.target=stg;
-  const rs=[];for(let s=0;s<routeLen;s+=5){const r=routeAt(s);rs.push([r.x,r.z])}
-  let ts=null,tb=1e9;for(const s of roadSegs){if(!'sur'.includes(s.t))continue;const L=Math.hypot(s.bx-s.ax,s.bz-s.az);if(L<14)continue;const mx=(s.ax+s.bx)/2,mz=(s.az+s.bz)/2,d=Math.hypot(mx-P.pos.x,mz-P.pos.z);
-    if(d<18||d>tb)continue;if(rs.some(([x,z])=>Math.hypot(x-mx,z-mz)<14))continue;tb=d;ts=s}
-  if(ts){const L=Math.hypot(ts.bx-ts.ax,ts.bz-ts.az),ux=(ts.bx-ts.ax)/L,uz=(ts.bz-ts.az)/L,o=ts.w/2-1.2;T.pos.set((ts.ax+ts.bx)/2-uz*o,0,(ts.az+ts.bz)/2+ux*o);T.h=Math.atan2(ux,uz)}
-  else{const tp=routeAt(40);T.pos.set(tp.x+tp.dz*2,0,tp.z-tp.dx*2);T.h=Math.atan2(tp.dx,tp.dz)}
+  {const[x,z]=GAN.W(15,9);T.pos.set(x,0,z);T.h=GAN.th+Math.PI/2}
   camYaw=P.h;raf.position.copy(P.pos);raf.rotation.y=P.h;H.g.position.copy(H.pos);H.g.rotation.y=H.h;T.g.position.copy(T.pos);T.g.rotation.y=T.h;
   // pedestrians & traffic
   const SH=[0xd94f3d,0x3d7dd9,0xf2f0ea,0x6aa84f,0xe8a33d,0x8e5bb5,0x2f2f2f,0xf28482];
@@ -538,7 +554,7 @@ function build(){
   rg.setAttribute('position',new THREE.BufferAttribute(rp2,3));rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xb6c6d2,transparent:true,opacity:.5}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
   buildMinimap();
 }
-let rain,rafLabel,ARENA,BULL;const NL={},RANCHES=[];
+let rain,rafLabel,ARENA,BULL,GAN;const NL={},RANCHES=[];
 function addLabel(text,x,y,z,kind,range){const s=makeLabel(text,kind);s.position.set(x,y,z);scene.add(s);labels.push({s,range});return s}
 
 // ---------- cabalgata (instanced crowd)
@@ -586,7 +602,7 @@ let hintT=0;
 function startMission(m){
   if(m.id==='cabalgata'){if(P.mode!=='horse'){if(hintT<=0){toast('Necesitas tu caballo','Toca “Caballo” para llamarlo y súbete.');hintT=4}return}
     if(cabStart()===null||(!crowd.running&&crowd.wait<=0)){requestCab();toast('¡La cabalgata sale en 8 segundos!','Quédate junto a los jinetes. Todos en la sala la verán salir.')}
-    else toast('¡Te uniste a la cabalgata!','Cabalga junto a los jinetes hasta volver al parque.');
+    else toast('¡Te uniste a la cabalgata!','Cabalga junto a los jinetes hasta volver a la Ganadera.');
     active={m,t:0,inT:0,out:0,rt:0}}
   else if(m.to){const d=Math.hypot(m.to[0]-m.x,m.to[1]-m.z);active={m,t:0,limit:Math.round(d*1.45/6+40)};makeGoal(m.to[0],m.to[1]);carry=true;toast(m.name,`Lleva el ${m.what} a ${m.toName}.`)}
   else if(m.id==='arreo'){scatterCows();active={m,t:0};toast('Arreo de ganado','Acércate a las vacas para empujarlas al corral. A caballo es más fácil.')}
@@ -780,6 +796,7 @@ function buildMinimap(){const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;mapC=document.create
   g.fillStyle='#c9705a';const h=D.houses;for(let i=0;i<h.length;i+=8){g.save();g.translate(tx(h[i]),tz(h[i+1]));g.rotate(-h[i+2]);g.fillRect(-h[i+3]*MS/2,-h[i+4]*MS/2,h[i+3]*MS,h[i+4]*MS);g.restore()}
   D.townhall.forEach(p=>poly(p,'#f3e6c8'));D.station.forEach(p=>poly(p,'#e0b04a'));
   g.strokeStyle='#8a6a48';g.lineWidth=2;g.strokeRect(tx(RANCH.x-20),tz(RANCH.z-15),40*MS,30*MS);
+  g.fillStyle='#b59a6e';g.beginPath();[[-27,-19],[27,-19],[27,19],[-27,19]].forEach(([lx,lz],i)=>{const[x,z]=GAN.W(lx,lz);i?g.lineTo(tx(x),tz(z)):g.moveTo(tx(x),tz(z))});g.closePath();g.fill();
   g.fillStyle='#cdb38a';g.beginPath();g.arc(tx(ARENA.x),tz(ARENA.z),ARENA.r*MS,0,7);g.fill();g.stroke();
   for(const r of RANCHES){for(const pg of[[[4,-9],[28,-9],[28,9],[4,9]],[[-14,16],[46,16],[46,50],[-14,50]]]){g.beginPath();pg.forEach(([lx,lz],i)=>{const[x,z]=r.W(lx,lz);i?g.lineTo(tx(x),tz(z)):g.moveTo(tx(x),tz(z))});g.closePath();g.stroke()}}}
 function dot(g,x,y,r,f,s){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=f;g.fill();if(s){g.strokeStyle=s;g.lineWidth=2;g.stroke()}}
@@ -796,7 +813,7 @@ function drawMini(){const c=$('mini'),g=c.getContext('2d'),W=c.width,a=actor(),[
   for(const e of MP.peers.values())if(e.vis)dot(g,...w2(e.x,e.z),4.5,'#5fd3e8','#fff');
   g.rotate(-P.h);g.beginPath();g.moveTo(0,8);g.lineTo(5,-5);g.lineTo(0,-2);g.lineTo(-5,-5);g.closePath();g.fillStyle='#f2a516';g.fill();g.strokeStyle='#2a1a05';g.lineWidth=1.5;g.stroke();g.restore()}
 let mapOpen=false;
-const MINFO={cabalgata:['Cabalga con 36 jinetes por las calles del pueblo, de ida y vuelta al parque. Necesitas tu caballo.','Hasta $220'],
+const MINFO={cabalgata:['Sale de la Asociación Ganadera con 36 jinetes, pasa por el Parque Juárez y la estación, y regresa. Necesitas tu caballo.','Hasta $220'],
   cafe:['Lleva un costal de café del Palacio Municipal a la Estación Juárez antes de que se acabe el tiempo.','$90 + propina'],
   arreo:['Arrea las 6 vacas del rancho ganadero hasta meterlas al corral.','$120 a $260'],
   becerros:['Se escaparon 5 becerros al monte. Encuéntralos y tráelos al corral.','$250 a $450'],
@@ -970,7 +987,7 @@ function connect(){if(!salaCode||MP.ws)return;MP.status='connecting';MP.full=fal
     else if(d.t==='s'){onSnap(Array.isArray(d.p)?d.p:[]);MP.others=Number.isInteger(d.k)?d.k:MP.peers.size}
     else if(d.t==='n'){const isNew=!MP.peers.has(d.id);peerName(d.id,d.n,d.o);const e=MP.peers.get(d.id);if(isNew&&e&&MP.ready&&playing)toast(e.name+' llegó al pueblo')}
     else if(d.t==='bye'){const e=MP.peers.get(d.id);if(e&&MP.ready&&playing)toast(e.name+' salió del pueblo');peerLeave(d.id)}
-    else if(d.t==='cab'){if(typeof d.at==='number'){MP.cab=d.at;if(playing&&!(active&&active.m.id==='cabalgata'))toast('¡Salió una cabalgata!','Parte del Parque Juárez en unos segundos. Acércate a caballo para unirte.')}}
+    else if(d.t==='cab'){if(typeof d.at==='number'){MP.cab=d.at;if(playing&&!(active&&active.m.id==='cabalgata'))toast('¡Salió una cabalgata!','Sale de la Asociación Ganadera en unos segundos. Acércate a caballo para unirte.')}}
     else if(d.t==='pong'){const rtt=Date.now()-d.c;if(rtt>=0&&rtt<=MP.rtt){MP.rtt=rtt;MP.off=d.now+rtt/2-Date.now()}}
     else if(d.t==='llena')MP.full=true};
   ws.onclose=()=>{MP.ws=null;for(const id of[...MP.peers.keys()])peerLeave(id);MP.others=0;
@@ -1019,7 +1036,7 @@ $('play').addEventListener('click',()=>{myName=clean($('nick').value)||'Vaquero'
    const oh=H.g;H.g=makeHorse(COATS[store.look.c]);scene.remove(oh);scene.add(H.g);H.g.position.copy(H.pos);H.g.rotation.y=H.h}
   rafLabel=makeLabel(myName,'name');rafLabel.position.y=2.5;raf.add(rafLabel);
   audioInit();if(AU.ctx)AU.ctx.resume();setSnd(AU.on);
-  $('start').style.display='none';playing=true;camPitch=.32;toast('¡Bienvenido a Juárez, '+myName+'!','La cabalgata te espera junto al parque.')});
+  $('start').style.display='none';playing=true;camPitch=.32;toast('¡Bienvenido a Juárez, '+myName+'!','Estás en la Asociación Ganadera. De aquí sale la cabalgata.')});
 
 (async()=>{try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
   D=await(await fetch('data.json')).json();build();$('play').disabled=false;$('play').textContent='Jugar'}
