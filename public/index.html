@@ -89,6 +89,7 @@ body.touch #keys{display:none}
 #mlist .mc h3{margin:0;font:400 18px Rye,serif;color:var(--cream)}#mlist .mc p{margin:0;font-size:14px;opacity:.9;grid-column:1}
 #mlist .mc .meta{font-size:13px;color:var(--gold);font-weight:600;grid-column:1}#mlist .mc .go{grid-row:1/span 3;grid-column:2}
 #mlist .mc.on{outline:2px solid var(--gold)}
+#xh{left:50%;top:38%;width:22px;height:22px;margin:-11px 0 0 -11px;display:none;background:linear-gradient(#fff,#fff) center/2px 100% no-repeat,linear-gradient(#fff,#fff) center/100% 2px no-repeat;filter:drop-shadow(0 0 2px #000)}
 #mapov{position:fixed;inset:0;z-index:15;background:rgba(10,20,14,.94);display:none;align-items:center;justify-content:flex-start;flex-direction:column;gap:10px;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
 #mapov canvas{max-width:100%;flex:none;border-radius:12px;border:3px solid var(--gold)}
 #mapov button{font:600 15px 'Work Sans';background:var(--gold);color:#2a1a05;border:0;border-radius:24px;padding:10px 22px;min-height:44px}
@@ -102,16 +103,18 @@ body.touch #keys{display:none}
 </div>
 <div class="hud" id="tr"><canvas id="mini" width="264" height="264" aria-label="Minimapa"></canvas><div id="clock"></div><div id="place"></div><button id="bSnd" type="button" aria-label="Silenciar"><svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9l5 6M21 9l-5 6"/></svg></button><div id="osm">Calles © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></div></div>
 <div class="hud" id="toast"></div>
+<div id="xh" class="hud" aria-hidden="true"></div>
 <div id="joy"><i></i></div>
 <div class="hud" id="br">
   <button class="btn" id="act" type="button">Montar</button>
+  <button class="btn" id="bGun" type="button" style="display:none"><svg viewBox="0 0 24 24"><path d="M3 9h14l2-2h2v4h-4l-2 2h-3l-1 5H8l1-5H3z"/></svg><span id="ammo">Disparar</span></button>
   <button class="btn" id="bMis" type="button"><svg viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>Misiones</button>
   <button class="btn" id="bRun" type="button"><svg viewBox="0 0 24 24"><path d="M13 4l-2 6h6l-8 10 2-7H5z"/></svg>Correr</button>
   <button class="btn" id="bCall" type="button"><svg viewBox="0 0 24 24"><path d="M4 12h9a4 4 0 1 0 0-1"/><path d="M17 8l3-3M18 12h3M17 16l3 3"/></svg>Caballo</button>
   <button class="btn" id="bRain" type="button"><svg viewBox="0 0 24 24"><path d="M7 15a4 4 0 0 1 .5-8 5 5 0 0 1 9.5 1 3.5 3.5 0 0 1 0 7z"/><path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/></svg>Lluvia</button>
   <button class="btn" id="bMap" type="button"><svg viewBox="0 0 24 24"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg>Mapa</button>
 </div>
-<div class="hud" id="keys">WASD mover · N misiones · Shift correr · E montar/bajar · H llamar caballo · M mapa · L lluvia · arrastra para mirar</div>
+<div class="hud" id="keys">WASD mover · N misiones · F disparar · Shift correr · E montar/bajar · H llamar caballo · M mapa · L lluvia · arrastra para mirar</div>
 
 <div id="misov" role="dialog" aria-label="Misiones"><div class="mhead"><h2>Misiones</h2><button id="closeMis" type="button">Cerrar</button></div><div id="mlist"></div></div>
 <div id="mapov"><button id="closeMap" type="button">Cerrar mapa</button><canvas id="bigmap"></canvas><div id="plist"></div></div>
@@ -263,7 +266,7 @@ function makeCowboy(look){look=normLook(look);
     for(const sd of[-1,1])head.add(mesh(new THREE.SphereGeometry(.022,8,6),M(0xe8c45a),sd*.2,-.06,.02,false));
     head.add(mesh(new THREE.BoxGeometry(.08,.02,.02),M(0xc0505a),0,-.08,.195,false))}
   g.add(lL,lR,torso,belt,aL,aR,head,hg);
-  g.userData={lL,lR,aL,aR};return g}
+  g.userData={lL,lR,aL,aR,hat:hg};return g}
 function makePerson(shirt,pants=0x33405a,hat=true,skin=0xb07850){
   const g=new THREE.Group();
   const legGeo=new THREE.BoxGeometry(.22,.85,.24);legGeo.translate(0,-.425,0);
@@ -497,7 +500,7 @@ function build(){
     hg.add(mesh(new THREE.BoxGeometry(1.3,2.3,.1),M(0x6b4528),0,1.15,3.52));scene.add(hg);addRect(hx,hz,th,10,7,6);
     const[tx2,tz2]=W(20,0);scene.add(mesh(new THREE.BoxGeometry(3.5,.7,1),M(0x7d8a8f),tx2,.35,tz2));
     const[lx2,lz2]=W(16,-14);addLabel(RNAMES[i%4],lx2,7,lz2,'place',450);
-    const[hmx,hmz]=W(16,33);RANCHES.push({name:RNAMES[i%4],W,cx,cz});
+    const[hmx,hmz]=W(16,33);RANCHES.push({name:RNAMES[i%4],W,cx,cz,th,L:(x,z)=>{const dx=x-cx,dz=z-cz;return[dx*ct-dz*st,dx*st+dz*ct]}});
     for(let k=0;k<3;k++){const g=makeCow(i+k);scene.add(g);cows.push({g,x:hmx+(rnd()-.5)*30,z:hmz+(rnd()-.5)*20,vx:0,vz:0,h:rnd()*6,wt:0,wa:0,ws:0,ph:rnd()*6,penned:false,main:false,hx:hmx,hz:hmz,leash:13})}});
   // Asociación Ganadera Local (punto de reunión)
   {const W=GAN.W,th=GAN.th,F=(a,b,c2,d)=>{const p1=W(a,b),p2=W(c2,d);fence(p1[0],p1[1],p2[0],p2[1])};
@@ -560,6 +563,7 @@ function build(){
   // rain
   const rg=new THREE.BufferGeometry(),rp2=new Float32Array(1600*6);for(let i=0;i<1600;i++){const x=(rnd()-.5)*90,y=rnd()*40,z=(rnd()-.5)*90;rp2.set([x,y,z,x+.1,y-.9,z],i*6)}
   rg.setAttribute('position',new THREE.BufferAttribute(rp2,3));rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xb6c6d2,transparent:true,opacity:.5}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
+  XMinit();
   buildMinimap();
 }
 let rain,rafLabel,ARENA,BULL,GAN;const NL={},RANCHES=[];
@@ -617,7 +621,7 @@ function startMission(m){
   else if(m.id==='jaripeo'){if(P.mode==='truck'){if(hintT<=0){toast('Bájate de la camioneta','Al toro se sube a pie.');hintT=4}return}
     if(P.mode==='horse'){H.speed=0;animHorse(H.g,0,0)}
     P.mode='bull';BULL.col.off=true;BULL.g.position.set(ARENA.x,0,ARENA.z);P.pos.set(ARENA.x,0,ARENA.z);sitPerson(raf);raf.visible=true;
-    active={m,t:0,th:(Math.random()-.5)*.1,w:0,kick:1.2,phase:'ride',ft:0,cleanup:endJaripeo};camYaw=Math.PI/2;
+    active={m,t:0,th:(Math.random()-.5)*.1,w:0,kick:1.2,phase:'ride',ft:0,cleanup:endJaripeo,mount:BULL.g,cx:ARENA.x,cz:ARENA.z};camYaw=Math.PI/2;
     toast('¡Jaripeo!','Mueve el joystick (o A/D) hacia el lado contrario de donde te inclinas. Aguanta 8 segundos.');sfx('cheer',.5)}
   else if(m.id==='lazo'){if(P.mode==='truck'){if(hintT<=0){toast('Bájate de la camioneta','El lazo se echa a caballo.');hintT=4}return}
     for(const gt of ARENA.gates)gt.off=false;for(const gm of ARENA.gateMeshes)gm.visible=true;BULL.g.visible=false;BULL.col.off=true;
@@ -628,6 +632,7 @@ function startMission(m){
     active={m,t:0,cleanup:endBecerros,calves:spots.map(([x,z],i)=>{const g=makeCalf(i);g.position.set(x,0,z);scene.add(g);const a2=Math.random()*6.28,r2=8+Math.random()*16;
       return{g,x,z,vx:0,vz:0,h:Math.random()*6,ph:0,st:'lost',sx:x+Math.cos(a2)*r2,sz:z+Math.sin(a2)*r2}})};makeGoal(corral.x0-2,(corral.z0+corral.z1)/2);goal.visible=false;
     toast('Becerros perdidos','Se escaparon 5 becerros al monte. Busca en los círculos del mapa y tráelos al corral.')}
+  else if(XM[m.id]){if(XM[m.id].start(m)===false)return}
   for(const k of markers)k.g.visible=false;showCancel(true)}
 function endJaripeo(){P.mode='foot';P.pos.set(ARENA.x-ARENA.r-3,0,ARENA.z);raf.rotation.set(0,Math.PI/2,0);raf.position.copy(P.pos);raf.visible=true;animPerson(raf,0,0);
   BULL.g.position.set(BULL.x,0,BULL.z);BULL.g.rotation.set(0,BULL.h,0);BULL.col.off=false;P.h=-Math.PI/2}
@@ -639,14 +644,14 @@ function tryLasso(){const A=active;if(!A||A.m.id!=='lazo'||A.cd>0||!A.calf||A.ca
   const d=Math.hypot(H.pos.x-A.calf.x,H.pos.z-A.calf.z);A.rope=.7;A.ropeOk=d<7.5;
   if(A.ropeOk){A.calf.roped=true;A.calf.rt=1.3;A.n++;sfx('jingle',.5);toast('¡Lazado!',`${A.n} de 3`)}else toast('¡Fallaste!','Acércate más a la ternera.')}
 function endMission(ok,title,sub,reward=0){if(ok){store.money+=reward;save();sfx('jingle',.6)}toast(title,sub);if(active&&active.cleanup)active.cleanup();
-  active=null;carry=null;if(goal)goal.visible=false;for(const k of markers){k.g.visible=true;k.armed=false}showCancel(false)}
+  active=null;carry=null;if(goal)goal.visible=false;for(const k of markers){k.g.visible=!k.disabled;k.armed=false}showCancel(false)}
 function showCancel(on){cancelOn=on}
 let cancelOn=false;
 function scatterCows(){cows.filter(c=>c.main).forEach((c,i)=>{const a=-1.2+i*.55+rnd()*.3,r=48+rnd()*25;c.x=RANCH.x+20+Math.cos(a)*r;c.z=RANCH.z+Math.sin(a)*r;c.penned=false;c.vx=c.vz=0})}
 function updateMissions(dt){
   hintT-=dt;const a=actor();
   if(!active&&P.mode==='horse'&&(crowd.running||crowd.wait>0)){let nd=1e9;for(let i=0;i<crowd.N;i++)nd=Math.min(nd,Math.hypot(a.x-crowd.xs[i],a.z-crowd.zs[i]));if(nd<12)return startMission(markers[0])}
-  if(!active){for(const m of markers){const d=Math.hypot(a.x-m.x,a.z-m.z);if(d>9)m.armed=true;if(m.armed&&d<3.4){startMission(m);break}}return}
+  if(!active){encTick(dt,a);for(const m of markers){if(m.disabled)continue;const d=Math.hypot(a.x-m.x,a.z-m.z);if(d>9)m.armed=true;if(m.armed&&d<3.4){startMission(m);break}}return}
   active.t+=dt;const m=active.m;
   if(m.id==='cabalgata'){let nd=1e9;for(let i=0;i<crowd.N;i++)nd=Math.min(nd,Math.hypot(a.x-crowd.xs[i],a.z-crowd.zs[i]));
     const ok=P.mode==='horse'&&nd<24;active.near=ok;
@@ -660,12 +665,13 @@ function updateMissions(dt){
   else if(m.id==='lazo'){if(active.n>=3&&!(active.calf&&active.calf.roped)){const rew=180+Math.max(0,Math.round(100-active.t))*2;return endMission(true,'¡Tres terneras lazadas!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}
     if(active.t>100)return endMission(false,'Se acabó el tiempo',`Lazaste ${active.n} de 3.`,0)}
   else if(m.id==='becerros'){const n=active.calves.filter(c=>c.st==='pen').length;active.n=n;if(n===active.calves.length){const rew=Math.max(250,450-Math.round(active.t/2));return endMission(true,'¡Todos los becerros en el corral!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}}
+  else if(XM[m.id])XM[m.id].update(dt,a);
   else if(m.id==='arreo'){const n=cows.filter(c=>c.main&&c.penned).length;active.n=n;if(n===cows.filter(c=>c.main).length){const rew=Math.max(120,260-Math.round(active.t));return endMission(true,'¡Todo el ganado en el corral!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}}}
 
 // ---------- input
 const keys={};
 addEventListener('keydown',e=>{if(!playing)return;keys[e.code]=true;
-  if(e.code==='KeyE')doAction();if(e.code==='KeyH')callHorse();if(e.code==='KeyM')toggleMap();if(e.code==='KeyN'||(e.code==='Escape'&&misOpen))toggleMis();if(e.code==='KeyL')toggleRain();if(e.code==='Escape'&&mapOpen)toggleMap()});
+  if(e.code==='KeyE')doAction();if(e.code==='KeyF')shoot();if(e.code==='KeyH')callHorse();if(e.code==='KeyM')toggleMap();if(e.code==='KeyN'||(e.code==='Escape'&&misOpen))toggleMis();if(e.code==='KeyL')toggleRain();if(e.code==='Escape'&&mapOpen)toggleMap()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 const joy={x:0,y:0,id:null,cx:0,cy:0},drag={id:null,x:0,y:0},joyEl=$('joy'),knob=joyEl.querySelector('i');
 canvas.addEventListener('pointerdown',e=>{if(!playing)return;
@@ -678,7 +684,7 @@ canvas.addEventListener('pointermove',e=>{
 const up=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;knob.style.transform='';joyEl.style.left='';joyEl.style.top='';joyEl.style.bottom=''}if(e.pointerId===drag.id)drag.id=null};
 canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
 const tap=(id,fn)=>$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();fn()});
-tap('act',doAction);tap('bMis',toggleMis);$('closeMis').addEventListener('click',toggleMis);tap('bCall',callHorse);tap('bRain',toggleRain);tap('bMap',toggleMap);tap('bRun',()=>{P.run=!P.run;$('bRun').classList.toggle('on',P.run)});
+tap('act',doAction);tap('bGun',shoot);tap('bMis',toggleMis);$('closeMis').addEventListener('click',toggleMis);tap('bCall',callHorse);tap('bRain',toggleRain);tap('bMap',toggleMap);tap('bRun',()=>{P.run=!P.run;$('bRun').classList.toggle('on',P.run)});
 $('closeMap').addEventListener('click',toggleMap);$('online').addEventListener('click',e=>{e.stopPropagation();toggleMap()});$('mini').addEventListener('click',toggleMap);
 function input(){let x=joy.x,y=joy.y;
   if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;if(keys.KeyW||keys.ArrowUp)y-=1;if(keys.KeyS||keys.ArrowDown)y+=1;
@@ -686,9 +692,9 @@ function input(){let x=joy.x,y=joy.y;
 let toastT=0;function toast(t,s=''){const el=$('toast');el.innerHTML='';el.append(t);if(s){const sm=document.createElement('small');sm.textContent=s;el.append(sm)}el.style.opacity=1;toastT=4}
 function callHorse(){if(P.mode==='horse'||P.mode==='bull')return;const a=P.mode==='truck'?T.pos:P.pos;H.pos.set(a.x-Math.sin(camYaw)*5,0,a.z-Math.cos(camYaw)*5);resolve(H.pos,1);H.h=camYaw;toast('¡Fiuuu!','Tu caballo viene en camino.')}
 function toggleRain(){raining=!raining;rain.visible=raining;$('bRain').classList.toggle('on',raining);skyT=0}
-function nearWhat(){if(P.mode==='bull')return null;if(active&&active.m.id==='lazo'&&P.mode==='horse')return['¡Lazar!','lazo'];if(P.mode==='horse')return['Bajar del caballo','dh'];if(P.mode==='truck')return['Bajar de la camioneta','dt'];
+function nearWhat(){if(P.mode==='bull')return null;if(active&&XM[active.m.id]&&XM[active.m.id].act){const w=XM[active.m.id].act();if(w)return[w,'xm']}if(active&&active.m.id==='lazo'&&P.mode==='horse')return['¡Lazar!','lazo'];if(P.mode==='horse')return['Bajar del caballo','dh'];if(P.mode==='truck')return['Bajar de la camioneta','dt'];
   if(P.pos.distanceTo(H.pos)<3.3)return['Montar caballo','mh'];if(P.pos.distanceTo(T.pos)<3.8)return['Subir a la camioneta','mt'];return null}
-function doAction(){const w=nearWhat();if(!w)return;if(w[1]==='lazo')return tryLasso();
+function doAction(){const w=nearWhat();if(!w)return;if(w[1]==='lazo')return tryLasso();if(w[1]==='xm')return XM[active.m.id].doAct();
   if(w[1]==='mh'){P.mode='horse';H.speed=0;sitPerson(raf)}
   else if(w[1]==='mt'){P.mode='truck';raf.visible=false;camPitch=Math.max(camPitch,.28)}
   else if(w[1]==='dh'){P.mode='foot';P.pos.set(H.pos.x-Math.cos(H.h)*1.5,0,H.pos.z+Math.sin(H.h)*1.5);resolve(P.pos,.4);H.speed=0;animHorse(H.g,0,0)}
@@ -730,22 +736,22 @@ function update(dt){
     if(c.penned){c.x=clamp(c.x,corral.x0+1,corral.x1-1);c.z=clamp(c.z,corral.z0+1,corral.z1-1)}
     const sp=Math.hypot(c.vx,c.vz);if(sp>.3)c.h=lerpAng(c.h,Math.atan2(c.vx,c.vz),1-Math.exp(-5*dt));c.ph+=sp*dt*2.5;
     c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.h;const l=c.g.userData.legs,s=Math.sin(c.ph)*Math.min(.6,sp*.15);l[0].rotation.x=l[3].rotation.x=s;l[1].rotation.x=l[2].rotation.x=-s}
-  updateCrowd(dt);updateMissions(dt);updateExtras(dt);
+  updateCrowd(dt);updateMissions(dt);updateExtras(dt);xmFrame(dt);
   for(const m of markers)if(m.g.visible)m.ring.rotation.y+=dt;
-  if(carry&&!carryMesh){carryMesh=mesh(new THREE.BoxGeometry(.6,.5,.5),M(active&&active.m.id==='flores'?0xf28c1a:0x9b7a52));scene.add(carryMesh)}
+  if(carry&&!carryMesh){carryMesh=mesh(new THREE.BoxGeometry(.6,.5,.5),M(active&&active.carryColor||0x9b7a52));scene.add(carryMesh)}
   if(carryMesh){carryMesh.visible=!!carry;if(carry){if(P.mode==='truck')carryMesh.position.set(T.pos.x-Math.sin(T.h)*1.4,1.5,T.pos.z-Math.cos(T.h)*1.4);else carryMesh.position.set(raf.position.x-Math.sin(P.h)*.3,raf.position.y+1.3,raf.position.z-Math.cos(P.h)*.3);carryMesh.rotation.y=P.h}else{scene.remove(carryMesh);carryMesh=null}}
 }
 let carryMesh=null;
-function updateJaripeo(dt,inp){const J=active,b=BULL.g;if(!J||J.m.id!=='jaripeo')return;const t=J.t;
+function updateJaripeo(dt,inp){const J=active;if(!J||!J.mount)return;const b=J.mount,CX=J.cx,CZ=J.cz,t=J.t;
   if(J.phase==='ride'){J.kick-=dt;if(J.kick<=0){J.kick=.35+Math.random()*.45;J.w+=(Math.random()<.5?-1:1)*(1.05+t*.17)}
     J.w+=(J.th*1.8+inp.x*6)*dt;J.w*=Math.exp(-1.3*dt);J.th+=J.w*dt;J.ride=t;
     if(Math.abs(J.th)>1.05){J.phase='fall';J.ft=0;J.fx=Math.sign(J.th);sfx('thud',.6)}}
   const bob=Math.abs(Math.sin(t*8)),pitch=Math.sin(t*8)*.3;
-  b.rotation.set(J.phase==='ride'?pitch:pitch*.4,b.rotation.y+Math.sin(t*1.7)*dt*2.4,0);b.position.set(ARENA.x,J.phase==='ride'?bob*.55:bob*.2,ARENA.z);
+  b.rotation.set(J.phase==='ride'?pitch:pitch*.4,b.rotation.y+Math.sin(t*1.7)*dt*2.4,0);b.position.set(CX,J.phase==='ride'?bob*.55:bob*.2,CZ);
   const ry=b.rotation.y;
-  if(J.phase==='ride'){raf.position.set(ARENA.x-Math.sin(ry)*.25,b.position.y+1.42,ARENA.z-Math.cos(ry)*.25);raf.rotation.set(pitch*.5,ry,-J.th*.75);sitPerson(raf);raf.userData.aR.rotation.set(-2.7,0,-.35+J.th*.4)}
-  else{J.ft+=dt;const f=J.ft,sx=Math.cos(ry)*J.fx,sz=-Math.sin(ry)*J.fx;raf.position.set(ARENA.x+sx*f*5,Math.max(.1,1.6+5*f-9.8*f*f),ARENA.z+sz*f*5);raf.rotation.set(0,ry,-J.fx*Math.min(1.5,f*3))}
-  P.pos.set(ARENA.x,0,ARENA.z)}
+  if(J.phase==='ride'){raf.position.set(CX-Math.sin(ry)*.25,b.position.y+(J.seat||1.42),CZ-Math.cos(ry)*.25);raf.rotation.set(pitch*.5,ry,-J.th*.75);sitPerson(raf);raf.userData.aR.rotation.set(-2.7,0,-.35+J.th*.4)}
+  else{J.ft+=dt;const f=J.ft,sx=Math.cos(ry)*J.fx,sz=-Math.sin(ry)*J.fx;raf.position.set(CX+sx*f*5,Math.max(.1,1.6+5*f-9.8*f*f),CZ+sz*f*5);raf.rotation.set(0,ry,-J.fx*Math.min(1.5,f*3))}
+  P.pos.set(CX,0,CZ)}
 function updateExtras(dt){const A=active;if(!A)return;const a=actor();
   if(A.m.id==='lazo'){A.cd-=dt;A.rope-=dt;
     if(!A.calf&&A.n<3){A.next-=dt;if(A.next<=0){const g=makeCalf(A.n);scene.add(g);A.calf={g,x:ARENA.x+9,z:ARENA.z+(Math.random()-.5)*8,vx:0,vz:0,h:-Math.PI/2,ph:0,roped:false,rt:0}}}
@@ -812,7 +818,9 @@ function drawMini(){const c=$('mini'),g=c.getContext('2d'),W=c.width,a=actor(),[
   g.save();g.clearRect(0,0,W,W);g.beginPath();g.arc(W/2,W/2,W/2,0,7);g.clip();g.fillStyle='#5f8c4a';g.fillRect(0,0,W,W);
   g.translate(W/2,W/2);g.rotate(camYaw-Math.PI);g.scale(k,k);g.drawImage(mapC,-(a.x-XMIN)*MS,-(a.z-ZMIN)*MS);
   const w2=(x,z)=>[(x-a.x)*MS,(z-a.z)*MS];
-  if(!active)for(const m of markers)dot(g,...w2(m.x,m.z),5,'#f2a516','#2a1a05');
+  if(!active)for(const m of markers)if(!m.disabled)dot(g,...w2(m.x,m.z),5,'#f2a516','#2a1a05');
+  if(active&&active.circ)for(const c3 of active.circ){g.beginPath();g.arc(...w2(c3.x,c3.z),c3.r*MS,0,7);g.strokeStyle=c3.c||'#f2a516';g.lineWidth=2.5;g.setLineDash([4,3]);g.stroke();g.setLineDash([])}
+  if(active&&active.dots)for(const d3 of active.dots)dot(g,...w2(d3.x,d3.z),d3.r||3,d3.c||'#fff','#000');
   if(goal&&goal.visible)dot(g,...w2(goal.position.x,goal.position.z),6,'#5fd3e8','#0b3a44');
   for(let i=0;i<crowd.N;i+=2)dot(g,...w2(crowd.xs[i],crowd.zs[i]),1.6,'#fbf3e2');
   if(active&&active.m.id==='becerros')for(const c2 of active.calves){if(c2.st==='lost'){g.beginPath();g.arc(...w2(c2.sx,c2.sz),30*MS,0,7);g.strokeStyle='#f2a516';g.lineWidth=2.5;g.setLineDash([4,3]);g.stroke();g.setLineDash([])}else dot(g,...w2(c2.x,c2.z),2.6,c2.st==='pen'?'#9bd18b':'#fff','#000')}
@@ -826,11 +834,22 @@ const MINFO={cabalgata:['Sale de la Asociación Ganadera con 36 jinetes, pasa po
   arreo:['Arrea las 6 vacas del rancho ganadero hasta meterlas al corral.','$120 a $260'],
   becerros:['Se escaparon 5 becerros al monte. Encuéntralos y tráelos al corral.','$250 a $450'],
   jaripeo:['Súbete al toro en el ruedo y aguanta 8 segundos sin caerte.','$180'],
-  lazo:['A caballo en el ruedo, laza 3 terneras en 100 segundos.','$180 o más']};
+  lazo:['A caballo en el ruedo, laza 3 terneras en 100 segundos.','$180 o más'],
+  potros:['Sube al potro bronco del Rancho La Esperanza y aguanta 8 segundos. Si lo domas, se queda como tu caballo.','$150 y caballo nuevo'],
+  abigeos:['Unos ladrones se llevaron 4 vacas del Rancho Los Laureles. Sigue las huellas, espántalos y regresa el ganado.','$250 a $420'],
+  tareas:['Ordeña, dale de comer al ganado y repara la cerca en el Rancho San José.','$150'],
+  pesca:['Pesca 3 peces en el jagüey del Rancho El Ceibo.','$120'],
+  forastero:['Sigue las pistas por el pueblo hasta encontrar al forastero y llévalo con el comisario.','$250'],
+  tren:['Cabalga junto al tren desde la Estación Juárez y espanta a los bandidos.','$260'],
+  carrera:['Carrera a caballo desde la Ganadera contra rivales del pueblo y los demás jugadores de la sala.','Hasta $220'],
+  tesoro:['Resuelve las pistas por el pueblo y encuentra el tesoro escondido en el monte.','$300'],
+  vencidas:['Gánale a 3 rivales en las vencidas de la Cantina El Potrillo.','$120'],
+  tiro:['Tumba 10 botellas con tu pistola en la Asociación Ganadera.','Hasta $240'],
+  duelo:['Duelo de rapidez en el ruedo: el primero que dispara le vuela el sombrero al otro.','$200']};
 let misOpen=false;
 function toggleMis(){misOpen=!misOpen;$('misov').style.display=misOpen?'flex':'none';if(misOpen)renderMis()}
 function renderMis(){const el=$('mlist');el.textContent='';const a=actor();
-  const list=markers.map(m=>({m,d:Math.hypot(a.x-m.x,a.z-m.z)})).sort((x,y)=>x.d-y.d);
+  const list=markers.filter(m=>!m.disabled).map(m=>({m,d:Math.hypot(a.x-m.x,a.z-m.z)})).sort((x,y)=>x.d-y.d);
   for(const{m,d}of list){const card=document.createElement('div');card.className='mc'+(active&&active.m===m?' on':'');
     const h=document.createElement('h3');h.textContent=m.name;const inf=MINFO[m.id]||['',''];const pp=document.createElement('p');pp.textContent=inf[0];
     const meta=document.createElement('div');meta.className='meta';meta.textContent=active&&active.m===m?'En curso':`${inf[1]} · ${d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km'}`;
@@ -838,18 +857,19 @@ function renderMis(){const el=$('mlist');el.textContent='';const a=actor();
     if(active&&active.m===m){b.textContent='Cancelar';b.addEventListener('click',()=>{endMission(false,'Misión cancelada');toggleMis()})}
     else{b.textContent='Ir';b.disabled=!!active||P.mode==='bull';if(b.disabled)b.style.opacity=.5;b.addEventListener('click',()=>goMission(m))}
     card.append(h,b,pp,meta);el.append(card)}
-  if(active){const n=document.createElement('p');n.style.cssText='font-size:13px;opacity:.8;margin:4px 0 0';n.textContent='Termina o cancela la misión en curso para ir a otra.';el.append(n)}}
+  {const n=document.createElement('p');n.style.cssText='font-size:13px;opacity:.85;margin:4px 0 0';n.textContent=(active?'Termina o cancela la misión en curso para ir a otra. ':'')+'Además, mientras exploras aparecen encuentros en el camino: gente que necesita ayuda.'+(store.guns?'':' Activa las pistolas al iniciar para jugar tiro al blanco y duelos.');el.append(n)}}
 function goMission(m){const ang=Math.atan2(m.z-actor().z,m.x-actor().x)+Math.PI,x=m.x+Math.cos(ang)*7,z=m.z+Math.sin(ang)*7;
   if(P.mode==='horse'){H.pos.set(x,0,z);resolve(H.pos,.9);H.speed=0;H.h=Math.atan2(m.x-x,m.z-z)}
   else if(P.mode==='truck'){T.pos.set(x,0,z);T.speed=0;resolve(T.pos,1.9);T.h=Math.atan2(m.x-x,m.z-z)}
   else{P.pos.set(x,0,z);resolve(P.pos,.4);P.h=Math.atan2(m.x-x,m.z-z);H.pos.set(x+Math.cos(ang+1.6)*3,0,z+Math.sin(ang+1.6)*3);resolve(H.pos,1)}
-  camYaw=Math.atan2(m.x-x,m.z-z);m.armed=true;toggleMis();toast(m.name,'Entra al círculo dorado para empezar.'+(m.id==='cabalgata'||m.id==='lazo'?' Súbete a tu caballo primero.':''))}
+  camYaw=Math.atan2(m.x-x,m.z-z);m.armed=true;toggleMis();toast(m.name,'Entra al círculo dorado para empezar.'+(['cabalgata','lazo','carrera','tren'].includes(m.id)?' Súbete a tu caballo primero.':''))}
 function toggleMap(){mapOpen=!mapOpen;$('mapov').style.display=mapOpen?'flex':'none';if(!mapOpen)return;
   renderPlist();const c=$('bigmap'),s=Math.min((innerWidth-28)/mapC.width,(innerHeight*.62)/mapC.height);c.width=mapC.width;c.height=mapC.height;c.style.width=mapC.width*s+'px';c.style.height=mapC.height*s+'px';
   const g=c.getContext('2d'),[XMIN,,ZMIN]=D.bounds,tp=(x,z)=>[(x-XMIN)*MS,(z-ZMIN)*MS];g.drawImage(mapC,0,0);
   g.strokeStyle='rgba(242,165,22,.8)';g.lineWidth=3;g.setLineDash([8,6]);g.beginPath();routePts.forEach(([x,z],i)=>i?g.lineTo(...tp(x,z)):g.moveTo(...tp(x,z)));g.stroke();g.setLineDash([]);
   g.font='700 16px "Work Sans",sans-serif';
-  for(const m of markers){const[x,y]=tp(m.x,m.z);dot(g,x,y,8,'#f2a516','#2a1a05');g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(m.name,x+11,y+5);g.fillText(m.name,x+11,y+5)}
+  if(active&&active.circ)for(const c3 of active.circ){const[x,y]=tp(c3.x,c3.z);g.beginPath();g.arc(x,y,c3.r*MS,0,7);g.strokeStyle=c3.c||'#f2a516';g.lineWidth=3;g.stroke()}
+  for(const m of markers){if(m.disabled)continue;const[x,y]=tp(m.x,m.z);dot(g,x,y,8,'#f2a516','#2a1a05');g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(m.name,x+11,y+5);g.fillText(m.name,x+11,y+5)}
   if(goal&&goal.visible){const[x,y]=tp(goal.position.x,goal.position.z);dot(g,x,y,9,'#5fd3e8','#0b3a44')}
   if(active&&active.m.id==='becerros')for(const c2 of active.calves)if(c2.st==='lost'){const[x,y]=tp(c2.sx,c2.sz);g.beginPath();g.arc(x,y,30*MS,0,7);g.strokeStyle='#f2a516';g.lineWidth=3;g.stroke()}
   for(const e of MP.peers.values()){if(!e.vis)continue;const[px2,py2]=tp(e.x,e.z);dot(g,px2,py2,8,'#5fd3e8','#fff');g.fillStyle='#fff';g.strokeText(e.name||'',px2+11,py2-6);g.fillText(e.name||'',px2+11,py2-6)}
@@ -860,13 +880,14 @@ let hudT=0,lastObj='';
 function hud(dt){toastT-=dt;if(toastT<0)$('toast').style.opacity=0;hudT-=dt;if(hudT>0)return;hudT=.2;
   $('money').textContent='$'+store.money;{const n=MP.others;$('online').textContent=MP.status==='on'?`Sala ${salaCode} · `+(n?`${n} más`:'solo tú'):MP.status==='connecting'?'Conectando…':MP.status==='full'?'Sala llena':'Juego individual'}const w=nearWhat();const act=$('act');if(w){act.style.display='flex';act.textContent=w[0]+(touch?'':' (E)')}else act.style.display='none';
   const a=actor();let html;
-  if(!active){let best=null;for(const m of markers){const d=Math.hypot(a.x-m.x,a.z-m.z);if(!best||d<best.d)best={m,d}}html=(crowd.running||crowd.wait>0)?`<h3>¡Hay cabalgata!</h3>${crowd.wait>0?`Sale en ${Math.ceil(crowd.wait)} s.`:'Va en camino.'} Acércate a los jinetes a caballo para unirte.<div class="bar"><i style="width:${Math.min(100,crowd.s0/routeLen*100)}%"></i></div>`:`<h3>Explora Juárez</h3>Misión más cercana: <b>${best.m.name}</b> · ${Math.round(best.d)} m<br>Toca <b>Misiones</b> para ver todas.`}
+  if(!active){let best=null;for(const m of markers){if(m.disabled)continue;const d=Math.hypot(a.x-m.x,a.z-m.z);if(!best||d<best.d)best={m,d}}html=(crowd.running||crowd.wait>0)?`<h3>¡Hay cabalgata!</h3>${crowd.wait>0?`Sale en ${Math.ceil(crowd.wait)} s.`:'Va en camino.'} Acércate a los jinetes a caballo para unirte.<div class="bar"><i style="width:${Math.min(100,crowd.s0/routeLen*100)}%"></i></div>`:`<h3>Explora Juárez</h3>Misión más cercana: <b>${best.m.name}</b> · ${Math.round(best.d)} m<br>Toca <b>Misiones</b> para ver todas.`}
   else{const m=active.m;
     if(m.id==='cabalgata')html=`<h3>${m.name}</h3>${crowd.wait>0?`<b>Sale en ${Math.ceil(crowd.wait)} s</b> · ponte junto a los jinetes`:active.near?'Vas con la cabalgata':'<b>¡Alcanza a los jinetes!</b>'+(active.out>3?` · ${Math.ceil(15-active.out)} s`:'')}<div class="bar"><i style="width:${Math.min(100,crowd.s0/routeLen*100)}%"></i></div>`;
     else if(m.to)html=`<h3>${m.name}</h3>Lleva el ${m.what} a <b>${m.toName}</b> · ${Math.round(Math.hypot(a.x-m.to[0],a.z-m.to[1]))} m<br>Tiempo <span class="t">${fmt(active.limit-active.t)}</span>`;
     else if(m.id==='jaripeo')html=`<h3>Jaripeo</h3>${active.phase==='ride'?`Aguanta: <span class="t">${Math.min(8,active.t).toFixed(1)} / 8 s</span><div class="bal"><i style="left:${clamp(50+active.th*46,2,98)}%"></i></div>`:'<b>¡Te tumbó el toro!</b>'}`;
     else if(m.id==='lazo')html=`<h3>Lazo de ternera</h3>Lazados: <b>${active.n} de 3</b> · <span class="t">${fmt(100-active.t)}</span>`;
     else if(m.id==='becerros')html=`<h3>Becerros perdidos</h3>En el corral: <b>${active.n||0} de ${active.calves.length}</b> · siguiéndote: ${active.calves.filter(c=>c.st==='follow').length}<br><span class="t">${fmt(active.t)}</span> · búscalos en los círculos del mapa`;
+    else if(XM[m.id])html=XM[m.id].hud();
     else html=`<h3>${m.name}</h3>Vacas en el corral: <b>${active.n||0} de ${cows.filter(c=>c.main).length}</b> · <span class="t">${fmt(active.t)}</span>`;
     html+='<br><button id="cancel" type="button">Cancelar misión</button>'}
   if(html!==lastObj){$('obj').innerHTML=html;lastObj=html;const cb=$('cancel');if(cb)cb.addEventListener('pointerdown',e=>{e.stopPropagation();endMission(false,'Misión cancelada')})}
@@ -875,14 +896,298 @@ function hud(dt){toastT-=dt;if(toastT<0)$('toast').style.opacity=0;hudT-=dt;if(h
 
 
 
+// ---------- misiones extra (registro), pistolas y encuentros
+const XM={},XP={},XR={list:[]};
+const near=(a,x,z,r)=>Math.hypot(a.x-x,a.z-z)<r;
+function autoDismount(){if(P.mode==='horse'){P.mode='foot';P.pos.set(H.pos.x-Math.cos(H.h)*1.5,0,H.pos.z+Math.sin(H.h)*1.5);resolve(P.pos,.4);H.speed=0;animHorse(H.g,0,0);raf.visible=true;animPerson(raf,0,0)}}
+function mkRider(look,coat){const g=new THREE.Group(),h=makeHorse(coat),c=makeCowboy(look);c.position.y=1.12;sitPerson(c);g.add(h,c);g.userData.horse=h;g.userData.rider=c;scene.add(g);return g}
+function follow(list,a,dt,base=3.5,gap=2.4,max=15){const hh=P.mode==='truck'?T.h:P.mode==='horse'?H.h:P.h;let i=0;
+  for(const c of list){if(c.st!=='follow')continue;const back=base+i*gap;i++;const tx=a.x-Math.sin(hh)*back,tz=a.z-Math.cos(hh)*back,dx=tx-c.x,dz=tz-c.z,d=Math.hypot(dx,dz),sp=Math.min(max,d*1.8);c.vx=d>.3?dx/d*sp:0;c.vz=d>.3?dz/d*sp:0}}
+function wander(c,dt,s=.6){c.wt=(c.wt||0)-dt;if(c.wt<0){c.wt=2+Math.random()*3;c.wa=Math.random()*6.28;c.ws=Math.random()<.5?s:0}c.vx=Math.sin(c.wa||0)*(c.ws||0);c.vz=Math.cos(c.wa||0)*(c.ws||0)}
+function moveAnim(c,dt,rad=.7){c.x+=c.vx*dt;c.z+=c.vz*dt;_v.set(c.x,0,c.z);resolve(_v,rad);c.x=_v.x;c.z=_v.z;const sp=Math.hypot(c.vx,c.vz);
+  if(sp>.3)c.h=lerpAng(c.h||0,Math.atan2(c.vx,c.vz),1-Math.exp(-6*dt));c.ph=(c.ph||0)+sp*dt*3;
+  if(c.g.userData.legs)animLegs(c.g,c.ph,Math.min(.6,sp*.12));else if(c.g.userData.lL)animPerson(c.g,c.ph,Math.min(.7,sp*.12));c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.h||0}
+function railAt(s){const R=XP.rail;let u=R.s0+R.dir*s;u=clamp(u,0,R.cum[R.cum.length-1]);let i=1;while(i<R.cum.length-1&&R.cum[i]<u)i++;
+  const a=R.pts[i-1],b=R.pts[i],L=R.cum[i]-R.cum[i-1]||1,t=(u-R.cum[i-1])/L;return{x:a[0]+(b[0]-a[0])*t,z:a[1]+(b[1]-a[1])*t,dx:(b[0]-a[0])/L*R.dir,dz:(b[1]-a[1])/L*R.dir}}
+function makeTrain(){const root=new THREE.Group(),loco=new THREE.Group();
+  loco.add(mesh(new THREE.BoxGeometry(2.6,1.2,9),M(0x2b2b2b),0,1.1,0),mesh(new THREE.CylinderGeometry(1.1,1.1,6,14).rotateX(Math.PI/2),M(0x1e1e1e),0,2.4,.8),mesh(new THREE.BoxGeometry(2.6,2.6,2.6),M(0x6b1a14),0,2.9,-2.8),
+    mesh(new THREE.CylinderGeometry(.35,.5,1.6,10),M(0x111111),0,4,3.2),mesh(new THREE.BoxGeometry(2.4,.6,.9),M(0xb5442c),0,.5,4.6));root.add(loco);
+  for(let i=0;i<3;i++){const c=new THREE.Group();c.add(mesh(new THREE.BoxGeometry(2.6,2.8,9.5),M([0x8a3b2a,0x6b4a2f,0x2e7d4f][i]),0,2.1,0),mesh(new THREE.BoxGeometry(2.8,.2,9.7),M(0x3a2a22),0,3.6,0));root.add(c)}
+  scene.add(root);return root}
+function placeTrain(root,s){root.children.forEach((c,i)=>{const p=railAt(s-i*11);c.position.set(p.x,.2,p.z);c.rotation.y=Math.atan2(p.dx,p.dz)})}
+function scare(o){if(o.st!=='camp')return;o.st='flee';o.ft=9;toast('¡Huyeron los abigeos!','Ahora junta las vacas y llévalas de regreso al rancho.');sfx('cheer',.3)}
+
+function XMinit(){
+  const th=pairs(D.townhall[0]),[tx,tz]=cent(th),stp=pairs(D.station[0]),[sx,sz]=cent(stp);
+  const tp=nearestRoadPt(tx,tz),sp=nearestRoadPt(sx,sz);XP.townhall={x:tp.x,z:tp.z};XP.station={x:sp.x,z:sp.z};
+  // cantina en una casa del centro
+  {let best=null;const h=D.houses;for(let i=0;i<h.length;i+=8){const d=Math.hypot(h[i]-70,h[i+1]-110);if(!best||d<best.d)best={d,i}}
+    const i=best.i,[x,z,rot,w,d,hh]=h.slice(i,i+6),fx=Math.sin(rot),fz=Math.cos(rot);
+    const sign=ctex(512,96,(g,W2,H2)=>{g.fillStyle='#6b1a14';g.fillRect(0,0,W2,H2);g.strokeStyle='#f2a516';g.lineWidth=6;g.strokeRect(6,6,W2-12,H2-12);g.fillStyle='#fbf3e2';g.font='400 44px Rye, serif';g.textAlign='center';g.textBaseline='middle';g.fillText('Cantina El Potrillo',W2/2,H2/2+3)});
+    const sm=mesh(new THREE.PlaneGeometry(Math.min(w-.6,6.5),1.2),new THREE.MeshBasicMaterial({map:sign}),x+fx*(d/2+.07),Math.max(2.5,hh-.8),z+fz*(d/2+.07),false);sm.rotation.y=rot;scene.add(sm);
+    XP.cantina={x:x+fx*(d/2+3.5),z:z+fz*(d/2+3.5)};addLabel('Cantina El Potrillo',x,hh+3,z,'place',300)}
+  // vía del tren desde la estación
+  {let best=null;for(const r of D.rails){const pts=pairs(r);for(let i=0;i<pts.length;i++){const d=Math.hypot(pts[i][0]-sx,pts[i][1]-sz);if(!best||d<best.d)best={d,pts,i}}}
+    const pts=best.pts,cum=[0];for(let i=1;i<pts.length;i++)cum.push(cum[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]));const s0=cum[best.i],tot=cum[cum.length-1],dir=tot-s0>=s0?1:-1;
+    XP.rail={pts,cum,s0,dir};XP.railLen=Math.min(1400,(dir>0?tot-s0:s0)-30)}
+  // jagüey en el Rancho El Ceibo
+  {const R=RANCHES[0];const[px,pz]=R.W(-40,30);XP.pond={x:px,z:pz,r:11};
+    const mud=mesh(new THREE.CircleGeometry(12.6,30),M(0x6b5536),px,.025,pz,false);mud.rotation.x=-Math.PI/2;scene.add(mud);
+    const wat=mesh(new THREE.CircleGeometry(11,30),new THREE.MeshLambertMaterial({color:0x3a7d94,emissive:0x0b2a35}),px,.06,pz,false);wat.rotation.x=-Math.PI/2;scene.add(wat);addCircle(px,pz,10.4,.4);
+    for(let k=0;k<16;k++){const a2=k/16*6.28+Math.random()*.3,r2=11.3+Math.random()*.8;scene.add(mesh(new THREE.CylinderGeometry(.03,.05,1+Math.random()*.8,4),M(0x5d7a32),px+Math.cos(a2)*r2,.5,pz+Math.sin(a2)*r2,false))}
+    XP.bob=mesh(new THREE.SphereGeometry(.12,8,6),M(0xe74c3c),px,.12,pz,false);XP.bob.visible=false;scene.add(XP.bob);addLabel('Jagüey',px,4,pz,'place',250)}
+  // tareas en el Rancho San José
+  {const R=RANCHES[3];const[cx2,cz2]=R.W(10,-16);const cw=makeCow(0);cw.position.set(cx2,0,cz2);cw.rotation.y=R.th;scene.add(cw);addCircle(cx2,cz2,1,2);
+    for(let k=0;k<6;k++){const[hx,hz]=R.W(-18+(k%3)*1.3,-8.4),b=mesh(new THREE.BoxGeometry(1.2,.6,.9),M(0xd8b860),hx,.3+(k>2?.6:0),hz);b.rotation.y=R.th;scene.add(b)}
+    const[bx,bz]=R.W(-16.7,-8.4);addCircle(bx,bz,1.8,1.5);
+    const[fx,fz]=R.W(46,33);XP.broken=mesh(new THREE.BoxGeometry(.5,1.5,3),M(0xc0392b),fx,.75,fz);XP.broken.rotation.y=R.th;XP.broken.visible=false;scene.add(XP.broken)}
+  // tesoro
+  XP.rock=new THREE.Group();XP.rock.add(mesh(new THREE.DodecahedronGeometry(.9,0),M(0x8d8d8d),0,.5,0));{const x1=mesh(new THREE.BoxGeometry(.9,.06,.15),M(0xc0392b),0,1.3,0,false);x1.rotation.y=.785;const x2=x1.clone();x2.rotation.y=-.785;XP.rock.add(x1,x2)}XP.rock.visible=false;scene.add(XP.rock);
+  XP.chest=new THREE.Group();XP.chest.add(mesh(new THREE.BoxGeometry(1,.6,.7),M(0x6b4528),0,.3,0),mesh(new THREE.BoxGeometry(1.05,.12,.75),M(0xe8c45a),0,.62,0));XP.chest.visible=false;scene.add(XP.chest);
+  // botellas para tiro al blanco (cerca trasera de la Ganadera)
+  XP.bottles=[];for(let k=0;k<10;k++){const[bx2,bz2]=GAN.W(-25+k*2,-19),g=new THREE.Group();g.position.set(bx2,1.23,bz2);
+    g.add(mesh(new THREE.CylinderGeometry(.07,.08,.26,8),new THREE.MeshLambertMaterial({color:[0x2e7d4f,0x8a5a2a,0x3d7dd9][k%3],transparent:true,opacity:.85}),0,.13,0,false),mesh(new THREE.CylinderGeometry(.03,.04,.12,6),M(0x2e7d4f),0,.32,0,false));
+    const hp=new THREE.Mesh(new THREE.SphereGeometry(.38,6,4),new THREE.MeshBasicMaterial({visible:false}));hp.position.y=.15;g.add(hp);g.visible=false;scene.add(g);
+    g.userData.onHit=()=>{if(g.userData.hit)return;g.userData.hit=true;g.visible=false;sfx('glass',.5);if(active&&active.m.id==='tiro')active.n++};XP.bottles.push(g)}
+  // marcadores
+  const pkr=nearestRoadPt(D.parkc[0]-25,D.parkc[1]+15);
+  {const[x,z]=RANCHES[1].W(-4,6);defMission('potros','Jineteo de potros',x,z,{})}
+  {const[x,z]=RANCHES[2].W(-4,6);defMission('abigeos','Abigeos',x,z,{})}
+  {const[x,z]=RANCHES[3].W(-6,6);defMission('tareas','Tareas del rancho',x,z,{})}
+  {const[x,z]=RANCHES[0].W(-40,17);defMission('pesca','Pesca en el jagüey',x,z,{})}
+  defMission('forastero','El forastero',tp.x+tp.dx*10,tp.z+tp.dz*10,{});
+  defMission('tren','Escolta del tren',sp.x+sp.dx*12,sp.z+sp.dz*12,{});
+  {const[x,z]=GAN.W(10,13);defMission('carrera','Carrera de caballos',x,z,{})}
+  defMission('tesoro','El tesoro escondido',pkr.x,pkr.z,{});
+  defMission('vencidas','Vencidas en la cantina',XP.cantina.x,XP.cantina.z,{});
+  {const[x,z]=GAN.W(-16,2);defMission('tiro','Tiro al blanco',x,z,{guns:true,disabled:true})}
+  defMission('duelo','Duelo en el ruedo',ARENA.x,ARENA.z-ARENA.r-6,{guns:true,disabled:true});
+  for(const m of markers)if(m.disabled)m.g.visible=false}
+
+// --- Jineteo de potros
+XM.potros={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta','Al potro se sube a pie.');return false}
+  const R=RANCHES[1],[cx,cz]=R.W(16,0);let c2=1+Math.floor(Math.random()*(COATS.length-1));if(c2===store.look.c)c2=(c2%(COATS.length-1))+1;
+  const g=makeHorse(COATS[c2]);scene.add(g);if(P.mode==='horse'){H.speed=0;animHorse(H.g,0,0)}P.mode='bull';P.pos.set(cx,0,cz);sitPerson(raf);raf.visible=true;
+  active={m,t:0,th:(Math.random()-.5)*.1,w:0,kick:1,phase:'ride',ft:0,mount:g,cx,cz,seat:1.12,coat:c2,cleanup(){scene.remove(g);P.mode='foot';const[x,z]=R.W(-2,0);P.pos.set(x,0,z);raf.rotation.set(0,0,0);raf.position.copy(P.pos);animPerson(raf,0,0)}};
+  camYaw=R.th+Math.PI/2;toast('Jineteo de potros','Aguanta 8 segundos sobre el potro bronco. Si lo domas, ¡se queda como tu caballo!');sfx('cheer',.4)},
+ update(dt,a){const A=active;if(A.phase==='ride'&&A.t>=8){const c=A.coat;store.look.c=c;save();const oh=H.g;H.g=makeHorse(COATS[c]);scene.remove(oh);scene.add(H.g);sendNet({t:'n',n:myName,o:lookArr(store.look)});
+    return endMission(true,'¡Domaste al potro!',`Ahora tu caballo es ${COAT_N[c].toLowerCase()} · +$150`,150)}
+  if(A.phase==='fall'&&A.ft>1.3)return endMission(false,'¡El potro te tumbó!',`Aguantaste ${A.ride.toFixed(1)} s. ¡Inténtalo otra vez!`)},
+ hud(){const A=active;return`<h3>Jineteo de potros</h3>${A.phase==='ride'?`Aguanta: <span class="t">${Math.min(8,A.t).toFixed(1)} / 8 s</span><div class="bal"><i style="left:${clamp(50+A.th*46,2,98)}%"></i></div>`:'<b>¡Al suelo!</b>'}`}};
+
+// --- Abigeos
+XM.abigeos={start(m){const R=RANCHES[2],cand=(D.calves||[]).map(p=>({p,d:Math.hypot(p[0]-R.cx,p[1]-R.cz)})).filter(o=>o.d>250&&o.d<900).sort((x,y)=>x.d-y.d),spot=(cand[0]||{p:D.calves[0]}).p,[cx,cz]=spot;
+  const[sx,sz]=R.W(-2,0),L=Math.hypot(cx-sx,cz-sz),n=Math.max(2,Math.floor(L/7)),hd=Math.atan2(cx-sx,cz-sz),tm=inst(new THREE.BoxGeometry(.3,.03,.45),M(0x4a3420),n*2,false);
+  for(let i=0;i<n;i++){const t=i/n,x=sx+(cx-sx)*t+Math.sin(i*1.7)*1.2,z=sz+(cz-sz)*t+Math.cos(i*1.3)*1.2;for(let k=0;k<2;k++){dummy.position.set(x+(k?.35:-.35)*Math.cos(hd),.05,z-(k?.35:-.35)*Math.sin(hd));dummy.rotation.set(0,hd,0);dummy.scale.set(1,1,1);dummy.updateMatrix();tm.setMatrixAt(i*2+k,dummy.matrix)}}
+  const cowsS=[0,1,2,3].map(i=>{const g=makeCow(i+3);scene.add(g);return{g,x:cx+(Math.random()-.5)*10,z:cz+(Math.random()-.5)*10,vx:0,vz:0,h:0,st:'stolen'}});
+  const thieves=[0,1].map(i=>{const g=mkRider({h:2,s:7,c:2,g:0},COATS[2]),o={g,x:cx+6+i*3,z:cz-6,h:0,st:'camp',vx:0,vz:0};g.position.set(o.x,0,o.z);g.userData.onHit=()=>scare(o);return o});
+  active={m,t:0,R,cowsS,thieves,trail:tm,camp:[cx,cz],targets:thieves.map(o=>o.g),circ:[{x:cx+(Math.random()-.5)*40,z:cz+(Math.random()-.5)*40,r:60}],
+    cleanup(){scene.remove(tm);for(const c of cowsS)scene.remove(c.g);for(const o of thieves)scene.remove(o.g);if(goal)goal.visible=false}};
+  toast('Abigeos','Se robaron 4 vacas del Rancho Los Laureles. Sigue las huellas, espanta a los ladrones y regresa el ganado.')},
+ update(dt,a){const A=active,R=A.R;
+  for(const o of A.thieves){if(o.st==='camp'){if(near(a,o.x,o.z,28))scare(o)}
+    else if(o.st==='flee'){o.ft-=dt;const dx=o.x-a.x,dz=o.z-a.z,d=Math.hypot(dx,dz)||1;o.x+=dx/d*15*dt;o.z+=dz/d*15*dt;o.h=Math.atan2(dx,dz);o.g.position.set(o.x,0,o.z);o.g.rotation.y=o.h;o.ph=(o.ph||0)+15*dt*1.15;animHorse(o.g.userData.horse,o.ph,.8);if(o.ft<=0){o.st='gone';o.g.visible=false}}}
+  const free=A.thieves.every(o=>o.st!=='camp');if(free)A.circ=null;
+  for(const c of A.cowsS){if(c.st==='stolen'){wander(c,dt,.4);if(free&&near(a,c.x,c.z,10)){c.st='follow';sfx('moo',.4)}}else if(c.st==='pen')wander(c,dt,.4)}
+  follow(A.cowsS,a,dt,4,2.6,15);
+  for(const c of A.cowsS){moveAnim(c,dt,1);const[lx,lz]=R.L(c.x,c.z);
+    if(c.st==='follow'&&lx>5&&lx<27&&Math.abs(lz)<8){c.st='pen';sfx('moo',.3);toast('¡Vaca de regreso!',`${A.cowsS.filter(k=>k.st==='pen').length} de 4`)}
+    if(c.st==='pen'){const ql=clamp(lx,5,27),qz=clamp(lz,-8,8);if(ql!==lx||qz!==lz){const[wx,wz]=R.W(ql,qz);c.x=wx;c.z=wz}}}
+  if(A.cowsS.some(c=>c.st==='follow')){const[gx,gz]=R.W(0,0);makeGoal(gx,gz)}else if(goal)goal.visible=false;
+  A.dots=free?A.cowsS.map(c=>({x:c.x,z:c.z,c:c.st==='pen'?'#9bd18b':'#fff'})):null;
+  const n=A.cowsS.filter(c=>c.st==='pen').length;A.n=n;if(n===4){const rew=Math.max(250,420-Math.round(A.t/2));return endMission(true,'¡Recuperaste el ganado!',`Tiempo ${fmt(A.t)} · +$${rew}`,rew)}},
+ hud(){const A=active,free=A.thieves.every(o=>o.st!=='camp');return`<h3>Abigeos</h3>${free?`Vacas en el corral: <b>${A.n||0} de 4</b> · siguiéndote: ${A.cowsS.filter(c=>c.st==='follow').length}`:'Sigue las huellas al monte y espanta a los ladrones'+(store.guns?' (acércate o dispara al aire)':' (acércate a caballo)')}<br><span class="t">${fmt(A.t)}</span>`}};
+
+// --- Tareas del rancho
+XM.tareas={pts(){const R=active.R;return[R.W(10,-13),R.W(-17,-5.5),R.W(20,0),R.W(48.5,33)]},
+ goal(){const p=XM.tareas.pts()[active.step];if(p)makeGoal(p[0],p[1])},
+ start(m){active={m,t:0,step:0,prog:0,R:RANCHES[3],carryColor:0xd8b860,cleanup(){carry=null;if(goal)goal.visible=false;XP.broken.visible=false}};XP.broken.visible=true;XM.tareas.goal();
+  toast('Tareas del rancho','Ordeña la vaca, dale de comer al ganado y repara la cerca. Sigue la columna azul.')},
+ act(){const A=active,a=actor(),p=XM.tareas.pts()[A.step];if(!p||!near(a,p[0],p[1],4))return null;return['Ordeñar (toca varias veces)','Tomar pacas de pastura','Dejar la pastura en el comedero','Reparar la cerca (toca varias veces)'][A.step]},
+ doAct(){const A=active;if(A.step===0||A.step===3){A.prog+=1/6;sfx(A.step?'dig':'splash',.3);if(A.prog>=1){A.prog=0;A.step++;toast(A.step===1?'¡Cubeta llena de leche!':'¡Cerca reparada!',A.step===1?'Ahora toma pacas de pastura.':'');XM.tareas.goal()}}
+  else if(A.step===1){carry=true;A.step=2;toast('Llevas las pacas','Déjalas en el comedero del corral.');XM.tareas.goal()}
+  else if(A.step===2){carry=null;A.step=3;sfx('moo',.4);toast('¡El ganado ya comió!','Falta reparar la cerca del potrero.');XM.tareas.goal()}},
+ update(dt,a){if(active.step>=4)return endMission(true,'¡Tareas terminadas!','El patrón te paga el día · +$150',150)},
+ hud(){const A=active,nm=['Ordeñar la vaca','Darle de comer al ganado','Darle de comer al ganado','Reparar la cerca'];return`<h3>Tareas del rancho</h3>Tarea ${Math.min(4,A.step+1)} de 4: <b>${nm[Math.min(3,A.step)]}</b>${A.step===0||A.step===3?`<div class="bar"><i style="width:${A.prog*100}%"></i></div>`:''}`}};
+
+// --- Pesca
+XM.pesca={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta');return false}autoDismount();active={m,t:0,n:0,st:'idle',fish:[],cleanup(){XP.bob.visible=false}};
+  toast('Pesca en el jagüey','Párate en la orilla y toca “Lanzar”. Cuando pique, ¡jala rápido! Pesca 3.')},
+ act(){const A=active,a=actor();if(Math.hypot(a.x-XP.pond.x,a.z-XP.pond.z)>XP.pond.r+5)return null;return A.st==='idle'?'Lanzar anzuelo':A.st==='bite'?'¡Jalar!':'Esperando…'},
+ doAct(){const A=active,a=actor();
+  if(A.st==='idle'){A.st='wait';A.wt=2+Math.random()*4;const dx=XP.pond.x-a.x,dz=XP.pond.z-a.z,d=Math.hypot(dx,dz)||1,k=Math.min(d-1.5,8);XP.bob.position.set(a.x+dx/d*k,.12,a.z+dz/d*k);XP.bob.visible=true;sfx('whoosh',.3);setTimeout(()=>sfx('splash',.3),300)}
+  else if(A.st==='bite'){const F=[['Mojarra',.3,.9],['Bagre',.8,3.5],['Robalo',1,4.5],['Tilapia',.4,1.6]],f=F[Math.floor(Math.random()*F.length)],kg=(f[1]+Math.random()*(f[2]-f[1])).toFixed(1);
+    A.n++;A.fish.push(`${f[0]} ${kg} kg`);A.st='idle';XP.bob.visible=false;sfx('splash',.5);toast(`¡Pescaste ${f[0]==='Tilapia'||f[0]==='Mojarra'?'una':'un'} ${f[0].toLowerCase()}!`,`${kg} kg · ${A.n} de 3`)}},
+ update(dt,a){const A=active;
+  if(A.st==='wait'){A.wt-=dt;XP.bob.position.y=.12+Math.sin(A.t*3)*.03;if(A.wt<=0){A.st='bite';A.bt=1.1;sfx('splash',.4);toast('¡Pica!','¡Jala ya!')}}
+  else if(A.st==='bite'){A.bt-=dt;XP.bob.position.y=.05+Math.sin(A.t*25)*.06;if(A.bt<=0){A.st='idle';XP.bob.visible=false;toast('Se escapó…','Lanza otra vez.')}}
+  if(A.n>=3)return endMission(true,'¡Buena pesca!',A.fish.join(' · ')+' · +$120',120)},
+ hud(){const A=active;return`<h3>Pesca en el jagüey</h3>Peces: <b>${A.n} de 3</b><br>${A.st==='wait'?'Esperando que pique…':A.st==='bite'?'<b>¡Pica! ¡Jala!</b>':'Párate en la orilla y lanza el anzuelo'}`}};
+
+// --- El forastero
+XM.forastero={start(m){const r=RANCHES[Math.floor(Math.random()*RANCHES.length)],hide=r.W(-18,-30);
+  active={m,t:0,step:0,r,hide,stops:[[XP.cantina.x,XP.cantina.z],[XP.station.x,XP.station.z]],npc:null,cleanup(){if(active.npc)scene.remove(active.npc.g);if(goal)goal.visible=false}};
+  makeGoal(XP.cantina.x,XP.cantina.z);toast('El forastero','El comisario busca a un forastero que se llevó la caja de la feria. Empieza preguntando en la cantina.')},
+ update(dt,a){const A=active;
+  if(A.step<2){const s=A.stops[A.step];if(near(a,s[0],s[1],7)){A.step++;sfx('jingle',.3);
+    if(A.step===1){toast('“Sí, aquí estuvo…”','Dijo que se iba en el tren. Ve a la Estación Juárez.');makeGoal(XP.station.x,XP.station.z)}
+    else{toast('“Lo vi bajarse del tren…”',`…y se fue a esconder por el ${A.r.name}. Búscalo en el círculo del mapa.`);if(goal)goal.visible=false;A.circ=[{x:A.hide[0]+(Math.random()-.5)*30,z:A.hide[1]+(Math.random()-.5)*30,r:45}]}}}
+  else if(A.step===2){if(!A.npc){const g=makeCowboy({h:2,s:7,c:2,g:0});scene.add(g);A.npc={g,x:A.hide[0],z:A.hide[1],vx:0,vz:0,h:0,st:'hide'}}const n=A.npc,d=Math.hypot(a.x-n.x,a.z-n.z);
+    if(n.st==='hide'){if(d<30){n.st='run';toast('¡Ahí está!','¡Alcánzalo!')}else wander(n,dt,.5)}
+    if(n.st==='run'){const dd=d||1;n.vx=(n.x-a.x)/dd*6.2;n.vz=(n.z-a.z)/dd*6.2;if(d<2.6){n.st='follow';A.step=3;A.circ=null;sfx('jingle',.4);toast('¡Lo atrapaste!','Llévalo con el comisario al Palacio Municipal.');makeGoal(XP.townhall.x,XP.townhall.z)}}
+    moveAnim(n,dt,.4);A.dots=n.st==='hide'?null:[{x:n.x,z:n.z,c:'#e74c3c'}]}
+  else{const n=A.npc;follow([n],a,dt,2.5,2,13);moveAnim(n,dt,.4);A.dots=[{x:n.x,z:n.z,c:'#e74c3c'}];if(near(a,XP.townhall.x,XP.townhall.z,7))return endMission(true,'¡Caso cerrado!','El comisario te da la recompensa · +$250',250)}},
+ hud(){const A=active;return`<h3>El forastero</h3>${['Pregunta en la Cantina El Potrillo','Ve a la Estación Juárez','Busca al forastero en el círculo del mapa','Llévalo al Palacio Municipal'][A.step]}<br><span class="t">${fmt(A.t)}</span>`}};
+
+// --- Escolta del tren
+XM.tren={start(m){if(P.mode!=='horse'&&P.mode!=='truck'){toast('Necesitas tu caballo o la camioneta','Llama a tu caballo con el botón “Caballo” y súbete.');return false}
+  const g=makeTrain();placeTrain(g,0);active={m,t:0,train:g,s:0,out:0,rob:0,bandits:[],spawned:0,cleanup(){scene.remove(g);for(const b of active.bandits)scene.remove(b.g)}};sfx('whistle',.6);
+  toast('Escolta del tren','El tren lleva la paga de los ganaderos. Cabalga a su lado y espanta a los bandidos.'+(store.guns?' También puedes dispararles.':''))},
+ update(dt,a){const A=active,L=XP.railLen,v=A.t<4?0:Math.min(8.5,(A.t-4)*1.5);A.s=Math.min(L,A.s+v*dt);placeTrain(A.train,A.s);
+  const loco=railAt(A.s);if(Math.hypot(a.x-loco.x,a.z-loco.z)>45)A.out+=dt;else A.out=0;
+  if(A.out>12)return endMission(false,'Te alejaste del tren','Los bandidos aprovecharon.');
+  const prog=A.s/L;if((prog>.3&&A.spawned===0)||(prog>.62&&A.spawned===1)){A.spawned++;const side=Math.random()<.5?1:-1;
+    for(let k=0;k<2;k++){const p=railAt(A.s+50+k*14),g=mkRider({h:2,s:7,c:2,g:0},COATS[2]),o={g,x:p.x-p.dz*side*90,z:p.z+p.dx*side*90,h:0,st:'come'};g.userData.onHit=()=>{if(o.st!=='gone'&&o.st!=='flee'){o.st='flee';o.ft=8;toast('¡Huyó un bandido!')}};A.bandits.push(o)}
+    toast('¡Bandidos!','Vienen por el tren. ¡Espántalos acercándote!');sfx('whistle',.5)}
+  for(const o of A.bandits){if(o.st==='gone')continue;let tx,tz,sp;
+    if(o.st==='come'||o.st==='rob'){const tp=railAt(A.s-12);tx=tp.x;tz=tp.z;sp=12;if(Math.hypot(tx-o.x,tz-o.z)<9){o.st='rob';A.rob+=dt;sp=Math.max(v,1)}else o.st='come';if(near(a,o.x,o.z,12)){o.st='flee';o.ft=8;toast('¡Huyó un bandido!')}}
+    else{o.ft-=dt;tx=o.x+(o.x-a.x);tz=o.z+(o.z-a.z);sp=15;if(o.ft<=0){o.st='gone';o.g.visible=false;continue}}
+    const dx=tx-o.x,dz=tz-o.z,dd=Math.hypot(dx,dz)||1;o.x+=dx/dd*sp*dt;o.z+=dz/dd*sp*dt;o.h=Math.atan2(dx,dz);o.g.position.set(o.x,0,o.z);o.g.rotation.y=o.h;o.ph=(o.ph||0)+sp*dt*1.1;animHorse(o.g.userData.horse,o.ph,Math.min(.8,sp*.08))}
+  A.targets=A.bandits.filter(o=>o.st==='come'||o.st==='rob').map(o=>o.g);A.dots=[{x:loco.x,z:loco.z,c:'#2b2b2b',r:4}].concat(A.bandits.filter(o=>o.st!=='gone').map(o=>({x:o.x,z:o.z,c:'#e74c3c'})));
+  if(A.rob>7)return endMission(false,'¡Asaltaron el tren!','Los bandidos se llevaron la paga.');
+  if(A.s>=L)return endMission(true,'¡El tren llegó a salvo!','Los ganaderos te pagan la escolta · +$260',260)},
+ hud(){const A=active;return`<h3>Escolta del tren</h3>${A.out>2?`<b>¡Regresa al tren!</b> ${Math.ceil(12-A.out)} s`:'Cabalga junto al tren'}${A.rob>0?` · robo ${Math.round(A.rob/7*100)}%`:''}<div class="bar"><i style="width:${A.s/XP.railLen*100}%"></i></div>`}};
+
+// --- Tesoro escondido
+XM.tesoro={start(m){const sp=D.calves[Math.floor(Math.random()*D.calves.length)];XP.chest.visible=false;
+  const clues=['“Donde los trenes descansan y el café llega a tiempo.”','“Donde los vaqueros se juntan antes de la cabalgata.”','“Donde nadie aguanta ocho segundos sobre el toro.”'];
+  active={m,t:0,step:0,spot:sp,dug:0,clues,stops:[[XP.station.x,XP.station.z],GAN.W(0,0),[ARENA.x-ARENA.r-4,ARENA.z]],cleanup(){XP.rock.visible=false}};
+  toast('El tesoro escondido','Primera pista: '+clues[0])},
+ update(dt,a){const A=active;if(A.step<3){const s=A.stops[A.step];if(near(a,s[0],s[1],14)){A.step++;sfx('jingle',.4);
+    if(A.step<3)toast('¡Pista encontrada!',A.clues[A.step]);
+    else{toast('¡Última pista!','“Del ruedo cabalga al monte y busca la piedra con una cruz.” Mira el círculo en el mapa.');XP.rock.position.set(A.spot[0],0,A.spot[1]);XP.rock.visible=true;A.circ=[{x:A.spot[0]+(Math.random()-.5)*40,z:A.spot[1]+(Math.random()-.5)*40,r:45}]}}}},
+ act(){const A=active;return A.step===3&&near(actor(),A.spot[0],A.spot[1],4)?'Excavar (toca varias veces)':null},
+ doAct(){const A=active;A.dug++;sfx('dig',.5);if(A.dug>=6){XP.chest.position.set(A.spot[0]+1.3,0,A.spot[1]);XP.chest.visible=true;endMission(true,'¡Encontraste el tesoro!','Un cofre lleno de monedas de plata · +$300',300)}},
+ hud(){const A=active;return`<h3>El tesoro escondido</h3>${A.step<3?`Pista ${A.step+1} de 4: <i>${A.clues[A.step]}</i>`:'Busca la piedra con la cruz en el círculo del mapa y excava'}${A.step===3&&A.dug?`<div class="bar"><i style="width:${A.dug/6*100}%"></i></div>`:''}`}};
+
+// --- Vencidas
+const VNAMES=['Don Chencho','La Güera','El Toro Ramírez'],VSTR=[.32,.45,.58];
+XM.vencidas={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta');return false}autoDismount();active={m,t:0,round:0,bar:0,st:'ready',rt:1.8};
+  toast('Vencidas en la Cantina El Potrillo','Toca muy rápido el botón dorado (o E) para doblarle el brazo al rival. Son 3.')},
+ act(){return active.st==='go'?'¡Empuja! (toca rápido)':null},
+ doAct(){if(active.st==='go'){active.bar+=.075;sfx('dig',.12)}},
+ update(dt,a){const A=active;
+  if(A.st==='ready'){A.rt-=dt;if(A.rt<=0){A.st='go';A.bar=0;sfx('bell',.4);toast(`Contra ${VNAMES[A.round]}`,'¡Ya!')}}
+  else if(A.st==='go'){A.bar-=VSTR[A.round]*dt*(1+Math.sin(A.t*3)*.3);
+    if(A.bar>=1){A.round++;A.st='ready';A.rt=2;sfx('cheer',.4);if(A.round<3)toast('¡Ganaste!','Sigue el siguiente rival…')}
+    else if(A.bar<=-1){sfx('thud',.4);return endMission(false,'Perdiste las vencidas',`Te ganó ${VNAMES[A.round]}. ¡Ve a entrenar!`)}}
+  if(A.round>=3)return endMission(true,'¡Campeón de vencidas!','Nadie en la cantina te gana · +$120',120)},
+ hud(){const A=active;return`<h3>Vencidas</h3>Rival ${Math.min(3,A.round+1)} de 3: <b>${VNAMES[Math.min(2,A.round)]}</b>${A.st==='go'?`<div class="bal"><i style="left:${clamp(50+A.bar*48,2,98)}%"></i></div>`:'<br>Prepárate…'}`}};
+
+// --- Carrera de caballos (compartida en la sala)
+const RACE_V=[15.2,16.4,17.6],RACE_N=['El Güero','Chuy','La Pinta'],RACE_A=4;let myRace=null;
+function raceS(e,V){if(e<=0)return 0;const tr=V/RACE_A;return e<tr?.5*RACE_A*e*e:.5*RACE_A*tr*tr+V*(e-tr)}
+function raceT(V){const tr=V/RACE_A;return tr+(routeLen-.5*RACE_A*tr*tr)/V}
+function raceStart(){const t=MP.status==='on'?MP.race:myRace;return typeof t==='number'&&srvNow()-t<300000&&t-srvNow()<60000?t:null}
+function requestRace(){if(MP.status==='on')sendNet({t:'race'});else myRace=Date.now()+10000}
+XM.carrera={start(m){if(P.mode!=='horse'){toast('Necesitas tu caballo','Llama a tu caballo con el botón “Caballo” y súbete.');return false}
+  const st=raceStart();if(st===null||srvNow()-st>4000)requestRace();
+  const npcs=RACE_N.map((n,i)=>({g:mkRider({h:[1,3,0][i],s:[2,4,5][i],c:0,g:i===2?1:0},COATS[[1,4,5][i]]),name:n,V:RACE_V[i],lane:(i-1)*2.2,ph:0}));
+  const cps=[];for(let s=160;s<routeLen-40;s+=160)cps.push(s);cps.push(routeLen-6);XR.list=[];
+  active={m,t:0,cp:0,cps,npcs,done:false,cleanup(){for(const n of active.npcs)scene.remove(n.g);if(goal)goal.visible=false}};
+  toast('Carrera de caballos','Sale en unos segundos desde la Ganadera. Pasa por todas las columnas azules y regresa.')},
+ update(dt,a){const A=active,st=raceStart();if(st===null){if(A.t>5)return endMission(false,'No se pudo iniciar la carrera');return}const e=(srvNow()-st)/1000;A.e=e;
+  for(const n of A.npcs){const s=Math.min(routeLen,raceS(e,n.V)),p=routeAt(s),p2=routeAt(s+2);n.g.position.set(p.x-p.dz*n.lane,0,p.z+p.dx*n.lane);n.g.rotation.y=Math.atan2(p2.x-p.x,p2.z-p.z);
+    const sp=s>=routeLen?0:Math.min(n.V,RACE_A*Math.max(0,e));n.ph+=sp*dt*1.15;animHorse(n.g.userData.horse,n.ph,Math.min(.8,sp*.07))}
+  if(e<0){const c=Math.ceil(-e);if(c!==A.cd){A.cd=c;if(c<=3)sfx('bell',.3)}const g0=routeAt(0);makeGoal(g0.x,g0.z);return}
+  if(!A.go){A.go=true;sfx('shot',.5);toast('¡Arrancan!')}
+  if(A.cp<A.cps.length){const c=routeAt(A.cps[A.cp]);makeGoal(c.x,c.z);if(near(a,c.x,c.z,13)){A.cp++;sfx('jingle',.25)}}
+  if(A.cp>=A.cps.length&&!A.done){A.done=true;sendNet({t:'fin',ms:Math.round(e*1000)});const me=myName+' (tú)';
+    const times=A.npcs.map(n=>[n.name,raceT(n.V)]).concat([[me,e]],XR.list.map(r=>[r.n,r.ms/1000]));times.sort((x,y)=>x[1]-y[1]);const place=times.findIndex(r=>r[0]===me)+1,rew=[0,220,140,90][place]||50;
+    return endMission(true,place===1?'¡Ganaste la carrera!':`Llegaste en ${place}° lugar`,times.slice(0,5).map((r,i)=>`${i+1}. ${r[0]} ${fmt(r[1])}`).join(' · ')+` · +$${rew}`,rew)}
+  if(e>raceT(RACE_V[0])+60)return endMission(false,'Se acabó la carrera','Llegaste demasiado tarde.')},
+ hud(){const A=active;if(A.e===undefined||A.e<0)return`<h3>Carrera de caballos</h3><b>Sale en ${Math.max(0,Math.ceil(-(A.e||0)))} s</b> · ponte en la salida`;
+  const my=A.cp/A.cps.length*routeLen;let place=1;for(const n of A.npcs)if(raceS(A.e,n.V)>my+80)place++;
+  return`<h3>Carrera de caballos</h3>Lugar aprox.: <b>${place}°</b> · control ${A.cp} de ${A.cps.length}<br><span class="t">${fmt(A.e)}</span><div class="bar"><i style="width:${A.cp/A.cps.length*100}%"></i></div>`}};
+
+// --- Tiro al blanco (pistolas)
+XM.tiro={start(m){if(!store.guns)return false;if(P.mode==='truck'){toast('Bájate de la camioneta');return false}autoDismount();for(const b of XP.bottles){b.visible=true;b.userData.hit=false}
+  active={m,t:0,n:0,targets:XP.bottles,cleanup(){for(const b of XP.bottles)b.visible=false}};toast('Tiro al blanco','Apunta con la mira a las botellas de la cerca y dispara (botón Disparar o F). Tienes 40 segundos.')},
+ update(dt,a){const A=active;if(A.n>=10||A.t>40){const rew=A.n*12+(A.n>=10?Math.max(0,Math.round(40-A.t))*3:0);return endMission(A.n>0,A.n>=10?'¡Todas las botellas!':'Se acabó el tiempo',`Tumbaste ${A.n} de 10 · +$${rew}`,rew)}},
+ hud(){const A=active;return`<h3>Tiro al blanco</h3>Botellas: <b>${A.n} de 10</b> · <span class="t">${fmt(40-A.t)}</span>`}};
+
+// --- Duelo (pistolas): nadie sale herido, al perdedor le vuelan el sombrero
+XM.duelo={start(m){if(!store.guns)return false;if(P.mode==='truck'){toast('Bájate de la camioneta');return false}
+  if(P.mode==='horse'){P.mode='foot';raf.visible=true;animPerson(raf,0,0);H.speed=0}
+  const op=makeCowboy({h:2,s:7,c:2,g:0});op.position.set(ARENA.x+7,0,ARENA.z);op.rotation.y=-Math.PI/2;scene.add(op);BULL.g.visible=false;BULL.col.off=true;camYaw=Math.PI/2;
+  active={m,t:0,op,round:0,wins:0,losses:0,st:'wait',wt:2.5+Math.random()*2,cleanup(){scene.remove(op);BULL.g.visible=true;BULL.col.off=false;const h=raf.userData.hat;h.position.set(0,1.76,0);h.rotation.set(-.08,0,0)}};
+  toast('Duelo en el ruedo','Cuando aparezca “¡FUEGO!”, dispara lo más rápido que puedas. Si disparas antes, pierdes la ronda. Gana 2 de 3.')},
+ onShoot(){const A=active;if(A.st==='wait'){A.losses++;sfx('thud',.3);toast('¡Te adelantaste!','Pierdes la ronda.');XM.duelo.after()}
+  else if(A.st==='fire'){A.wins++;A.st='hat';A.ht=0;A.hatOf=A.op;sfx('cheer',.4);toast('¡Le volaste el sombrero!',`Reacción: ${Math.round((A.t-A.ft0)*1000)} ms`)}},
+ after(){const A=active;if(A.wins>=2)return endMission(true,'¡Ganaste el duelo!','Eres el más rápido de Juárez · +$200',200);if(A.losses>=2)return endMission(false,'Perdiste el duelo','“Otra vez será, forastero.”');
+  A.round++;A.st='wait';A.wt=2+Math.random()*2.5;for(const g of[A.op,raf]){const h=g.userData.hat;h.position.set(0,1.76,0);h.rotation.set(-.08,0,0)};toast(`Ronda ${A.round+1}`,'Listos…')},
+ update(dt,a){const A=active;P.pos.set(ARENA.x-7,0,ARENA.z);P.h=Math.PI/2;const rt=[.75,.6,.48][Math.min(2,A.round)];
+  A.op.userData.aR.rotation.set(A.st==='wait'?0:-1.5,0,0);
+  if(A.st==='wait'){A.wt-=dt;if(A.wt<=0){A.st='fire';A.ft0=A.t;sfx('bell',.5);toast('¡FUEGO!')}}
+  else if(A.st==='fire'){if(A.t-A.ft0>rt){A.losses++;A.st='hat';A.ht=0;A.hatOf=raf;sfx('shot',.6);toast('¡Te volaron el sombrero!','El rival fue más rápido.')}}
+  else if(A.st==='hat'){A.ht+=dt;const h=A.hatOf.userData.hat;h.position.set(0,1.76+A.ht*4-A.ht*A.ht*5,-A.ht*2.5);h.rotation.x-=dt*10;if(A.ht>1.5)XM.duelo.after()}},
+ hud(){const A=active;return`<h3>Duelo en el ruedo</h3>Ronda ${A.round+1} · tú ${A.wins} – ${A.losses} rival<br><b>${A.st==='wait'?'Listos… no dispares todavía':A.st==='fire'?'¡FUEGO!':'…'}</b>`}};
+
+// --- Encuentros en el camino (aparecen solos)
+let encT=150;
+function encTick(dt,a){if(!playing||P.mode==='bull')return;encT-=dt;if(encT>0)return;encT=170+Math.random()*90;let pt=null;
+  for(let k=0;k<20&&!pt;k++){const ang=Math.random()*6.28,r=120+Math.random()*100,p=nearestRoadPt(a.x+Math.cos(ang)*r,a.z+Math.sin(ang)*r),d=Math.hypot(p.x-a.x,p.z-a.z);if(d>90&&d<300&&p.dx!==undefined)pt=p}
+  if(!pt)return;startMission({id:'encuentro',name:'Encuentro en el camino',x:pt.x,z:pt.z,g:new THREE.Group(),kind:['atascada','becerro','aventon'][Math.floor(Math.random()*3)],pt})}
+XM.encuentro={start(m){const k=m.kind,pt=m.pt,ox=-pt.dz*5,oz=pt.dx*5,objs=[],ang=Math.atan2(pt.dx,pt.dz);
+  if(k==='atascada'){const t=makeTruck(0x8a8a88);t.position.set(pt.x+ox,-.25,pt.z+oz);t.rotation.set(.1,ang,.12);scene.add(t);const p2=makePerson(0x3d7dd9);p2.position.set(pt.x+ox*1.6,0,pt.z+oz*1.6);scene.add(p2);
+    const mud=mesh(new THREE.CircleGeometry(4,16),M(0x4a3420),pt.x+ox,.08,pt.z+oz,false);mud.rotation.x=-Math.PI/2;scene.add(mud);objs.push(t,p2,mud)}
+  else if(k==='becerro'){const c=makeCalf(2);c.position.set(pt.x+ox*1.2,0,pt.z+oz*1.2);c.rotation.y=ang;scene.add(c);const f=mesh(new THREE.BoxGeometry(.12,1.2,5),M(0x8a6a48),pt.x+ox*1.35,.6,pt.z+oz*1.35);f.rotation.y=ang;scene.add(f);objs.push(c,f)}
+  else{const p2=makePerson(0xe9a6c8,0x5a4632,true);p2.position.set(pt.x+ox,0,pt.z+oz);scene.add(p2);objs.push(p2)}
+  const tx=pt.x+ox*(k==='aventon'?1:1.2),tz=pt.z+oz*(k==='aventon'?1:1.2);
+  active={m,t:0,kind:k,objs,tx,tz,prog:0,st:'go',cleanup(){for(const o of active.objs)scene.remove(o);if(goal)goal.visible=false}};makeGoal(tx,tz);
+  toast('¡Alguien necesita ayuda!',{atascada:'Una camioneta se atascó en el lodo.',becerro:'Un becerro quedó atorado en una cerca.',aventon:'Una señora necesita un aventón.'}[k]+` Está a ${Math.round(Math.hypot(actor().x-tx,actor().z-tz))} m. Si no quieres ir, cancela.`);sfx('bell',.3)},
+ act(){const A=active;return A.st==='go'&&near(actor(),A.tx,A.tz,5)?{atascada:'Empujar (toca varias veces)',becerro:'Liberar (toca varias veces)',aventon:'Dar aventón'}[A.kind]:null},
+ doAct(){const A=active;if(A.kind==='aventon'){if(P.mode==='foot'){toast('Necesitas tu caballo o la camioneta');return}A.st='ride';A.objs[0].visible=false;let d=null;
+    for(let k=0;k<20&&!d;k++){const an=Math.random()*6.28,r=300+Math.random()*300,p=nearestRoadPt(A.tx+Math.cos(an)*r,A.tz+Math.sin(an)*r);if(Math.hypot(p.x-A.tx,p.z-A.tz)>250)d=p}
+    d=d||nearestRoadPt(GAN.c[0],GAN.c[1]);A.dest=[d.x,d.z];makeGoal(d.x,d.z);toast('“Muchas gracias”','Llévala a su casa: sigue la columna azul.');return}
+  A.prog+=1/7;sfx('dig',.3);if(A.prog>=1){const r=A.kind==='atascada'?70:50;endMission(true,A.kind==='atascada'?'¡Sacaste la camioneta!':'¡Liberaste al becerro!',`“¡Dios se lo pague!” · +$${r}`,r)}},
+ update(dt,a){const A=active;if(A.kind==='aventon'&&A.st==='ride'&&near(a,A.dest[0],A.dest[1],6))return endMission(true,'¡Llegaron!','“Tome, por la molestia” · +$80',80)},
+ hud(){const A=active;return`<h3>Encuentro en el camino</h3>${A.st==='ride'?'Lleva a la señora a su casa':{atascada:'Ayuda a sacar la camioneta del lodo',becerro:'Libera al becerro atorado',aventon:'Recoge a la señora'}[A.kind]}${A.prog?`<div class="bar"><i style="width:${A.prog*100}%"></i></div>`:''}`}};
+
+// --- Pistolas (opcionales)
+let gunCD=0,ammo=6,reloadT=0,ammoTxt='';const ray=new THREE.Raycaster(),_ndc=new THREE.Vector2(0,.24),FX={ft:0,pt:0,arm:0};
+function applyGuns(){const on=!!store.guns;$('bGun').style.display=on?'flex':'none';$('xh').style.display=on?'block':'none';
+  for(const m of markers)if(m.guns){m.disabled=!on;m.g.visible=on&&!active}
+  if(on&&!raf.userData.gun){const gm=new THREE.Group();gm.add(mesh(new THREE.BoxGeometry(.05,.1,.28),M(0x2b2b2b),0,0,.08,false),mesh(new THREE.BoxGeometry(.05,.16,.07),M(0x5a3a22),0,-.09,-.03,false));gm.position.set(0,-.66,.06);raf.userData.aR.add(gm);raf.userData.gun=gm}}
+function flash(){if(!FX.flash){FX.flash=new THREE.Sprite(new THREE.SpriteMaterial({color:0xffd060,transparent:true,opacity:.9,depthWrite:false}));FX.flash.scale.set(.6,.6,1);scene.add(FX.flash)}
+  const h=new THREE.Vector3();raf.userData.aR.getWorldPosition(h);const ry=P.mode==='horse'?H.h:P.h;FX.flash.position.set(h.x+Math.sin(ry)*.7,h.y-.1,h.z+Math.cos(ry)*.7);FX.flash.visible=true;FX.ft=.06;FX.arm=.6}
+function puff(x,z){if(!FX.puff){FX.puff=new THREE.Sprite(new THREE.SpriteMaterial({color:0xb59a6e,transparent:true,opacity:.8,depthWrite:false}));scene.add(FX.puff)}FX.puff.position.set(x,.4,z);FX.puff.visible=true;FX.pt=.5}
+function shoot(){if(!store.guns||!playing||P.mode==='bull'||P.mode==='truck'||gunCD>0||reloadT>0)return;gunCD=.35;sfx('shot',.6);flash();
+  if(active&&XM[active.m.id]&&XM[active.m.id].onShoot)return XM[active.m.id].onShoot();
+  ammo--;if(ammo<=0){reloadT=1.6;ammo=6}
+  if(active&&active.m.id==='abigeos'&&near(actor(),active.camp[0],active.camp[1],60))for(const o of active.thieves)scare(o);
+  ray.setFromCamera(_ndc,camera);const tg=(active&&active.targets||[]).filter(o=>o.visible!==false&&!o.userData.hit);
+  const hits=tg.length?ray.intersectObjects(tg,true):[];
+  if(hits.length){let o=hits[0].object;while(o&&!o.userData.onHit)o=o.parent;if(o)o.userData.onHit();return}
+  const o=ray.ray.origin,d=ray.ray.direction;if(d.y<-.01){const t=-o.y/d.y;if(t<300)puff(o.x+d.x*t,o.z+d.z*t)}}
+function xmFrame(dt){gunCD-=dt;if(reloadT>0)reloadT-=dt;const tx=reloadT>0?'Recargando':store.guns?`Disparar ${ammo}`:'Disparar';if(tx!==ammoTxt){ammoTxt=tx;$('ammo').textContent=tx}
+  if(FX.flash&&FX.ft>0){FX.ft-=dt;if(FX.ft<=0)FX.flash.visible=false}
+  if(FX.puff&&FX.pt>0){FX.pt-=dt;const k=1-FX.pt/.5;FX.puff.scale.set(.5+k*1.5,.5+k*1.5,1);FX.puff.material.opacity=.8*(1-k);if(FX.pt<=0)FX.puff.visible=false}
+  if(FX.arm>0&&P.mode!=='bull'){FX.arm-=dt;raf.userData.aR.rotation.set(-1.5,0,0)}}
+
+
 // ---------- selector de ropa
 {const hex=n=>'#'+n.toString(16).padStart(6,'0');store.look=normLook(store.look||[0,0,0]);
   const box=$('look');
   {const r=document.createElement('div');r.className='lr';const sp=document.createElement('span');sp.textContent='Personaje';const w=document.createElement('div');w.className='seg';
     ['Vaquero','Vaquera'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='sg';b.textContent=t;b.dataset.k='g';b.dataset.i=i;b.addEventListener('click',()=>{store.look.g=i;save();paint()});w.append(b)});r.append(sp,w);box.append(r)}
+  {const r=document.createElement('div');r.className='lr';const sp=document.createElement('span');sp.textContent='Pistolas';const w=document.createElement('div');w.className='seg';
+    [['No',false],['Sí',true]].forEach(([t,v])=>{const b=document.createElement('button');b.type='button';b.className='sg gun';b.textContent=t;b.dataset.v=v?'1':'0';b.addEventListener('click',()=>{store.guns=v;save();paint()});w.append(b)});
+    const nt=document.createElement('small');nt.textContent='Opcional: tiro al blanco y duelos';nt.style.cssText='opacity:.8;font-size:12px';r.append(sp,w,nt);box.append(r)}
   const rows=[['Sombrero',HATS,HAT_N,'h'],['Camisa',SHIRTS,SHIRT_N,'s'],['Caballo',COATS,COAT_N,'c']];
   const paint=()=>{const L=store.look,hc=hex(HATS[L.h]);$('svBrim').setAttribute('fill',hc);$('svCrown').setAttribute('fill',hc);$('svShirt').setAttribute('fill',hex(SHIRTS[L.s]));$('svDots').style.display=L.s===0?'':'none';$('svHorse').setAttribute('fill',hex(COATS[L.c]));$('svHairF').style.display=L.g===1?'':'none';$('svHero').setAttribute('aria-label',(L.g===1?'Vaquera':'Vaquero')+' con sombrero y camisa vaquera');
-    for(const b of box.querySelectorAll('.sw,.sg'))b.setAttribute('aria-pressed',String(store.look[b.dataset.k]===+b.dataset.i))};
+    for(const b of box.querySelectorAll('.sw,.sg:not(.gun)'))b.setAttribute('aria-pressed',String(store.look[b.dataset.k]===+b.dataset.i));
+    for(const b of box.querySelectorAll('.sg.gun'))b.setAttribute('aria-pressed',String(!!store.guns===(b.dataset.v==='1')))};
   for(const[lab,cols,names,k]of rows){const r=document.createElement('div');r.className='lr';const sp=document.createElement('span');sp.textContent=lab;const w=document.createElement('div');w.className='sws';
     cols.forEach((c,i)=>{const b=document.createElement('button');b.type='button';b.className='sw'+(k==='s'&&i===0?' pat':'');if(!(k==='s'&&i===0))b.style.background=hex(c);b.dataset.k=k;b.dataset.i=i;b.title=names[i];b.setAttribute('aria-label',lab+': '+names[i]);
       b.addEventListener('click',()=>{store.look[k]=i;save();paint()});w.append(b)});r.append(sp,w);box.append(r)}
@@ -939,7 +1244,13 @@ function sfx(k,v=.5){if(!AU.ctx)return;const t=AU.ctx.currentTime;
   else if(k==='cheer'){for(let i=0;i<6;i++)nz(t+i*.12,1.2,'bandpass',900+Math.random()*900,.6,v*.35)}
   else if(k==='whoosh'){const f=nz(t,.35,'bandpass',600,1.5,v*.6);f.frequency.exponentialRampToValueAtTime(3200,t+.3)}
   else if(k==='thud'){tone(t,120,40,.3,v);nz(t,.25,'lowpass',300,.7,v*.8);sfx('cheer',v*.6)}
-  else if(k==='jingle'){[67,71,74,79].forEach((m,i)=>mnote(m,t+i*.09,v*.5,AU.master))}}
+  else if(k==='jingle'){[67,71,74,79].forEach((m,i)=>mnote(m,t+i*.09,v*.5,AU.master))}
+  else if(k==='shot'){nz(t,.18,'lowpass',2400,.7,v);tone(t,160,45,.22,v*.9);nz(t+.05,.6,'bandpass',500,.5,v*.25)}
+  else if(k==='glass'){for(let i=0;i<5;i++)tone(t+i*.02,2400+Math.random()*1800,1800,.12,v*.25);nz(t,.15,'highpass',4000,.7,v*.4)}
+  else if(k==='whistle'){for(const f of[587,740,880]){const c=AU.ctx,o=c.createOscillator();o.frequency.value=f;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.12,t+.08);g.gain.setValueAtTime(v*.12,t+1);g.gain.linearRampToValueAtTime(0,t+1.3);o.connect(g).connect(AU.master);o.start(t);o.stop(t+1.35)}}
+  else if(k==='splash'){nz(t,.4,'bandpass',900,.6,v*.6)}
+  else if(k==='bell'){[0,.35].forEach(d=>{tone(t+d,1320,1300,.9,v*.35);tone(t+d,2640,2600,.5,v*.12)})}
+  else if(k==='dig'){nz(t,.18,'lowpass',700,.7,v*.6)}}
 // Marimba: son original en 3/4 (Sol mayor), compuesto para el juego
 const MEL=[[74,2],[71,1],[74,1],[79,2],[78,1],[76,1],[74,2],[71,2],[72,2],[69,1],[72,1],[78,2],[76,1],[74,1],[72,2],[69,2],[74,1],[72,1],[69,1],[72,1],[76,2],[74,2],[78,2],[81,2],[79,2],[74,1],[71,1],[74,1],[76,1],[74,4],[0,2],
   [76,2],[79,1],[76,1],[72,2],[76,1],[79,1],[84,2],[83,2],[83,2],[79,1],[74,1],[71,2],[74,1],[79,1],[83,2],[81,2],[81,2],[78,1],[74,1],[72,2],[72,1],[74,1],[78,2],[76,1],[74,1],[74,2],[79,1],[78,1],[79,1],[81,1],[79,4],[0,2]];
@@ -969,7 +1280,7 @@ const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0
 let myName=clean(store.name);store.look=normLook(store.look||[0,0,0]);
 $('nick').value=myName;
 let salaCode=cleanCode(new URLSearchParams(location.search).get('sala')||store.sala||'');$('sala').value=salaCode;
-const MP={ws:null,peers:new Map(),last:0,ready:false,status:'off',id:0,off:0,rtt:1e9,cab:null,others:0,retry:0,full:false};
+const MP={ws:null,peers:new Map(),last:0,ready:false,status:'off',id:0,off:0,rtt:1e9,cab:null,race:null,others:0,retry:0,full:false};
 const srvNow=()=>Date.now()+MP.off;
 const CAB_V=6.2,CAB_A=1.5,CAB_TR=CAB_V/CAB_A,CAB_DR=.5*CAB_A*CAB_TR*CAB_TR;let myCab=null;
 function cabS(e){return e<=0?0:e<CAB_TR?.5*CAB_A*e*e:CAB_DR+CAB_V*(e-CAB_TR)}
@@ -994,11 +1305,13 @@ function connect(){if(!salaCode||MP.ws)return;MP.status='connecting';MP.full=fal
   MP.ws=ws;
   ws.onopen=()=>{MP.status='on';MP.retry=0;MP.rtt=1e9;sendNet({t:'n',n:myName,o:lookArr(store.look)});sendNet({t:'ping',c:Date.now()})};
   ws.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d||typeof d!=='object')return;
-    if(d.t==='hi'){MP.id=d.id;if(isFinite(d.now))MP.off=d.now-Date.now();MP.cab=typeof d.cab==='number'?d.cab:null;for(const r of Array.isArray(d.names)?d.names:[])if(Array.isArray(r))peerName(r[0],r[1],r[2]);MP.ready=false;setTimeout(()=>MP.ready=true,3000)}
+    if(d.t==='hi'){MP.id=d.id;if(isFinite(d.now))MP.off=d.now-Date.now();MP.cab=typeof d.cab==='number'?d.cab:null;MP.race=typeof d.race==='number'?d.race:null;for(const r of Array.isArray(d.names)?d.names:[])if(Array.isArray(r))peerName(r[0],r[1],r[2]);MP.ready=false;setTimeout(()=>MP.ready=true,3000)}
     else if(d.t==='s'){onSnap(Array.isArray(d.p)?d.p:[]);MP.others=Number.isInteger(d.k)?d.k:MP.peers.size}
     else if(d.t==='n'){const isNew=!MP.peers.has(d.id);peerName(d.id,d.n,d.o);const e=MP.peers.get(d.id);if(isNew&&e&&MP.ready&&playing)toast(e.name+' llegó al pueblo')}
     else if(d.t==='bye'){const e=MP.peers.get(d.id);if(e&&MP.ready&&playing)toast(e.name+' salió del pueblo');peerLeave(d.id)}
     else if(d.t==='cab'){if(typeof d.at==='number'){MP.cab=d.at;if(playing&&!(active&&active.m.id==='cabalgata'))toast('¡Salió una cabalgata!','Sale de la Asociación Ganadera en unos segundos. Acércate a caballo para unirte.')}}
+    else if(d.t==='race'){if(typeof d.at==='number'){MP.race=d.at;if(playing&&!(active&&active.m.id==='carrera'))toast('¡Carrera de caballos!','Sale de la Asociación Ganadera en unos segundos. Entra a la columna “Carrera de caballos” a caballo.')}}
+    else if(d.t==='fin'){if(typeof d.ms==='number'&&isFinite(d.ms)){const n=clean(d.n)||'Vaquero';XR.list.push({n,ms:d.ms});if(playing)toast(`${n} llegó a la meta`,fmt(d.ms/1000))}}
     else if(d.t==='pong'){const rtt=Date.now()-d.c;if(rtt>=0&&rtt<=MP.rtt){MP.rtt=rtt;MP.off=d.now+rtt/2-Date.now()}}
     else if(d.t==='llena')MP.full=true};
   ws.onclose=()=>{MP.ws=null;for(const id of[...MP.peers.keys()])peerLeave(id);MP.others=0;
@@ -1046,7 +1359,7 @@ $('play').addEventListener('click',()=>{myName=clean($('nick').value)||'Vaquero'
   {const old=raf;raf=makeCowboy(store.look);raf.position.copy(old.position);raf.rotation.y=old.rotation.y;scene.remove(old);scene.add(raf);
    const oh=H.g;H.g=makeHorse(COATS[store.look.c]);scene.remove(oh);scene.add(H.g);H.g.position.copy(H.pos);H.g.rotation.y=H.h}
   rafLabel=makeLabel(myName,'name');rafLabel.position.y=2.5;raf.add(rafLabel);
-  audioInit();if(AU.ctx)AU.ctx.resume();setSnd(AU.on);
+  audioInit();if(AU.ctx)AU.ctx.resume();setSnd(AU.on);applyGuns();
   $('start').style.display='none';playing=true;camPitch=.32;toast((store.look.g===1?'¡Bienvenida':'¡Bienvenido')+' a Juárez, '+myName+'!','Estás en la Asociación Ganadera. De aquí sale la cabalgata.')});
 
 (async()=>{try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);

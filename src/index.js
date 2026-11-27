@@ -37,6 +37,7 @@ export class Sala extends DurableObject {
     this.siguiente = 1;
     this.cab = null;      // hora (ms del servidor) de salida de la cabalgata
     this.cabFin = 0;
+    this.raceAt = null;  // hora de salida de la carrera de caballos
     this.timer = null;
   }
 
@@ -60,7 +61,7 @@ export class Sala extends DurableObject {
     servidor.addEventListener("close", adios);
     servidor.addEventListener("error", adios);
     this.enviar(j, {
-      t: "hi", id, now: Date.now(), cab: this.cabActiva(),
+      t: "hi", id, now: Date.now(), cab: this.cabActiva(), race: this.raceAt !== null && Date.now() - this.raceAt < 300000 ? this.raceAt : null,
       names: [...this.jugadores.values()].filter((q) => q !== j).map((q) => [q.id, q.n, q.o]),
     });
     this.arrancar();
@@ -92,6 +93,14 @@ export class Sala extends DurableObject {
         this.cabFin = this.cab + dur * 1000 + 3000;
         this.todos({ t: "cab", at: this.cab, now: ahora });
       }
+    } else if (d.t === "race") {
+      if (this.raceAt === null || ahora > this.raceAt + 240000) {
+        this.raceAt = ahora + 10000;
+        this.todos({ t: "race", at: this.raceAt });
+      } else this.enviar(j, { t: "race", at: this.raceAt });
+    } else if (d.t === "fin") {
+      const ms = num(d.ms, 10000, 1200000);
+      if (ms !== null && this.raceAt !== null) this.todos({ t: "fin", id: j.id, n: j.n, ms: Math.round(ms) }, j);
     } else if (d.t === "ping") {
       this.enviar(j, { t: "pong", c: d.c, now: ahora });
     }
