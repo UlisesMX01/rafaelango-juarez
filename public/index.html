@@ -195,7 +195,7 @@ const dummy=new THREE.Object3D();
 
 // ---------- collision grid
 const CG=16,cgrid=new Map();let stamp=0;
-function cgAdd(it,x0,z0,x1,z1){it.s=0;it.off=false;for(let i=Math.floor(x0/CG);i<=Math.floor(x1/CG);i++)for(let j=Math.floor(z0/CG);j<=Math.floor(z1/CG);j++){const k=i*100003+j;let a=cgrid.get(k);if(!a)cgrid.set(k,a=[]);a.push(it)}return it}
+function cgAdd(it,x0,z0,x1,z1){it.st=0;it.off=false;for(let i=Math.floor(x0/CG);i<=Math.floor(x1/CG);i++)for(let j=Math.floor(z0/CG);j<=Math.floor(z1/CG);j++){const k=i*100003+j;let a=cgrid.get(k);if(!a)cgrid.set(k,a=[]);a.push(it)}return it}
 function addRect(cx,cz,rot,w,d,h=6){const c=Math.cos(rot),s=Math.sin(rot),R=Math.hypot(w,d)/2;return cgAdd({k:0,cx,cz,c,s,hw:w/2,hd:d/2,h},cx-R,cz-R,cx+R,cz+R)}
 function addCircle(x,z,r,h=8){return cgAdd({k:1,x,z,r,h},x-r,z-r,x+r,z+r)}
 function addPoly(pts,h){let x0=1e9,z0=1e9,x1=-1e9,z1=-1e9;for(const[x,z]of pts){x0=Math.min(x0,x);x1=Math.max(x1,x);z0=Math.min(z0,z);z1=Math.max(z1,z)}cgAdd({k:2,pts,h},x0,z0,x1,z1)}
@@ -215,7 +215,7 @@ function push(it,p,rad,y){
   if(bd<rad){const dx=p.x-bx,dz=p.z-bz;p.x=bx+dx/bd*rad;p.z=bz+dz/bd*rad;return true}
   return false}
 function resolve(p,rad,y){stamp++;let hit=false;const i0=Math.floor((p.x-rad)/CG),i1=Math.floor((p.x+rad)/CG),j0=Math.floor((p.z-rad)/CG),j1=Math.floor((p.z+rad)/CG);
-  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=cgrid.get(i*100003+j);if(!a)continue;for(const it of a){if(it.s===stamp)continue;it.s=stamp;if(push(it,p,rad,y))hit=true}}return hit}
+  for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const a=cgrid.get(i*100003+j);if(!a)continue;for(const it of a){if(it.st===stamp)continue;it.st=stamp;if(push(it,p,rad,y))hit=true}}return hit}
 const probe=new THREE.Vector3();
 function blocked(x,z,y){probe.set(x,0,z);return resolve(probe,.35,y)}
 
@@ -676,13 +676,13 @@ function doAction(){const w=nearWhat();if(!w)return;if(w[1]==='lazo')return tryL
 function update(dt){
   const inp=input(),fx=Math.sin(camYaw),fz=Math.cos(camYaw),mx=fx*-inp.y+(-fz)*inp.x,mz=fz*-inp.y+fx*inp.x,mag=Math.min(1,Math.hypot(mx,mz));
   if(P.mode==='foot'){if(mag>.08){P.h=lerpAng(P.h,Math.atan2(mx,mz),1-Math.exp(-12*dt));const sp=(inp.run?8:4)*mag;P.pos.x+=mx/mag*sp*dt;P.pos.z+=mz/mag*sp*dt;P.ph+=sp*dt*2.2;animPerson(raf,P.ph,Math.min(.8,sp*.12))}else animPerson(raf,P.ph,0);
-    resolve(P.pos,.4);pushFromCrowd(P.pos,1.3)}
+    resolve(P.pos,.4);pushFromCrowd(P.pos,1.3);pushDyn(P.pos,.4);resolve(P.pos,.4)}
   else if(P.mode==='horse'){let want=0;if(mag>.08){const th=Math.atan2(mx,mz);let d=((th-H.h+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;H.h+=clamp(d,-3*dt,3*dt);want=mag*(inp.run?19:10)*Math.max(.2,Math.cos(d))}
-    H.speed+=clamp(want-H.speed,-14*dt,8*dt);H.pos.x+=Math.sin(H.h)*H.speed*dt;H.pos.z+=Math.cos(H.h)*H.speed*dt;if(resolve(H.pos,.9))H.speed*=.6;pushFromCrowd(H.pos,1.7);
+    H.speed+=clamp(want-H.speed,-14*dt,8*dt);H.pos.x+=Math.sin(H.h)*H.speed*dt;H.pos.z+=Math.cos(H.h)*H.speed*dt;if(resolve(H.pos,.9))H.speed*=.6;pushFromCrowd(H.pos,1.7);if(pushDyn(H.pos,.9))H.speed*=.7;resolve(H.pos,.9);
     H.ph+=H.speed*dt*1.15;P.pos.copy(H.pos);P.h=H.h}
   else if(P.mode==='truck'){const th=-inp.y,st=inp.x;if(Math.abs(th)>.1)T.speed+=th*(Math.sign(th)!==Math.sign(T.speed)&&Math.abs(T.speed)>.5?24:11)*dt;else T.speed*=Math.exp(-1.1*dt);
     T.speed=clamp(T.speed,-8,inp.run?30:22);T.h-=st*1.7*dt*clamp(T.speed/6,-1,1);T.pos.x+=Math.sin(T.h)*T.speed*dt;T.pos.z+=Math.cos(T.h)*T.speed*dt;
-    if(resolve(T.pos,1.9,1)||pushFromCrowd(T.pos,2.4))T.speed*=-.25;for(const w of T.g.userData.wheels)w.rotation.x+=T.speed*dt/.45;P.pos.copy(T.pos);
+    if(resolve(T.pos,1.9,1)||pushFromCrowd(T.pos,2.4)||pushDyn(T.pos,1.5))T.speed*=-.25;for(const w of T.g.userData.wheels)w.rotation.x+=T.speed*dt/.45;P.pos.copy(T.pos);
     if(performance.now()/1000-lastDrag>1.2)camYaw=lerpAng(camYaw,T.h,1-Math.exp(-2.2*dt))}
   else updateJaripeo(dt,inp);
   // place actors
@@ -746,6 +746,17 @@ function updateExtras(dt){const A=active;if(!A)return;const a=actor();
       if(c.st==='pen'){c.x=clamp(c.x,corral.x0+1,corral.x1-1);c.z=clamp(c.z,corral.z0+1,corral.z1-1)}
       const sp=Math.hypot(c.vx,c.vz);if(sp>.3)c.h=lerpAng(c.h,Math.atan2(c.vx,c.vz),1-Math.exp(-6*dt));c.ph+=sp*dt*3;animLegs(c.g,c.ph,Math.min(.6,sp*.12));c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.h}}}
 function animLegs(g,ph,amt){const l=g.userData.legs,s2=Math.sin(ph)*amt;l[0].rotation.x=l[3].rotation.x=s2;l[1].rotation.x=l[2].rotation.x=-s2}
+const _dynR={k:0,cx:0,cz:0,c:1,s:0,hw:1.1,hd:2.6,h:4,off:false,st:0};
+function pushDyn(p,rad){let hit=false;const circ=(x,z,r)=>{const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),m=r+rad;if(d<m&&d>1e-6){p.x+=dx/d*(m-d);p.z+=dz/d*(m-d);hit=true}};
+  const rect=(x,z,h,hw,hd)=>{_dynR.cx=x;_dynR.cz=z;_dynR.c=Math.cos(h);_dynR.s=Math.sin(h);_dynR.hw=hw;_dynR.hd=hd;if(push(_dynR,p,rad))hit=true};
+  if(P.mode!=='truck')rect(T.pos.x,T.pos.z,T.h,1.1,2.6);
+  if(P.mode!=='horse')rect(H.pos.x,H.pos.z,H.h,.42,1.15);
+  for(const c of cows)if(Math.abs(c.x-p.x)<6&&Math.abs(c.z-p.z)<6)circ(c.x,c.z,.9);
+  for(const q of peds){const x=q.g.position.x,z=q.g.position.z;if(Math.abs(x-p.x)<3&&Math.abs(z-p.z)<3)circ(x,z,.35)}
+  for(const e of MP.peers.values())if(e.vis&&Math.abs(e.x-p.x)<8&&Math.abs(e.z-p.z)<8){if(e.m===2)rect(e.x,e.z,e.h,1.1,2.6);else if(e.m===1)rect(e.x,e.z,e.h,.42,1.15);else circ(e.x,e.z,.35)}
+  if(active&&active.calves)for(const c of active.calves)circ(c.x,c.z,.6);
+  if(active&&active.calf)circ(active.calf.x,active.calf.z,.6);
+  return hit}
 function pushFromCrowd(p,r){let hit=false;if(!crowd)return false;for(let i=0;i<crowd.N;i++){const dx=p.x-crowd.xs[i],dz=p.z-crowd.zs[i],d=Math.hypot(dx,dz);if(d<r&&d>.01){p.x+=dx/d*(r-d);p.z+=dz/d*(r-d);hit=true}}return hit}
 
 // ---------- camera
