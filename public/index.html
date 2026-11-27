@@ -532,7 +532,7 @@ function build(){
   defMission('arreo','Arreo de ganado',RX-30,RZ,{});
   defMission('becerros','Becerros perdidos',RX-30,RZ-14,{});
   defMission('jaripeo','Jaripeo',ARENA.x-ARENA.r-6,ARENA.z-6,{});
-  defMission('lazo','Rodeo: lazar becerros',ARENA.x-ARENA.r-6,ARENA.z+6,{});
+  defMission('lazo','Lazo de ternera',ARENA.x-ARENA.r-6,ARENA.z+6,{});
   // rain
   const rg=new THREE.BufferGeometry(),rp2=new Float32Array(1600*6);for(let i=0;i<1600;i++){const x=(rnd()-.5)*90,y=rnd()*40,z=(rnd()-.5)*90;rp2.set([x,y,z,x+.1,y-.9,z],i*6)}
   rg.setAttribute('position',new THREE.BufferAttribute(rp2,3));rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xb6c6d2,transparent:true,opacity:.5}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
@@ -599,7 +599,7 @@ function startMission(m){
     for(const gt of ARENA.gates)gt.off=false;for(const gm of ARENA.gateMeshes)gm.visible=true;BULL.g.visible=false;BULL.col.off=true;
     H.pos.set(ARENA.x-11,0,ARENA.z);H.h=Math.PI/2;H.speed=0;P.mode='horse';raf.visible=true;sitPerson(raf);camYaw=Math.PI/2;
     active={m,t:0,n:0,cd:0,next:.5,calf:null,rope:0,cleanup:endLazo};
-    toast('Rodeo: lazar becerros','Persigue al becerro a caballo y toca “¡Lazar!” cuando estés cerca. Son 3 en 100 segundos.')}
+    toast('Lazo de ternera','Persigue a la ternera a caballo y toca “¡Lazar!” cuando estés cerca. Son 3 en 100 segundos.')}
   else if(m.id==='becerros'){const spots=(D.calves||[]).slice().sort(()=>Math.random()-.5).slice(0,5);
     active={m,t:0,cleanup:endBecerros,calves:spots.map(([x,z],i)=>{const g=makeCalf(i);g.position.set(x,0,z);scene.add(g);const a2=Math.random()*6.28,r2=8+Math.random()*16;
       return{g,x,z,vx:0,vz:0,h:Math.random()*6,ph:0,st:'lost',sx:x+Math.cos(a2)*r2,sz:z+Math.sin(a2)*r2}})};makeGoal(corral.x0-2,(corral.z0+corral.z1)/2);goal.visible=false;
@@ -613,7 +613,7 @@ function endBecerros(){for(const c of active.calves)scene.remove(c.g);if(goal)go
 let ropeLine=null;
 function tryLasso(){const A=active;if(!A||A.m.id!=='lazo'||A.cd>0||!A.calf||A.calf.roped)return;A.cd=1;sfx('whoosh',.5);
   const d=Math.hypot(H.pos.x-A.calf.x,H.pos.z-A.calf.z);A.rope=.7;A.ropeOk=d<7.5;
-  if(A.ropeOk){A.calf.roped=true;A.calf.rt=1.3;A.n++;sfx('jingle',.5);toast('¡Lazado!',`${A.n} de 3`)}else toast('¡Fallaste!','Acércate más al becerro.')}
+  if(A.ropeOk){A.calf.roped=true;A.calf.rt=1.3;A.n++;sfx('jingle',.5);toast('¡Lazado!',`${A.n} de 3`)}else toast('¡Fallaste!','Acércate más a la ternera.')}
 function endMission(ok,title,sub,reward=0){if(ok){store.money+=reward;save();sfx('jingle',.6)}toast(title,sub);if(active&&active.cleanup)active.cleanup();
   active=null;carry=null;if(goal)goal.visible=false;for(const k of markers){k.g.visible=true;k.armed=false}showCancel(false)}
 function showCancel(on){cancelOn=on}
@@ -633,7 +633,7 @@ function updateMissions(dt){
     if(active.t>active.limit)return endMission(false,'Se te hizo tarde','El encargo no llegó a tiempo.')}
   else if(m.id==='jaripeo'){if(active.phase==='ride'&&active.t>=8){sfx('cheer',.7);return endMission(true,'¡Aguantaste los 8 segundos!','El público te aplaude · +$180',180)}
     if(active.phase==='fall'&&active.ft>1.3)return endMission(false,'¡Al suelo!',`Aguantaste ${active.ride.toFixed(1)} s. ¡Inténtalo otra vez!`)}
-  else if(m.id==='lazo'){if(active.n>=3&&!(active.calf&&active.calf.roped)){const rew=180+Math.max(0,Math.round(100-active.t))*2;return endMission(true,'¡Tres becerros lazados!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}
+  else if(m.id==='lazo'){if(active.n>=3&&!(active.calf&&active.calf.roped)){const rew=180+Math.max(0,Math.round(100-active.t))*2;return endMission(true,'¡Tres terneras lazadas!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}
     if(active.t>100)return endMission(false,'Se acabó el tiempo',`Lazaste ${active.n} de 3.`,0)}
   else if(m.id==='becerros'){const n=active.calves.filter(c=>c.st==='pen').length;active.n=n;if(n===active.calves.length){const rew=Math.max(250,450-Math.round(active.t/2));return endMission(true,'¡Todos los becerros en el corral!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}}
   else if(m.id==='arreo'){const n=cows.filter(c=>c.main&&c.penned).length;active.n=n;if(n===cows.filter(c=>c.main).length){const rew=Math.max(120,260-Math.round(active.t));return endMission(true,'¡Todo el ganado en el corral!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}}}
@@ -801,7 +801,7 @@ const MINFO={cabalgata:['Cabalga con 36 jinetes por las calles del pueblo, de id
   arreo:['Arrea las 6 vacas del rancho ganadero hasta meterlas al corral.','$120 a $260'],
   becerros:['Se escaparon 5 becerros al monte. Encuéntralos y tráelos al corral.','$250 a $450'],
   jaripeo:['Súbete al toro en el ruedo y aguanta 8 segundos sin caerte.','$180'],
-  lazo:['A caballo en el ruedo, laza 3 becerros en 100 segundos.','$180 o más']};
+  lazo:['A caballo en el ruedo, laza 3 terneras en 100 segundos.','$180 o más']};
 let misOpen=false;
 function toggleMis(){misOpen=!misOpen;$('misov').style.display=misOpen?'flex':'none';if(misOpen)renderMis()}
 function renderMis(){const el=$('mlist');el.textContent='';const a=actor();
@@ -840,7 +840,7 @@ function hud(dt){toastT-=dt;if(toastT<0)$('toast').style.opacity=0;hudT-=dt;if(h
     if(m.id==='cabalgata')html=`<h3>${m.name}</h3>${crowd.wait>0?`<b>Sale en ${Math.ceil(crowd.wait)} s</b> · ponte junto a los jinetes`:active.near?'Vas con la cabalgata':'<b>¡Alcanza a los jinetes!</b>'+(active.out>3?` · ${Math.ceil(15-active.out)} s`:'')}<div class="bar"><i style="width:${Math.min(100,crowd.s0/routeLen*100)}%"></i></div>`;
     else if(m.to)html=`<h3>${m.name}</h3>Lleva el ${m.what} a <b>${m.toName}</b> · ${Math.round(Math.hypot(a.x-m.to[0],a.z-m.to[1]))} m<br>Tiempo <span class="t">${fmt(active.limit-active.t)}</span>`;
     else if(m.id==='jaripeo')html=`<h3>Jaripeo</h3>${active.phase==='ride'?`Aguanta: <span class="t">${Math.min(8,active.t).toFixed(1)} / 8 s</span><div class="bal"><i style="left:${clamp(50+active.th*46,2,98)}%"></i></div>`:'<b>¡Te tumbó el toro!</b>'}`;
-    else if(m.id==='lazo')html=`<h3>Rodeo: lazar becerros</h3>Lazados: <b>${active.n} de 3</b> · <span class="t">${fmt(100-active.t)}</span>`;
+    else if(m.id==='lazo')html=`<h3>Lazo de ternera</h3>Lazados: <b>${active.n} de 3</b> · <span class="t">${fmt(100-active.t)}</span>`;
     else if(m.id==='becerros')html=`<h3>Becerros perdidos</h3>En el corral: <b>${active.n||0} de ${active.calves.length}</b> · siguiéndote: ${active.calves.filter(c=>c.st==='follow').length}<br><span class="t">${fmt(active.t)}</span> · búscalos en los círculos del mapa`;
     else html=`<h3>${m.name}</h3>Vacas en el corral: <b>${active.n||0} de ${cows.filter(c=>c.main).length}</b> · <span class="t">${fmt(active.t)}</span>`;
     html+='<br><button id="cancel" type="button">Cancelar misión</button>'}
