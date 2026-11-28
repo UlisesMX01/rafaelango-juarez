@@ -1452,8 +1452,8 @@ const AU={ctx:null,on:store.snd!==false,hq:0,sq:0,mooT:8,mPos:0,mNext:0,peerQ:ne
 function audioInit(){if(AU.ctx)return;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;let c;try{c=new C()}catch(e){return}AU.ctx=c;
   AU.master=c.createGain();AU.master.gain.value=AU.on?.85:0;AU.master.connect(c.destination);
   const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=b;
-  AU.engG=c.createGain();AU.engG.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;AU.e1=c.createOscillator();AU.e1.type='sawtooth';AU.e2=c.createOscillator();AU.e2.type='square';
-  AU.e1.frequency.value=40;AU.e2.frequency.value=20;AU.e1.connect(lp);AU.e2.connect(lp);lp.connect(AU.engG);AU.engG.connect(AU.master);AU.e1.start();AU.e2.start();
+  AU.engG=c.createGain();AU.engG.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;lp.Q.value=.3;AU.e1=c.createOscillator();AU.e1.type='triangle';AU.e2=c.createOscillator();AU.e2.type='sine';
+  AU.e1.frequency.value=90;AU.e2.frequency.value=180;AU.e1.connect(lp);AU.e2.connect(lp);lp.connect(AU.engG);AU.engG.connect(AU.master);AU.e1.start();AU.e2.start();
   AU.rainG=c.createGain();AU.rainG.gain.value=0;const rs=c.createBufferSource();rs.buffer=b;rs.loop=true;const bp=c.createBiquadFilter();bp.type='highpass';bp.frequency.value=900;rs.connect(bp).connect(AU.rainG).connect(AU.master);rs.start();
   AU.mar=c.createGain();AU.mar.gain.value=0;AU.mar.connect(AU.master);AU.mNext=c.currentTime+.1}
 function setSnd(on){AU.on=on;store.snd=on;save();if(AU.master)AU.master.gain.setTargetAtTime(on?.85:0,AU.ctx.currentTime,.05);$('bSnd').classList.toggle('off',!on);$('bSnd').setAttribute('aria-label',on?'Silenciar':'Activar sonido')}
@@ -1463,16 +1463,18 @@ function nz(t,dur,type,freq,q,vol,dest){const c=AU.ctx,src=c.createBufferSource(
 function tone(t,f0,f1,dur,vol,type='sine',dest){const c=AU.ctx,o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=c.createGain();
   g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+dur);o.connect(g).connect(dest||AU.master);o.start(t);o.stop(t+dur+.02)}
 function clop(v,p=1){if(!AU.ctx||v<.005)return;const t=AU.ctx.currentTime;nz(t,.06,'bandpass',950*p,2.4,v);tone(t,190*p,70,.07,v*.7)}
-function step(v){if(!AU.ctx||v<.005)return;nz(AU.ctx.currentTime,.05,'lowpass',500,.8,v)}
+function step(v){if(!AU.ctx||v<.005)return;nz(AU.ctx.currentTime,.035,'bandpass',1500+Math.random()*500,1.2,v*.8)}
 function mnote(m,t,v,dest){const c=AU.ctx,f=440*Math.pow(2,(m-69)/12),g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+(m<56?.9:.5));g.connect(dest||AU.mar);
   const o=c.createOscillator();o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+1);
   const o2=c.createOscillator();o2.frequency.value=f*3.93;const g2=c.createGain();g2.gain.setValueAtTime(v*.3,t);g2.gain.exponentialRampToValueAtTime(.0008,t+.07);o2.connect(g2).connect(dest||AU.mar);o2.start(t);o2.stop(t+.12)}
 function sfx(k,v=.5){if(!AU.ctx)return;const t=AU.ctx.currentTime;
-  if(k==='moo'){const c=AU.ctx,o=c.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(150,t);o.frequency.linearRampToValueAtTime(118,t+.35);o.frequency.linearRampToValueAtTime(92,t+1.1);
-    const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.5,t+.15);g.gain.linearRampToValueAtTime(v*.4,t+.9);g.gain.linearRampToValueAtTime(0,t+1.2);o.connect(lp).connect(g).connect(AU.master);o.start(t);o.stop(t+1.25)}
+  if(k==='moo'){const c=AU.ctx,o=c.createOscillator(),o2=c.createOscillator();o.type=o2.type='sawtooth';o.frequency.setValueAtTime(112,t);o.frequency.linearRampToValueAtTime(124,t+.5);o.frequency.linearRampToValueAtTime(104,t+1.3);o2.frequency.setValueAtTime(113.5,t);o2.frequency.linearRampToValueAtTime(125,t+.5);o2.frequency.linearRampToValueAtTime(105,t+1.3);
+    const lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=4;lp.frequency.setValueAtTime(260,t);lp.frequency.linearRampToValueAtTime(820,t+.45);lp.frequency.linearRampToValueAtTime(520,t+1.3);
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.22,t+.35);g.gain.setValueAtTime(v*.22,t+.95);g.gain.linearRampToValueAtTime(0,t+1.4);
+    o.connect(lp);o2.connect(lp);lp.connect(g).connect(AU.master);o.start(t);o2.start(t);o.stop(t+1.45);o2.stop(t+1.45)}
   else if(k==='cheer'){for(let i=0;i<6;i++)nz(t+i*.12,1.2,'bandpass',900+Math.random()*900,.6,v*.35)}
   else if(k==='whoosh'){const f=nz(t,.35,'bandpass',600,1.5,v*.6);f.frequency.exponentialRampToValueAtTime(3200,t+.3)}
-  else if(k==='thud'){tone(t,120,40,.3,v);nz(t,.25,'lowpass',300,.7,v*.8);sfx('cheer',v*.6)}
+  else if(k==='thud'){tone(t,220,150,.12,v*.6,'triangle');nz(t,.12,'bandpass',800,1,v*.6);sfx('cheer',v*.6)}
   else if(k==='jingle'){[67,71,74,79].forEach((m,i)=>mnote(m,t+i*.09,v*.5,AU.master))}
   else if(k==='shot'){nz(t,.18,'lowpass',2400,.7,v);tone(t,160,45,.22,v*.9);nz(t+.05,.6,'bandpass',500,.5,v*.25)}
   else if(k==='glass'){for(let i=0;i<5;i++)tone(t+i*.02,2400+Math.random()*1800,1800,.12,v*.25);nz(t,.15,'highpass',4000,.7,v*.4)}
@@ -1492,16 +1494,17 @@ function marimbaSched(){const c=AU.ctx;if(AU.mNext<c.currentTime)AU.mNext=c.curr
     const e=MEV[i];if(e){const[m,l]=e;if(l>=2){for(let k=0;k<l*EIGHTH-.05;k+=.072){mnote(m,t+k,.26);mnote(third(m),t+k+.01,.16)}}else{mnote(m,t,.32);mnote(third(m),t,.2)}}
     AU.mPos++;AU.mNext+=EIGHTH}}
 function updateAudio(dt){if(!AU.ctx||!AU.on)return;const a=actor(),c=AU.ctx,now=c.currentTime;
-  if(P.mode==='horse'){const q=Math.floor(H.ph/(Math.PI/2));if(q!==AU.hq){AU.hq=q;if(H.speed>.8)clop(.16+H.speed*.012,.9+Math.random()*.2)}}
-  else if(P.mode==='foot'){const q=Math.floor(P.ph/Math.PI);if(q!==AU.sq){AU.sq=q;step(.06)}}
+  if(P.mode==='horse'){const q=Math.floor(H.ph/(Math.PI/2));const mh=AU.lh?Math.hypot(H.pos.x-AU.lh.x,H.pos.z-AU.lh.z)/Math.max(dt,.001):0;AU.lh={x:H.pos.x,z:H.pos.z};if(q!==AU.hq){AU.hq=q;if(H.speed>.8&&mh>.8)clop(.16+H.speed*.012,.9+Math.random()*.2)}}
+  else if(P.mode==='foot'){const q=Math.floor(P.ph/Math.PI),mv=AU.lp?Math.hypot(P.pos.x-AU.lp.x,P.pos.z-AU.lp.z)/Math.max(dt,.001):0;if(q!==AU.sq){AU.sq=q;if(mv>.6)step(.06)}}
+  AU.lp={x:P.pos.x,z:P.pos.z};
   for(const e of MP.peers.values()){if(!e.vis)continue;const d=Math.hypot(e.x-a.x,e.z-a.z);if(d>60)continue;const q=Math.floor(e.ph/(e.m===1?Math.PI/2:Math.PI));if(q!==AU.peerQ.get(e.id)){AU.peerQ.set(e.id,q);const v=1-d/60;e.m===1?clop(.15*v,.85+Math.random()*.3):e.m===0&&step(.05*v)}}
   if(crowd&&crowd.moving){let dm=1e9;for(let i=0;i<crowd.N;i+=3)dm=Math.min(dm,Math.hypot(a.x-crowd.xs[i],a.z-crowd.zs[i]));const f=clamp(1-dm/130,0,1);let n=28*f*dt;while(n>0){if(Math.random()<n)clop(.1*f+.02,.8+Math.random()*.4);n-=1}}
-  let eg=0,ef=40;if(P.mode==='truck'){eg=.07+Math.min(.07,Math.abs(T.speed)*.004);ef=T.spec.e0+Math.abs(T.speed)*T.spec.e1}
-  else{let dm=1e9;for(const t of trucks)dm=Math.min(dm,Math.hypot(t.x-a.x,t.z-a.z));for(const e of MP.peers.values())if(e.vis&&e.m>=2)dm=Math.min(dm,Math.hypot(e.x-a.x,e.z-a.z));if(dm<45){eg=.05*(1-dm/45);ef=60}}
-  AU.engG.gain.setTargetAtTime(eg,now,.1);AU.e1.frequency.setTargetAtTime(ef,now,.1);AU.e2.frequency.setTargetAtTime(ef*.5,now,.1);
+  let eg=0,ef=40;if(P.mode==='truck'){eg=.05+Math.min(.05,Math.abs(T.speed)*.003);ef=T.spec.e0+Math.abs(T.speed)*T.spec.e1}
+  else{let dm=1e9;for(const t of trucks)dm=Math.min(dm,Math.hypot(t.x-a.x,t.z-a.z));for(const e of MP.peers.values())if(e.vis&&e.m>=2)dm=Math.min(dm,Math.hypot(e.x-a.x,e.z-a.z));if(dm<30){eg=.03*(1-dm/30);ef=50}}
+  {const hz=62+ef*.95;AU.engG.gain.setTargetAtTime(eg,now,.25);AU.e1.frequency.setTargetAtTime(hz,now,.3);AU.e2.frequency.setTargetAtTime(hz*2.01,now,.3)}
   AU.rainG.gain.setTargetAtTime(raining?(INSIDE?.03:.09):0,now,.3);
   const dp=Math.hypot(a.x-D.parkc[0],a.z-D.parkc[1]),mg=INSIDE?(INSIDE.id==='cantina'&&jukebox?.5:0):dp<150?.55*Math.pow(1-dp/150,1.3):0;AU.mar.gain.setTargetAtTime(mg,now,.3);if(mg>.01)marimbaSched();else AU.mNext=now;
-  AU.mooT-=dt;if(AU.mooT<0){AU.mooT=6+Math.random()*9;let best=1e9;for(const cw of cows)best=Math.min(best,Math.hypot(cw.x-a.x,cw.z-a.z));if(best<70)sfx('moo',.5*(1-best/70))}}
+  AU.mooT-=dt;if(AU.mooT<0){AU.mooT=16+Math.random()*16;let best=1e9;for(const cw of cows)best=Math.min(best,Math.hypot(cw.x-a.x,cw.z-a.z));if(best<45&&!INSIDE)sfx('moo',.45*(1-best/45))}}
 
 // ---------- multijugador (servidor propio con códigos de sala)
 const clean=v=>String(v||'').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿<>]/g,'').trim().slice(0,20);
