@@ -1469,11 +1469,14 @@ function mnote(m,t,v,dest){const c=AU.ctx,f=440*Math.pow(2,(m-69)/12),g=c.create
   const o2=c.createOscillator();o2.frequency.value=f*3.93;const g2=c.createGain();g2.gain.setValueAtTime(v*.3,t);g2.gain.exponentialRampToValueAtTime(.0008,t+.07);o2.connect(g2).connect(dest||AU.mar);o2.start(t);o2.stop(t+.12)}
 function sfx(k,v=.5){if(!AU.ctx)return;const t=AU.ctx.currentTime;
   if(k==='moo'){const c=AU.ctx,D=2.9,o=c.createOscillator(),o2=c.createOscillator();o.type=o2.type='sawtooth';
-    for(const[os,dt2]of[[o,0],[o2,1.6]]){const f=os.frequency;f.setValueAtTime(100+dt2,t);f.linearRampToValueAtTime(108+dt2,t+.6);f.linearRampToValueAtTime(122+dt2,t+1.6);f.linearRampToValueAtTime(132+dt2,t+2.3);f.linearRampToValueAtTime(116+dt2,t+D)}
-    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(2.5,t+1.5);lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
-    const lp=c.createBiquadFilter();lp.type='lowpass';lp.Q.value=3;lp.frequency.setValueAtTime(240,t);lp.frequency.linearRampToValueAtTime(380,t+.6);lp.frequency.linearRampToValueAtTime(820,t+1.8);lp.frequency.linearRampToValueAtTime(1050,t+2.3);lp.frequency.linearRampToValueAtTime(500,t+D);
-    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.1,t+.25);g.gain.linearRampToValueAtTime(v*.16,t+1.2);g.gain.linearRampToValueAtTime(v*.3,t+2.2);g.gain.linearRampToValueAtTime(v*.26,t+2.5);g.gain.linearRampToValueAtTime(0,t+D);
-    o.connect(lp);o2.connect(lp);lp.connect(g).connect(AU.master);for(const x of[o,o2,lfo]){x.start(t);x.stop(t+D+.05)}}
+    for(const[os,d2]of[[o,0],[o2,.7]]){const f=os.frequency;f.setValueAtTime(121+d2,t);f.linearRampToValueAtTime(126+d2,t+.4);f.linearRampToValueAtTime(124+d2,t+1.2);f.linearRampToValueAtTime(131+d2,t+2);f.linearRampToValueAtTime(119+d2,t+D)}
+    const lfo=c.createOscillator(),lg=c.createGain();lfo.frequency.value=4.6;lg.gain.value=1.2;lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+    const bq=(ty,fr,q)=>{const b=c.createBiquadFilter();b.type=ty;b.frequency.value=fr;b.Q.value=q;return b},la=bq('lowpass',1100,.7),lb=bq('lowpass',1100,.7);o.connect(la);o2.connect(la);la.connect(lb);
+    const f1=bq('bandpass',260,4),f2=bq('bandpass',640,5),g1=c.createGain(),g2=c.createGain(),g0=c.createGain();g1.gain.value=1.6;g2.gain.value=.5;g0.gain.value=.12;
+    f1.frequency.setValueAtTime(250,t);f1.frequency.linearRampToValueAtTime(330,t+.6);f1.frequency.linearRampToValueAtTime(420,t+2);f1.frequency.linearRampToValueAtTime(300,t+D);
+    f2.frequency.setValueAtTime(560,t);f2.frequency.linearRampToValueAtTime(700,t+.6);f2.frequency.linearRampToValueAtTime(820,t+2);f2.frequency.linearRampToValueAtTime(600,t+D);
+    const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.18,t+.3);g.gain.linearRampToValueAtTime(v*.23,t+1.2);g.gain.linearRampToValueAtTime(v*.5,t+2);g.gain.setValueAtTime(v*.5,t+2.35);g.gain.linearRampToValueAtTime(0,t+D);
+    lb.connect(f1).connect(g1).connect(g);lb.connect(f2).connect(g2).connect(g);lb.connect(g0).connect(g);g.connect(AU.master);for(const x of[o,o2,lfo]){x.start(t);x.stop(t+D+.05)}}
   else if(k==='cheer'){for(let i=0;i<6;i++)nz(t+i*.12,1.2,'bandpass',900+Math.random()*900,.6,v*.35)}
   else if(k==='whoosh'){const f=nz(t,.35,'bandpass',600,1.5,v*.6);f.frequency.exponentialRampToValueAtTime(3200,t+.3)}
   else if(k==='thud'){tone(t,220,150,.12,v*.6,'triangle');nz(t,.12,'bandpass',800,1,v*.6);sfx('cheer',v*.6)}
