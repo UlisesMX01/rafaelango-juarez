@@ -84,7 +84,7 @@ export class Sala extends DurableObject {
     } else if (d.t === "n") {
       j.n = limpiar(d.n) || "Vaquero";
       // ropa: [sombrero, camisa, caballo, personaje (0 vaquero, 1 vaquera), color de camioneta]
-      j.o = Array.isArray(d.o) && (d.o.length >= 3 && d.o.length <= 5) && d.o.every((v) => Number.isInteger(v) && v >= 0 && v < 10) ? d.o : [0, 1, 1, 0];
+      j.o = Array.isArray(d.o) && (d.o.length >= 3 && d.o.length <= 6) && d.o.every((v) => Number.isInteger(v) && v >= 0 && v < 10) ? d.o : [0, 1, 1, 0];
       this.todos({ t: "n", id: j.id, n: j.n, o: j.o }, j);
     } else if (d.t === "cab") {
       if (this.cabActiva() === null) {
