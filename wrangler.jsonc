@@ -1,6 +1,6 @@
 {
-  // Juego "Rafaelango en Juárez": archivos del juego + servidor multijugador
-  "name": "rafaelango-juarez",
+  // Juego "Red Dead Juarention": archivos del juego + servidor multijugador
+  "name": "juarention",
   "main": "src/index.js",
   "compatibility_date": "2025-09-01",
   "assets": { "directory": "./public" },

@@ -1,4 +1,4 @@
-# Rafaelango en Juárez
+# Red Dead Juarention
 
 Juego 3D de vaqueros en las calles reales de Juárez, Chiapas, con multijugador por códigos de sala.
 

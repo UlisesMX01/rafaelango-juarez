@@ -179,9 +179,6 @@ body.touch #keys{display:none}
       <ul id="ctl"></ul>
       <label class="nm">Tu nombre<input id="nick" maxlength="20" autocomplete="off" spellcheck="false" placeholder="Escribe tu nombre"></label>
       <div class="look" id="look" aria-label="Tu vaquero"></div>
-      <label class="nm">Código de sala<input id="sala" maxlength="32" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="Vacío = jugar solo"></label>
-      <div class="salarow"><button id="newSala" type="button" class="ghost">Crear sala nueva</button></div>
-      <div id="salaMsg"></div>
       <button id="play" type="button" disabled>Cargando el pueblo…</button>
       <div class="fine">Calles y vías: © colaboradores de OpenStreetMap (ODbL). Las casas se generan sobre las calles reales; luego se reemplazarán con fotos del pueblo.</div>
     </div>
@@ -194,8 +191,8 @@ const $=id=>document.getElementById(id);
 const touch=('ontouchstart' in window)||navigator.maxTouchPoints>0;
 document.body.classList.toggle('touch',touch);
 $('ctl').innerHTML=touch
- ?'<li>Joystick a la izquierda para moverte; arrastra a la derecha para mirar.</li><li>Botón dorado para montar o bajar; “Caballo” lo llama con un silbido.</li><li>Entra a los círculos dorados para empezar misiones.</li><li>Con el mismo código de sala juegan juntos, cada quien en su teléfono.</li>'
- :'<li>WASD o flechas para moverte, Shift para correr, arrastra con el mouse para mirar.</li><li>E monta o baja; H llama a tu caballo; M abre el mapa.</li><li>Entra a los círculos dorados para empezar misiones.</li><li>Con el mismo código de sala juegan juntos.</li>';
+ ?'<li>Joystick a la izquierda para moverte; arrastra a la derecha para mirar.</li><li>Botón dorado para montar o bajar; “Caballo” lo llama con un silbido.</li><li>Entra a los círculos dorados para empezar misiones.</li><li>Todos los que abren el juego se ven en el mismo pueblo, cada quien en su teléfono.</li>'
+ :'<li>WASD o flechas para moverte, Shift para correr, arrastra con el mouse para mirar.</li><li>E monta o baja; H llama a tu caballo; M abre el mapa.</li><li>Entra a los círculos dorados para empezar misiones.</li><li>Todos los que abren el juego se ven en el mismo pueblo.</li>';
 let store={};try{store=JSON.parse(localStorage.getItem('rafaelango-v1')||'{}')}catch(e){}
 const save=()=>{try{localStorage.setItem('rafaelango-v1',JSON.stringify(store))}catch(e){}};
 store.money=store.money||0;
@@ -956,7 +953,7 @@ function toggleMap(){mapOpen=!mapOpen;$('mapov').style.display=mapOpen?'flex':'n
 // ---------- HUD
 let hudT=0,lastObj='';
 function hud(dt){toastT-=dt;if(toastT<0)$('toast').style.opacity=0;hudT-=dt;if(hudT>0)return;hudT=.2;
-  $('money').textContent='$'+store.money;{const n=MP.others;$('online').textContent=MP.status==='on'?`Sala ${salaCode} · `+(n?`${n} más`:'solo tú'):MP.status==='connecting'?'Conectando…':MP.status==='full'?'Sala llena':'Juego individual'}const w=nearWhat();const act=$('act');if(w){act.style.display='flex';act.textContent=w[0]+(touch?'':' (E)')}else act.style.display='none';
+  $('money').textContent='$'+store.money;{const n=MP.others;const pub=(MP.base||salaCode)===ROOM_DEFAULT;$('online').textContent=MP.status==='on'?(pub?'En línea · ':`Sala ${MP.base||salaCode} · `)+(n?`${n} más`:'solo tú'):MP.status==='connecting'?'Conectando…':MP.status==='full'?'Sala llena':'Juego individual'}const w=nearWhat();const act=$('act');if(w){act.style.display='flex';act.textContent=w[0]+(touch?'':' (E)')}else act.style.display='none';
   const a=actor();let html;
   if(!active){let best=null;for(const m of markers){if(m.disabled)continue;const d=Math.hypot(a.x-m.x,a.z-m.z);if(!best||d<best.d)best={m,d}}html=(crowd.running||crowd.wait>0)?`<h3>¡Hay cabalgata!</h3>${crowd.wait>0?`Sale en ${Math.ceil(crowd.wait)} s.`:'Va en camino.'} Acércate a los jinetes a caballo para unirte.<div class="bar"><i style="width:${Math.min(100,crowd.s0/routeLen*100)}%"></i></div>`:`<h3>Explora Juárez</h3>Misión más cercana: <b>${best.m.name}</b> · ${Math.round(best.d)} m<br>Toca <b>Misiones</b> para ver todas.`}
   else{const m=active.m;
@@ -1257,12 +1254,16 @@ function xmFrame(dt){gunCD-=dt;if(reloadT>0)reloadT-=dt;const tx=reloadT>0?'Reca
 // ---------- selector de ropa
 {const hex=n=>'#'+n.toString(16).padStart(6,'0');store.look=normLook(store.look||[0,0,0]);
   const box=$('look');
+  // caballo y camioneta al azar según el personaje
+  const RIDE={coat:[[1,2,5,4],[0,3,4,1]],truck:[[0,7,4,2,1],[6,5,1,3,0]]},pick=a=>a[Math.floor(Math.random()*a.length)];
+  function rideFor(g){store.look.c=pick(RIDE.coat[g]);store.look.v=pick(RIDE.truck[g])}
+  if(!store.rideSet){rideFor(store.look.g);store.rideSet=1;save()}// se conserva después (p. ej. el potro domado)
   {const r=document.createElement('div');r.className='lr';const sp=document.createElement('span');sp.textContent='Personaje';const w=document.createElement('div');w.className='seg';
-    ['Vaquero','Vaquera'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='sg';b.textContent=t;b.dataset.k='g';b.dataset.i=i;b.addEventListener('click',()=>{store.look.g=i;save();paint()});w.append(b)});r.append(sp,w);box.append(r)}
+    ['Vaquero','Vaquera'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.className='sg';b.textContent=t;b.dataset.k='g';b.dataset.i=i;b.addEventListener('click',()=>{if(store.look.g!==i){store.look.g=i;rideFor(i)}save();paint()});w.append(b)});r.append(sp,w);box.append(r)}
   {const r=document.createElement('div');r.className='lr';const sp=document.createElement('span');sp.textContent='Pistolas';const w=document.createElement('div');w.className='seg';
     [['No',false],['Sí',true]].forEach(([t,v])=>{const b=document.createElement('button');b.type='button';b.className='sg gun';b.textContent=t;b.dataset.v=v?'1':'0';b.addEventListener('click',()=>{store.guns=v;save();paint()});w.append(b)});
     const nt=document.createElement('small');nt.textContent='Opcional: tiro al blanco y duelos';nt.style.cssText='opacity:.8;font-size:12px';r.append(sp,w,nt);box.append(r)}
-  const rows=[['Sombrero',HATS,HAT_N,'h'],['Camisa',SHIRTS,SHIRT_N,'s'],['Caballo',COATS,COAT_N,'c'],['Camioneta',TRUCKC,TRUCK_N,'v']];
+  const rows=[['Sombrero',HATS,HAT_N,'h'],['Camisa',SHIRTS,SHIRT_N,'s'],];
   const paint=()=>{const L=store.look,hc=hex(HATS[L.h]);$('svBrim').setAttribute('fill',hc);$('svCrown').setAttribute('fill',hc);$('svShirt').setAttribute('fill',hex(SHIRTS[L.s]));$('svDots').style.display=L.s===0?'':'none';$('svHorse').setAttribute('fill',hex(COATS[L.c]));$('svHairF').style.display=L.g===1?'':'none';$('svHero').setAttribute('aria-label',(L.g===1?'Vaquera':'Vaquero')+' con sombrero y camisa vaquera');
     for(const b of box.querySelectorAll('.sw,.sg:not(.gun)'))b.setAttribute('aria-pressed',String(store.look[b.dataset.k]===+b.dataset.i));
     for(const b of box.querySelectorAll('.sg.gun'))b.setAttribute('aria-pressed',String(!!store.guns===(b.dataset.v==='1')))};
@@ -1357,15 +1358,16 @@ const clean=v=>String(v||'').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-�
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'').slice(0,32);
 let myName=clean(store.name);store.look=normLook(store.look||[0,0,0]);
 $('nick').value=myName;
-let salaCode=cleanCode(new URLSearchParams(location.search).get('sala')||store.sala||'');$('sala').value=salaCode;
-const MP={ws:null,peers:new Map(),last:0,ready:false,status:'off',id:0,off:0,rtt:1e9,cab:null,race:null,others:0,retry:0,full:false};
+const ROOM_DEFAULT='JUAREZ';// sala única para todos; ?sala=CODIGO en la dirección crea una sala aparte (solo administrador)
+let salaCode=cleanCode(new URLSearchParams(location.search).get('sala'))||ROOM_DEFAULT;delete store.sala;
+const MP={base:null,overflow:1,ws:null,peers:new Map(),last:0,ready:false,status:'off',id:0,off:0,rtt:1e9,cab:null,race:null,others:0,retry:0,full:false};
 const srvNow=()=>Date.now()+MP.off;
 const CAB_V=6.2,CAB_A=1.5,CAB_TR=CAB_V/CAB_A,CAB_DR=.5*CAB_A*CAB_TR*CAB_TR;let myCab=null;
 function cabS(e){return e<=0?0:e<CAB_TR?.5*CAB_A*e*e:CAB_DR+CAB_V*(e-CAB_TR)}
 function cabDur(){return CAB_TR+(routeLen-CAB_DR)/CAB_V}
 function cabStart(){const t=MP.status==='on'?MP.cab:myCab;return typeof t==='number'&&srvNow()-t<(cabDur()+5)*1000&&t-srvNow()<60000?t:null}
 function requestCab(){if(MP.status==='on')sendNet({t:'cab',dur:Math.round(cabDur())});else myCab=Date.now()+8000}
-const salaLink=()=>location.origin+location.pathname+'?sala='+encodeURIComponent(salaCode);
+const salaLink=()=>{const b=MP.base||salaCode;return location.origin+location.pathname+(b===ROOM_DEFAULT?'':'?sala='+encodeURIComponent(b))};
 function peerModel(e){if(e.g)scene.remove(e.g);e.g=makeCowboy(e.look);e.g.visible=false;scene.add(e.g);
   if(e.horseC!==e.look.c){scene.remove(e.horse);e.horse=makeHorse(COATS[e.look.c]);e.horse.visible=false;scene.add(e.horse);e.horseC=e.look.c}if(e.truck){scene.remove(e.truck);e.truck=null}
   if(e.label){scene.remove(e.label);e.label.material.map.dispose()}e.label=makeLabel(e.name,'name');e.label.visible=false;scene.add(e.label)}
@@ -1393,7 +1395,7 @@ function connect(){if(!salaCode||MP.ws)return;MP.status='connecting';MP.full=fal
     else if(d.t==='pong'){const rtt=Date.now()-d.c;if(rtt>=0&&rtt<=MP.rtt){MP.rtt=rtt;MP.off=d.now+rtt/2-Date.now()}}
     else if(d.t==='llena')MP.full=true};
   ws.onclose=()=>{MP.ws=null;for(const id of[...MP.peers.keys()])peerLeave(id);MP.others=0;
-    if(MP.full){MP.status='full';return}if(!salaCode){MP.status='off';return}MP.status='connecting';MP.retry=Math.min(MP.retry+1,6);setTimeout(connect,1000*MP.retry)}}
+    if(MP.full){MP.base=MP.base||salaCode;MP.overflow++;if(MP.overflow<=20){salaCode=MP.base+'-'+MP.overflow;setTimeout(connect,300);return}MP.status='full';return}if(!salaCode){MP.status='off';return}MP.status='connecting';MP.retry=Math.min(MP.retry+1,6);setTimeout(connect,1000*MP.retry)}}
 setInterval(()=>sendNet({t:'ping',c:Date.now()}),15000);
 function updatePeers(dt,now){
   if(playing&&now-MP.last>.12){MP.last=now;const a=actor(),h=P.mode==='truck'?T.h:P.mode==='horse'?H.h:P.h;
@@ -1411,29 +1413,26 @@ function updatePeers(dt,now){
     else{e.g.position.set(e.x,0,e.z);e.g.rotation.y=e.h;animPerson(e.g,e.ph,Math.min(.8,sp*.12))}
     e.label.position.set(e.x,e.m===1?3.7:VS?VS.camH+1.6:2.6,e.z)}}
 function goTo(e){const x=e.x+3,z=e.z+3;if(P.mode==='horse'){H.pos.set(x,0,z);resolve(H.pos,.9);H.speed=0}else if(P.mode==='truck'){T.pos.set(x+2,0,z+2);T.speed=0;resolve(T.pos,1.9)}else{P.pos.set(x,0,z);resolve(P.pos,.4)}if(mapOpen)toggleMap();toast('Llegaste con '+e.name)}
-function copyLink(btnEl){const link=salaLink();const done=()=>{btnEl.textContent='¡Enlace copiado!';setTimeout(()=>btnEl.textContent='Copiar enlace de la sala',2000)};
-  try{navigator.clipboard.writeText(link).then(done,()=>{$('salaMsg').textContent=link})}catch(e){$('salaMsg').textContent=link}}
-function renderPlist(){const el=$('plist');el.textContent='';const h=document.createElement('h4');h.textContent=salaCode&&MP.status!=='off'?'Sala '+salaCode:'Jugadores';el.append(h);
+function copyLink(btnEl){const link=salaLink();const done=()=>{btnEl.textContent='¡Enlace copiado!';setTimeout(()=>btnEl.textContent='Copiar enlace del juego',2000)};
+  const fail=()=>{btnEl.textContent='Copia el enlace de abajo'};try{navigator.clipboard.writeText(link).then(done,fail)}catch(e){fail()}}
+function renderPlist(){const el=$('plist');el.textContent='';const h=document.createElement('h4');h.textContent=(MP.base||salaCode)===ROOM_DEFAULT?'Jugadores en línea':'Sala '+(MP.base||salaCode);el.append(h);
   const para=t=>{const q=document.createElement('p');q.textContent=t;el.append(q)};
-  if(MP.status==='off'){para('Estás jugando solo. Para jugar con tu familia, abre el juego con un código de sala desde la pantalla de inicio.');return}
-  if(MP.status==='full'){para('Esta sala está llena. Crea otra sala desde la pantalla de inicio.');return}
+  if(MP.status==='off'){para('Por ahora no hay conexión con el servidor, así que juegas solo. El juego vuelve a intentar conectarse.');return}
+  if(MP.status==='full'){para('El pueblo está lleno en este momento. Inténtalo en un rato.');return}
   if(MP.status==='connecting')para('Conectando con la sala…');
-  const cb=document.createElement('button');cb.type='button';cb.textContent='Copiar enlace de la sala';cb.addEventListener('click',()=>copyLink(cb));el.append(cb);
+  const cb=document.createElement('button');cb.type='button';cb.textContent='Copiar enlace del juego';cb.addEventListener('click',()=>copyLink(cb));el.append(cb);
   const lk=document.createElement('p');lk.className='lk';lk.textContent=salaLink();el.append(lk);
-  if(!MP.peers.size){para('Nadie más está en la sala ahora. Comparte el enlace solo con tu familia.');return}
+  if(!MP.peers.size){para('Nadie más está jugando ahora. Comparte el enlace del juego con tu familia.');return}
   const a=actor();for(const e of MP.peers.values()){const r=document.createElement('div');r.className='row';const nm=document.createElement('span');
     nm.textContent=e.vis?`${e.name} · ${Math.round(Math.hypot(e.x-a.x,e.z-a.z))} m`:`${e.name} · lejos`;r.append(nm);
     if(e.vis){const b=document.createElement('button');b.type='button';b.textContent='Ir';b.addEventListener('click',()=>goTo(e));r.append(b)}el.append(r)}}
-$('newSala').addEventListener('click',()=>{const w=['JUAREZ','RANCHO','CABALLO','VAQUERO','POTRERO'][Math.floor(Math.random()*5)];salaCode=w+'-'+String(Math.floor(1000+Math.random()*9000));$('sala').value=salaCode;$('salaMsg').textContent='Sala creada. Toca “Jugar” y luego comparte el enlace desde el mapa.'});
-$('sala').addEventListener('input',()=>{salaCode=cleanCode($('sala').value)});
 // ---------- loop
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(D){if(playing){update(dt);hud(dt);updateAudio(dt)}else{camYaw+=dt*.08;updateCrowd(dt)}updatePeers(dt,now/1000);updateCamera(dt);if(playing)drawMini()}
   renderer.render(scene,camera);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-$('play').addEventListener('click',()=>{myName=clean($('nick').value)||'Vaquero';store.name=myName;salaCode=cleanCode($('sala').value);store.sala=salaCode;save();$('myname').textContent=myName;
-  try{history.replaceState(null,'',salaCode?'?sala='+encodeURIComponent(salaCode):location.pathname)}catch(e){}
+$('play').addEventListener('click',()=>{myName=clean($('nick').value)||(store.look.g===1?'Vaquera':'Vaquero');store.name=myName;save();$('myname').textContent=myName;
   if(salaCode){if(MP.ws)sendNet({t:'n',n:myName,o:lookArr(store.look)});else connect()}
   {const old=raf;raf=makeCowboy(store.look);raf.position.copy(old.position);raf.rotation.y=old.rotation.y;scene.remove(old);scene.add(raf);
    const oh=H.g;H.g=makeHorse(COATS[store.look.c]);scene.remove(oh);scene.add(H.g);H.g.position.copy(H.pos);H.g.rotation.y=H.h;
