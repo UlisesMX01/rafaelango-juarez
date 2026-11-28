@@ -80,11 +80,11 @@ export class Sala extends DurableObject {
     if (d.t === "p") {
       const x = num(d.x, -4000, 4000), z = num(d.z, -4000, 4000);
       if (x === null || z === null) return;
-      j.x = x; j.z = z; j.h = num(d.h, -100, 100) ?? 0; j.m = d.m === 1 || d.m === 2 ? d.m : 0; j.listo = true;
+      j.x = x; j.z = z; j.h = num(d.h, -100, 100) ?? 0; j.m = Number.isInteger(d.m) && d.m >= 0 && d.m <= 6 ? d.m : 0; // 0 a pie, 1 caballo, 2-6 vehículos j.listo = true;
     } else if (d.t === "n") {
       j.n = limpiar(d.n) || "Vaquero";
-      // ropa: [sombrero, camisa, caballo, personaje (0 vaquero, 1 vaquera)]
-      j.o = Array.isArray(d.o) && (d.o.length === 3 || d.o.length === 4) && d.o.every((v) => Number.isInteger(v) && v >= 0 && v < 10) ? d.o : [0, 1, 1, 0];
+      // ropa: [sombrero, camisa, caballo, personaje (0 vaquero, 1 vaquera), color de camioneta]
+      j.o = Array.isArray(d.o) && (d.o.length >= 3 && d.o.length <= 5) && d.o.every((v) => Number.isInteger(v) && v >= 0 && v < 10) ? d.o : [0, 1, 1, 0];
       this.todos({ t: "n", id: j.id, n: j.n, o: j.o }, j);
     } else if (d.t === "cab") {
       if (this.cabActiva() === null) {

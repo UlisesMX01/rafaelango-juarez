@@ -234,9 +234,9 @@ const shirtSide=shirtTex(false),shirtFront=shirtTex(true);
 const HATS=[0xf2ede2,0xd9b56a,0x2a211c,0x6b4a2f,0x8d8d8d,0x9e2b25],HAT_N=['Blanco','Paja','Negro','Café','Gris','Rojo'];
 const SHIRTS=[0xefe4dc,0xd94f3d,0x3d7dd9,0x6aa84f,0xe8a33d,0x8e5bb5,0xf2f0ea,0x2f2f2f],SHIRT_N=['Vaquera rosa','Roja','Azul','Verde','Naranja','Morada','Blanca','Negra'];
 const COATS=[0xb9853f,0x6b3d1f,0x2b1d14,0xf0ebe0,0x8a5a3a,0x8a8a88],COAT_N=['Palomino','Alazán','Prieto','Blanco','Castaño','Tordillo'];
-const TRUCKC=[0x2f6f9f,0xc0392b,0x2e7d4f,0xe8a33d,0x6b5b4b,0x8e5bb5,0xe8e3d6,0x2f2f2f];
-function normLook(o){const a=Array.isArray(o)?o:[o&&o.h,o&&o.s,o&&o.c,o&&o.g],f=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;return{h:f(a[0],HATS.length,0),s:f(a[1],SHIRTS.length,0),c:f(a[2],COATS.length,0),g:f(a[3],2,0)}}
-const lookArr=l=>[l.h,l.s,l.c,l.g],lookKey=l=>l.h+'-'+l.s+'-'+l.c+'-'+l.g;
+const TRUCKC=[0x2f6f9f,0xc0392b,0x2e7d4f,0xe8a33d,0x6b5b4b,0x8e5bb5,0xe8e3d6,0x2f2f2f],TRUCK_N=['Azul','Roja','Verde','Amarilla','Café','Morada','Blanca','Negra'];
+function normLook(o){const a=Array.isArray(o)?o:[o&&o.h,o&&o.s,o&&o.c,o&&o.g,o&&o.v],f=(v,n,d)=>Number.isInteger(v)&&v>=0&&v<n?v:d;return{h:f(a[0],HATS.length,0),s:f(a[1],SHIRTS.length,0),c:f(a[2],COATS.length,0),g:f(a[3],2,0),v:f(a[4],TRUCKC.length,0)}}
+const lookArr=l=>[l.h,l.s,l.c,l.g,l.v],lookKey=l=>l.h+'-'+l.s+'-'+l.c+'-'+l.g+'-'+l.v;
 function makeCowboy(look){look=normLook(look);
   const g=new THREE.Group(),skin=M(0xc68e62),jean=M(0x2c3550),boot=M(0x5b3720),hat=M(HATS[look.h]),hatB=M(look.h===0?0xd6cbb6:0x3b2414);
   const sm=look.s===0?new THREE.MeshLambertMaterial({map:shirtSide}):M(SHIRTS[look.s]),sf=look.s===0?new THREE.MeshLambertMaterial({map:shirtFront}):sm;
@@ -300,6 +300,38 @@ function makeTruck(color){
   const wg=new THREE.CylinderGeometry(.45,.45,.34,14);wg.rotateZ(Math.PI/2);
   const wheels=[[-1,1.6],[1,1.6],[-1,-1.6],[1,-1.6]].map(([x,z])=>{const w=mesh(wg,dk,x,.45,z);g.add(w);return w});
   g.userData.wheels=wheels;return g}
+function wheel(r,w,x,y,z,mat){const g=new THREE.CylinderGeometry(r,r,w,14);g.rotateZ(Math.PI/2);return mesh(g,mat||M(0x1d1f22),x,y,z)}
+function makeTractor(color=0xc0392b){const g=new THREE.Group(),b=M(color),dk=M(0x1d1f22);
+  g.add(mesh(new THREE.BoxGeometry(1.1,.9,2.6),b,0,1.25,.3),mesh(new THREE.BoxGeometry(1,.7,1.3),b,0,1.25,1.5),mesh(new THREE.BoxGeometry(.9,.12,1),M(0x333333),0,1.62,1.4),
+    mesh(new THREE.BoxGeometry(.6,.12,.5),M(0x2b2b2b),0,1.5,-.6),mesh(new THREE.BoxGeometry(.6,.5,.1),M(0x2b2b2b),0,1.8,-.85),mesh(new THREE.CylinderGeometry(.06,.06,1.1,8),M(0x555555),.3,2.1,1.6),
+    mesh(new THREE.BoxGeometry(.04,.04,.5),dk,0,1.95,-.15),mesh(new THREE.CylinderGeometry(.2,.2,.04,12).rotateX(1.1),dk,0,2.05,.05),
+    mesh(new THREE.BoxGeometry(.4,.4,.9),b,-.95,1.55,-.7),mesh(new THREE.BoxGeometry(.4,.4,.9),b,.95,1.55,-.7),mesh(new THREE.BoxGeometry(.25,.15,.05),HEADMAT,-.3,1.35,2.16,false),mesh(new THREE.BoxGeometry(.25,.15,.05),HEADMAT,.3,1.35,2.16,false));
+  const wheels=[wheel(.8,.45,-1,.8,-.7),wheel(.8,.45,1,.8,-.7),wheel(.45,.3,-.7,.45,1.5),wheel(.45,.3,.7,.45,1.5)];g.add(...wheels);g.userData.wheels=wheels;g.userData.wr=[.8,.8,.45,.45];return g}
+function makeQuad(color=0xd94f3d){const g=new THREE.Group(),b=M(color);
+  g.add(mesh(new THREE.BoxGeometry(.9,.35,1.7),b,0,.72,0),mesh(new THREE.BoxGeometry(.45,.18,.8),M(0x2b2b2b),0,.98,-.2),mesh(new THREE.BoxGeometry(.8,.1,.45),M(0x555555),0,.95,.75),mesh(new THREE.BoxGeometry(.8,.1,.4),M(0x555555),0,.95,-.75),
+    mesh(new THREE.BoxGeometry(.9,.06,.06),M(0x2b2b2b),0,1.25,.45),mesh(new THREE.BoxGeometry(.06,.4,.06),M(0x2b2b2b),0,1.05,.42),mesh(new THREE.BoxGeometry(.3,.14,.05),HEADMAT,0,.8,.86,false));
+  const wheels=[[-.55,.6],[.55,.6],[-.55,-.6],[.55,-.6]].map(([x,z])=>wheel(.36,.32,x,.36,z));g.add(...wheels);g.userData.wheels=wheels;g.userData.wr=[.36,.36,.36,.36];return g}
+function makeMoto(color=0x2b2b2b){const g=new THREE.Group(),b=M(color),inner=new THREE.Group();g.add(inner);
+  inner.add(mesh(new THREE.BoxGeometry(.24,.3,1.15),b,0,.72,0),mesh(new THREE.BoxGeometry(.32,.25,.5),M(0xc0392b),0,.95,.2),mesh(new THREE.BoxGeometry(.28,.12,.55),M(0x1d1f22),0,.95,-.3),
+    mesh(new THREE.BoxGeometry(.7,.05,.05),M(0x888888),0,1.18,.55),mesh(new THREE.BoxGeometry(.05,.55,.05),M(0x888888),0,.9,.6),mesh(new THREE.CylinderGeometry(.09,.09,.06,10).rotateX(Math.PI/2),HEADMAT,0,.98,.68,false),
+    mesh(new THREE.CylinderGeometry(.05,.05,.7,8).rotateX(Math.PI/2),M(0x999999),.18,.5,-.35));
+  const wheels=[wheel(.36,.14,0,.36,.72),wheel(.36,.16,0,.36,-.68)];inner.add(...wheels);g.userData.wheels=wheels;g.userData.wr=[.36,.36];g.userData.lean=inner;return g}
+function makeCamion(color=0xe8e3d6){const g=new THREE.Group(),b=M(color),wood=M(0x8a6a48);
+  g.add(mesh(new THREE.BoxGeometry(2.4,.6,9.2),M(0x333333),0,.95,0),mesh(new THREE.BoxGeometry(2.4,1.9,2.1),b,0,2.1,3.4),mesh(new THREE.BoxGeometry(2.3,.8,.06),M(0x2d3c46),0,2.5,4.46,false),
+    mesh(new THREE.BoxGeometry(2.4,.7,1.1),b,0,1.55,4.9),mesh(new THREE.BoxGeometry(.3,.18,.05),HEADMAT,-.8,1.55,5.46,false),mesh(new THREE.BoxGeometry(.3,.18,.05),HEADMAT,.8,1.55,5.46,false),
+    mesh(new THREE.BoxGeometry(.25,.16,.05),TAILMAT,-1,1.2,-4.62,false),mesh(new THREE.BoxGeometry(.25,.16,.05),TAILMAT,1,1.2,-4.62,false),mesh(new THREE.BoxGeometry(2.4,.12,6.6),wood,0,1.3,-1.1));
+  for(const x of[-1.15,1.15])for(const y of[1.7,2.25,2.8])g.add(mesh(new THREE.BoxGeometry(.08,.22,6.6),wood,x,y,-1.1));
+  for(const z of[2.15,-4.4])for(const y of[1.7,2.25,2.8])g.add(mesh(new THREE.BoxGeometry(2.3,.22,.08),wood,0,y,z));
+  for(let i=0;i<3;i++){const c=makeCow(i);c.scale.setScalar(.8);c.position.set(i%2?.3:-.3,1.36,.8-i*2.1);c.rotation.y=i%2?.15:-.1;g.add(c)}
+  const wheels=[[-1.1,3.3],[1.1,3.3],[-1.1,-2.4],[1.1,-2.4],[-1.1,-3.6],[1.1,-3.6]].map(([x,z])=>wheel(.55,.4,x,.55,z));g.add(...wheels);g.userData.wheels=wheels;g.userData.wr=wheels.map(()=>.55);return g}
+const VSPEC={pickup:{m:2,label:'la camioneta',maxV:22,runV:30,acc:11,turn:1.7,rad:1.9,hw:1.1,hd:2.6,cam:11,camH:1.9,e0:34,e1:3.4},
+  tractor:{m:3,label:'el tractor',maxV:8,runV:10.5,acc:5,turn:1.3,rad:1.7,hw:1.25,hd:2.2,cam:9,camH:2.4,e0:24,e1:4.2,rider:[0,.72,-.55]},
+  quad:{m:4,label:'la cuatrimoto',maxV:17,runV:23,acc:13,turn:2.4,rad:1.1,hw:.6,hd:1.05,cam:7,camH:1.8,e0:55,e1:5,rider:[0,.18,-.2]},
+  moto:{m:5,label:'la moto',maxV:23,runV:31,acc:14,turn:2.1,rad:.8,hw:.32,hd:1.05,cam:7,camH:1.8,e0:70,e1:6,rider:[0,.14,-.25],lean:true},
+  camion:{m:6,label:'el camión ganadero',maxV:15,runV:19,acc:6,turn:1.05,rad:2.5,hw:1.3,hd:4.7,cam:15,camH:3.2,e0:24,e1:2.6}};
+const VKIND=[null,null,'pickup','tractor','quad','moto','camion'],VMAKE={pickup:c=>makeTruck(c),tractor:()=>makeTractor(),quad:()=>makeQuad(),moto:()=>makeMoto(),camion:()=>makeCamion()};
+const VEH=[];let NEARV=null;
+function addVeh(kind,x,z,h,color){const v={kind,spec:VSPEC[kind],g:VMAKE[kind](color),pos:new THREE.Vector3(x,0,z),h,speed:0};scene.add(v.g);v.g.position.copy(v.pos);v.g.rotation.y=h;VEH.push(v);return v}
 function makeBull(){
   const g=new THREE.Group(),c=M(0x2a211c);
   g.add(mesh(new THREE.BoxGeometry(1.25,1.25,2.4),c,0,1.35,0),mesh(new THREE.BoxGeometry(1.1,.5,.8),c,0,2.08,.55),mesh(new THREE.BoxGeometry(.6,.6,.8),c,0,1.55,1.55),mesh(new THREE.BoxGeometry(1.28,.12,.12),M(0xc0392b),0,1.6,-.2));
@@ -542,6 +574,10 @@ function build(){
   T={g:makeTruck(0x2f6f9f),pos:new THREE.Vector3(),h:0,speed:0};scene.add(T.g);
   NL.spot=new THREE.SpotLight(0xfff2c8,0,70,.55,.5,1);NL.spot.position.set(0,1.3,2.6);const stg=new THREE.Object3D();stg.position.set(0,0,18);T.g.add(NL.spot,stg);NL.spot.target=stg;
   {const[x,z]=GAN.W(15,9);T.pos.set(x,0,z);T.h=GAN.th+Math.PI/2}
+  T.kind='pickup';T.spec=VSPEC.pickup;VEH.push(T);
+  {const[x,z]=GAN.W(23,3);addVeh('quad',x,z,GAN.th+Math.PI/2)}{const[x,z]=GAN.W(22,10);addVeh('moto',x,z,GAN.th+Math.PI/2)}
+  for(const R2 of RANCHES){const[x,z]=R2.W(-4,-12);addVeh('tractor',x,z,R2.th)}
+  addVeh('camion',RANCH.x-5,RANCH.z-32,Math.PI/2);
   camYaw=P.h;raf.position.copy(P.pos);raf.rotation.y=P.h;H.g.position.copy(H.pos);H.g.rotation.y=H.h;T.g.position.copy(T.pos);T.g.rotation.y=T.h;
   // pedestrians & traffic
   const SH=[0xd94f3d,0x3d7dd9,0xf2f0ea,0x6aa84f,0xe8a33d,0x8e5bb5,0x2f2f2f,0xf28482];
@@ -692,13 +728,13 @@ function input(){let x=joy.x,y=joy.y;
 let toastT=0;function toast(t,s=''){const el=$('toast');el.innerHTML='';el.append(t);if(s){const sm=document.createElement('small');sm.textContent=s;el.append(sm)}el.style.opacity=1;toastT=4}
 function callHorse(){if(P.mode==='horse'||P.mode==='bull')return;const a=P.mode==='truck'?T.pos:P.pos;H.pos.set(a.x-Math.sin(camYaw)*5,0,a.z-Math.cos(camYaw)*5);resolve(H.pos,1);H.h=camYaw;toast('¡Fiuuu!','Tu caballo viene en camino.')}
 function toggleRain(){raining=!raining;rain.visible=raining;$('bRain').classList.toggle('on',raining);skyT=0}
-function nearWhat(){if(P.mode==='bull')return null;if(active&&XM[active.m.id]&&XM[active.m.id].act){const w=XM[active.m.id].act();if(w)return[w,'xm']}if(active&&active.m.id==='lazo'&&P.mode==='horse')return['¡Lazar!','lazo'];if(P.mode==='horse')return['Bajar del caballo','dh'];if(P.mode==='truck')return['Bajar de la camioneta','dt'];
-  if(P.pos.distanceTo(H.pos)<3.3)return['Montar caballo','mh'];if(P.pos.distanceTo(T.pos)<3.8)return['Subir a la camioneta','mt'];return null}
+function nearWhat(){if(P.mode==='bull')return null;if(P.mode==='truck'&&!(active&&XM[active.m.id]&&XM[active.m.id].act&&XM[active.m.id].act()))return[T.spec.label.startsWith('el ')?'Bajar del '+T.spec.label.slice(3):'Bajar de '+T.spec.label,'dt'];if(active&&XM[active.m.id]&&XM[active.m.id].act){const w=XM[active.m.id].act();if(w)return[w,'xm']}if(active&&active.m.id==='lazo'&&P.mode==='horse')return['¡Lazar!','lazo'];if(P.mode==='horse')return['Bajar del caballo','dh'];if(P.mode==='truck')return['Bajar de la camioneta','dt'];
+  if(P.pos.distanceTo(H.pos)<3.3)return['Montar caballo','mh'];NEARV=null;let bd=1e9;for(const v of VEH){const d=P.pos.distanceTo(v.pos);if(d<v.spec.hd+1.6&&d<bd){bd=d;NEARV=v}}if(NEARV)return[NEARV.spec.label.startsWith('el ')?'Subir al '+NEARV.spec.label.slice(3):'Subir a '+NEARV.spec.label,'mt'];return null}
 function doAction(){const w=nearWhat();if(!w)return;if(w[1]==='lazo')return tryLasso();if(w[1]==='xm')return XM[active.m.id].doAct();
   if(w[1]==='mh'){P.mode='horse';H.speed=0;sitPerson(raf)}
-  else if(w[1]==='mt'){P.mode='truck';raf.visible=false;camPitch=Math.max(camPitch,.28)}
+  else if(w[1]==='mt'){if(NEARV)T=NEARV;P.mode='truck';T.speed=0;raf.visible=!!T.spec.rider;if(T.spec.rider)sitPerson(raf);camPitch=Math.max(camPitch,.28);camYaw=T.h}
   else if(w[1]==='dh'){P.mode='foot';P.pos.set(H.pos.x-Math.cos(H.h)*1.5,0,H.pos.z+Math.sin(H.h)*1.5);resolve(P.pos,.4);H.speed=0;animHorse(H.g,0,0)}
-  else if(w[1]==='dt'){if(Math.abs(T.speed)>3){toast('Frena primero');return}P.mode='foot';raf.visible=true;T.speed=0;P.pos.set(T.pos.x-Math.cos(T.h)*2.3,0,T.pos.z+Math.sin(T.h)*2.3);resolve(P.pos,.4)}}
+  else if(w[1]==='dt'){if(Math.abs(T.speed)>3){toast('Frena primero');return}P.mode='foot';raf.visible=true;T.speed=0;if(T.g.userData.lean)T.g.userData.lean.rotation.z=0;const o=T.spec.hw+1.2;P.pos.set(T.pos.x-Math.cos(T.h)*o,0,T.pos.z+Math.sin(T.h)*o);resolve(P.pos,.4);raf.rotation.set(0,T.h,0);animPerson(raf,0,0)}}
 
 // ---------- update
 function update(dt){
@@ -708,14 +744,16 @@ function update(dt){
   else if(P.mode==='horse'){let want=0;if(mag>.08){const th=Math.atan2(mx,mz);let d=((th-H.h+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;H.h+=clamp(d,-3*dt,3*dt);want=mag*(inp.run?19:10)*Math.max(.2,Math.cos(d))}
     H.speed+=clamp(want-H.speed,-14*dt,8*dt);H.pos.x+=Math.sin(H.h)*H.speed*dt;H.pos.z+=Math.cos(H.h)*H.speed*dt;if(resolve(H.pos,.9))H.speed*=.6;pushFromCrowd(H.pos,1.7);if(pushDyn(H.pos,.9))H.speed*=.7;resolve(H.pos,.9);
     H.ph+=H.speed*dt*1.15;P.pos.copy(H.pos);P.h=H.h}
-  else if(P.mode==='truck'){const th=-inp.y,st=inp.x;if(Math.abs(th)>.1)T.speed+=th*(Math.sign(th)!==Math.sign(T.speed)&&Math.abs(T.speed)>.5?24:11)*dt;else T.speed*=Math.exp(-1.1*dt);
-    T.speed=clamp(T.speed,-8,inp.run?30:22);T.h-=st*1.7*dt*clamp(T.speed/6,-1,1);T.pos.x+=Math.sin(T.h)*T.speed*dt;T.pos.z+=Math.cos(T.h)*T.speed*dt;
-    if(resolve(T.pos,1.9,1)||pushFromCrowd(T.pos,2.4)||pushDyn(T.pos,1.5))T.speed*=-.25;for(const w of T.g.userData.wheels)w.rotation.x+=T.speed*dt/.45;P.pos.copy(T.pos);
+  else if(P.mode==='truck'){const S=T.spec,th=-inp.y,st=inp.x;if(Math.abs(th)>.1)T.speed+=th*(Math.sign(th)!==Math.sign(T.speed)&&Math.abs(T.speed)>.5?S.acc*2.2:S.acc)*dt;else T.speed*=Math.exp(-1.1*dt);
+    T.speed=clamp(T.speed,-Math.min(8,S.maxV*.4),inp.run?S.runV:S.maxV);T.h-=st*S.turn*dt*clamp(T.speed/6,-1,1);T.pos.x+=Math.sin(T.h)*T.speed*dt;T.pos.z+=Math.cos(T.h)*T.speed*dt;
+    if(resolve(T.pos,S.rad,1)||pushFromCrowd(T.pos,S.rad+.5)||pushDyn(T.pos,Math.min(1.5,S.rad)))T.speed*=-.25;const wr=T.g.userData.wr;T.g.userData.wheels.forEach((w,i)=>w.rotation.x+=T.speed*dt/(wr?wr[i]:.45));P.pos.copy(T.pos);
+    if(T.g.userData.lean)T.g.userData.lean.rotation.z=lerpAng(T.g.userData.lean.rotation.z,-st*clamp(T.speed/12,0,1)*.4,1-Math.exp(-6*dt));
     if(performance.now()/1000-lastDrag>1.2)camYaw=lerpAng(camYaw,T.h,1-Math.exp(-2.2*dt))}
   else updateJaripeo(dt,inp);
   // place actors
   H.g.position.copy(H.pos);H.g.rotation.y=H.h;animHorse(H.g,H.ph,P.mode==='horse'?Math.min(.8,H.speed*.08):0);
   T.g.position.copy(T.pos);T.g.rotation.y=T.h;
+  if(P.mode==='truck'&&T.spec.rider){const[rx,ry,rz]=T.spec.rider,c=Math.cos(T.h),sn=Math.sin(T.h);raf.position.set(T.pos.x+rx*c+rz*sn,ry,T.pos.z-rx*sn+rz*c);raf.rotation.set(0,T.h,T.g.userData.lean?T.g.userData.lean.rotation.z:0);sitPerson(raf)}
   if(P.mode==='horse'){raf.position.set(H.pos.x,1.12+Math.abs(Math.sin(H.ph))*.08*(H.speed>1),H.pos.z);raf.rotation.y=H.h;raf.position.x-=Math.sin(H.h)*.05}
   else if(P.mode==='foot'){raf.position.copy(P.pos);raf.rotation.y=P.h}
   // NPCs
@@ -777,11 +815,11 @@ function animLegs(g,ph,amt){const l=g.userData.legs,s2=Math.sin(ph)*amt;l[0].rot
 const _dynR={k:0,cx:0,cz:0,c:1,s:0,hw:1.1,hd:2.6,h:4,off:false,st:0};
 function pushDyn(p,rad){let hit=false;const circ=(x,z,r)=>{const dx=p.x-x,dz=p.z-z,d=Math.hypot(dx,dz),m=r+rad;if(d<m&&d>1e-6){p.x+=dx/d*(m-d);p.z+=dz/d*(m-d);hit=true}};
   const rect=(x,z,h,hw,hd)=>{_dynR.cx=x;_dynR.cz=z;_dynR.c=Math.cos(h);_dynR.s=Math.sin(h);_dynR.hw=hw;_dynR.hd=hd;if(push(_dynR,p,rad))hit=true};
-  if(P.mode!=='truck')rect(T.pos.x,T.pos.z,T.h,1.1,2.6);
+  for(const v of VEH)if(!(P.mode==='truck'&&v===T))rect(v.pos.x,v.pos.z,v.h,v.spec.hw,v.spec.hd);
   if(P.mode!=='horse')rect(H.pos.x,H.pos.z,H.h,.42,1.15);
   for(const c of cows)if(Math.abs(c.x-p.x)<6&&Math.abs(c.z-p.z)<6)circ(c.x,c.z,.9);
   for(const q of peds){const x=q.g.position.x,z=q.g.position.z;if(Math.abs(x-p.x)<3&&Math.abs(z-p.z)<3)circ(x,z,.35)}
-  for(const e of MP.peers.values())if(e.vis&&Math.abs(e.x-p.x)<8&&Math.abs(e.z-p.z)<8){if(e.m===2)rect(e.x,e.z,e.h,1.1,2.6);else if(e.m===1)rect(e.x,e.z,e.h,.42,1.15);else circ(e.x,e.z,.35)}
+  for(const e of MP.peers.values())if(e.vis&&Math.abs(e.x-p.x)<8&&Math.abs(e.z-p.z)<8){if(e.m>=2){const S=VSPEC[VKIND[e.m]];rect(e.x,e.z,e.h,S.hw,S.hd)}else if(e.m===1)rect(e.x,e.z,e.h,.42,1.15);else circ(e.x,e.z,.35)}
   if(active&&active.calves)for(const c of active.calves)circ(c.x,c.z,.6);
   if(active&&active.calf)circ(active.calf.x,active.calf.z,.6);
   return hit}
@@ -790,7 +828,7 @@ function pushFromCrowd(p,r){let hit=false;if(!crowd)return false;for(let i=0;i<c
 // ---------- camera
 const look=new THREE.Vector3();
 function updateCamera(dt){
-  const a=P.mode==='truck'?T.pos:P.mode==='horse'?H.pos:P.pos,th=P.mode==='truck'?1.9:P.mode==='horse'?2.6:P.mode==='bull'?2.4:1.5;let dist=P.mode==='truck'?11:P.mode==='horse'?8.5:P.mode==='bull'?10:6;
+  const a=P.mode==='truck'?T.pos:P.mode==='horse'?H.pos:P.pos,th=P.mode==='truck'?T.spec.camH:P.mode==='horse'?2.6:P.mode==='bull'?2.4:1.5;let dist=P.mode==='truck'?T.spec.cam:P.mode==='horse'?8.5:P.mode==='bull'?10:6;
   look.set(a.x,th,a.z);const fx=Math.sin(camYaw),fz=Math.cos(camYaw),cp=Math.cos(camPitch),spch=Math.sin(camPitch);
   for(let t=1.2;t<dist;t+=.8){const x=a.x-fx*t*cp,z=a.z-fz*t*cp,y=th+t*spch;if(blocked(x,z,y)){dist=Math.max(3.2,t-.6);break}}
   camera.position.set(a.x-fx*dist*cp,th+dist*spch,a.z-fz*dist*cp);camera.lookAt(look);
@@ -826,6 +864,7 @@ function drawMini(){const c=$('mini'),g=c.getContext('2d'),W=c.width,a=actor(),[
   if(active&&active.m.id==='becerros')for(const c2 of active.calves){if(c2.st==='lost'){g.beginPath();g.arc(...w2(c2.sx,c2.sz),30*MS,0,7);g.strokeStyle='#f2a516';g.lineWidth=2.5;g.setLineDash([4,3]);g.stroke();g.setLineDash([])}else dot(g,...w2(c2.x,c2.z),2.6,c2.st==='pen'?'#9bd18b':'#fff','#000')}
   if(active&&active.m.id==='arreo')for(const c2 of cows)if(c2.main)dot(g,...w2(c2.x,c2.z),2.4,c2.penned?'#9bd18b':'#fff','#000');
   if(P.mode!=='horse')dot(g,...w2(H.pos.x,H.pos.z),3,'#b9853f','#fff');
+  for(const v of VEH)if(!(P.mode==='truck'&&v===T)){const[x,y]=w2(v.pos.x,v.pos.z);g.fillStyle=v===VEH[0]?'#'+TRUCKC[store.look.v].toString(16).padStart(6,'0'):'#9aa3a8';g.fillRect(x-2.5,y-2.5,5,5);g.strokeStyle='#000';g.lineWidth=1;g.strokeRect(x-2.5,y-2.5,5,5)}
   for(const e of MP.peers.values())if(e.vis)dot(g,...w2(e.x,e.z),4.5,'#5fd3e8','#fff');
   g.rotate(-P.h);g.beginPath();g.moveTo(0,8);g.lineTo(5,-5);g.lineTo(0,-2);g.lineTo(-5,-5);g.closePath();g.fillStyle='#f2a516';g.fill();g.strokeStyle='#2a1a05';g.lineWidth=1.5;g.stroke();g.restore()}
 let mapOpen=false;
@@ -1191,7 +1230,7 @@ function xmFrame(dt){gunCD-=dt;if(reloadT>0)reloadT-=dt;const tx=reloadT>0?'Reca
   {const r=document.createElement('div');r.className='lr';const sp=document.createElement('span');sp.textContent='Pistolas';const w=document.createElement('div');w.className='seg';
     [['No',false],['Sí',true]].forEach(([t,v])=>{const b=document.createElement('button');b.type='button';b.className='sg gun';b.textContent=t;b.dataset.v=v?'1':'0';b.addEventListener('click',()=>{store.guns=v;save();paint()});w.append(b)});
     const nt=document.createElement('small');nt.textContent='Opcional: tiro al blanco y duelos';nt.style.cssText='opacity:.8;font-size:12px';r.append(sp,w,nt);box.append(r)}
-  const rows=[['Sombrero',HATS,HAT_N,'h'],['Camisa',SHIRTS,SHIRT_N,'s'],['Caballo',COATS,COAT_N,'c']];
+  const rows=[['Sombrero',HATS,HAT_N,'h'],['Camisa',SHIRTS,SHIRT_N,'s'],['Caballo',COATS,COAT_N,'c'],['Camioneta',TRUCKC,TRUCK_N,'v']];
   const paint=()=>{const L=store.look,hc=hex(HATS[L.h]);$('svBrim').setAttribute('fill',hc);$('svCrown').setAttribute('fill',hc);$('svShirt').setAttribute('fill',hex(SHIRTS[L.s]));$('svDots').style.display=L.s===0?'':'none';$('svHorse').setAttribute('fill',hex(COATS[L.c]));$('svHairF').style.display=L.g===1?'':'none';$('svHero').setAttribute('aria-label',(L.g===1?'Vaquera':'Vaquero')+' con sombrero y camisa vaquera');
     for(const b of box.querySelectorAll('.sw,.sg:not(.gun)'))b.setAttribute('aria-pressed',String(store.look[b.dataset.k]===+b.dataset.i));
     for(const b of box.querySelectorAll('.sg.gun'))b.setAttribute('aria-pressed',String(!!store.guns===(b.dataset.v==='1')))};
@@ -1274,8 +1313,8 @@ function updateAudio(dt){if(!AU.ctx||!AU.on)return;const a=actor(),c=AU.ctx,now=
   else if(P.mode==='foot'){const q=Math.floor(P.ph/Math.PI);if(q!==AU.sq){AU.sq=q;step(.06)}}
   for(const e of MP.peers.values()){if(!e.vis)continue;const d=Math.hypot(e.x-a.x,e.z-a.z);if(d>60)continue;const q=Math.floor(e.ph/(e.m===1?Math.PI/2:Math.PI));if(q!==AU.peerQ.get(e.id)){AU.peerQ.set(e.id,q);const v=1-d/60;e.m===1?clop(.15*v,.85+Math.random()*.3):e.m===0&&step(.05*v)}}
   if(crowd&&crowd.moving){let dm=1e9;for(let i=0;i<crowd.N;i+=3)dm=Math.min(dm,Math.hypot(a.x-crowd.xs[i],a.z-crowd.zs[i]));const f=clamp(1-dm/130,0,1);let n=28*f*dt;while(n>0){if(Math.random()<n)clop(.1*f+.02,.8+Math.random()*.4);n-=1}}
-  let eg=0,ef=40;if(P.mode==='truck'){eg=.07+Math.min(.07,Math.abs(T.speed)*.004);ef=34+Math.abs(T.speed)*3.4}
-  else{let dm=1e9;for(const t of trucks)dm=Math.min(dm,Math.hypot(t.x-a.x,t.z-a.z));for(const e of MP.peers.values())if(e.vis&&e.m===2)dm=Math.min(dm,Math.hypot(e.x-a.x,e.z-a.z));if(dm<45){eg=.05*(1-dm/45);ef=60}}
+  let eg=0,ef=40;if(P.mode==='truck'){eg=.07+Math.min(.07,Math.abs(T.speed)*.004);ef=T.spec.e0+Math.abs(T.speed)*T.spec.e1}
+  else{let dm=1e9;for(const t of trucks)dm=Math.min(dm,Math.hypot(t.x-a.x,t.z-a.z));for(const e of MP.peers.values())if(e.vis&&e.m>=2)dm=Math.min(dm,Math.hypot(e.x-a.x,e.z-a.z));if(dm<45){eg=.05*(1-dm/45);ef=60}}
   AU.engG.gain.setTargetAtTime(eg,now,.1);AU.e1.frequency.setTargetAtTime(ef,now,.1);AU.e2.frequency.setTargetAtTime(ef*.5,now,.1);
   AU.rainG.gain.setTargetAtTime(raining?.09:0,now,.3);
   const dp=Math.hypot(a.x-D.parkc[0],a.z-D.parkc[1]),mg=dp<150?.55*Math.pow(1-dp/150,1.3):0;AU.mar.gain.setTargetAtTime(mg,now,.3);if(mg>.01)marimbaSched();else AU.mNext=now;
@@ -1326,18 +1365,19 @@ function connect(){if(!salaCode||MP.ws)return;MP.status='connecting';MP.full=fal
 setInterval(()=>sendNet({t:'ping',c:Date.now()}),15000);
 function updatePeers(dt,now){
   if(playing&&now-MP.last>.12){MP.last=now;const a=actor(),h=P.mode==='truck'?T.h:P.mode==='horse'?H.h:P.h;
-    sendNet({t:'p',x:Math.round(a.x*10)/10,z:Math.round(a.z*10)/10,h:Math.round(h*100)/100,m:P.mode==='horse'?1:P.mode==='truck'?2:0})}
+    sendNet({t:'p',x:Math.round(a.x*10)/10,z:Math.round(a.z*10)/10,h:Math.round(h*100)/100,m:P.mode==='horse'?1:P.mode==='truck'?T.spec.m:0})}
   const k=1-Math.exp(-10*dt);
   for(const e of MP.peers.values()){if(!e.g)continue;
     if(!e.vis||!e.seen){e.g.visible=e.horse.visible=e.label.visible=false;if(e.truck)e.truck.visible=false;continue}
     const ox=e.x,oz=e.z;
     if(Math.hypot(e.tx-e.x,e.tz-e.z)>40){e.x=e.tx;e.z=e.tz}else{e.x+=(e.tx-e.x)*k;e.z+=(e.tz-e.z)*k}e.h=lerpAng(e.h,e.th,k);
     const sp=Math.min(30,Math.hypot(e.x-ox,e.z-oz)/Math.max(dt,1e-3));e.ph+=sp*dt*(e.m===1?1.15:2.2);
-    e.g.visible=e.m!==2;e.horse.visible=e.m===1;e.label.visible=true;if(e.truck)e.truck.visible=e.m===2;
+    const VK=e.m>=2?VKIND[e.m]:null,VS=VK&&VSPEC[VK];e.g.visible=!VS||!!VS.rider;e.horse.visible=e.m===1;e.label.visible=true;if(e.truck&&e.truckK!==VK){scene.remove(e.truck);e.truck=null}if(e.truck)e.truck.visible=!!VK;
     if(e.m===1){e.horse.position.set(e.x,0,e.z);e.horse.rotation.y=e.h;animHorse(e.horse,e.ph,Math.min(.8,sp*.08));e.g.position.set(e.x,1.12,e.z);e.g.rotation.y=e.h;sitPerson(e.g)}
-    else if(e.m===2){if(!e.truck){e.truck=makeTruck(TRUCKC[e.look.s]);scene.add(e.truck)}e.truck.position.set(e.x,0,e.z);e.truck.rotation.y=e.h}
+    else if(VK){if(!e.truck){e.truck=VMAKE[VK](TRUCKC[e.look.v]);e.truckK=VK;scene.add(e.truck)}e.truck.position.set(e.x,0,e.z);e.truck.rotation.y=e.h;
+      if(VS.rider){const[rx,ry,rz]=VS.rider,c=Math.cos(e.h),sn=Math.sin(e.h);e.g.position.set(e.x+rx*c+rz*sn,ry,e.z-rx*sn+rz*c);e.g.rotation.y=e.h;sitPerson(e.g)}}
     else{e.g.position.set(e.x,0,e.z);e.g.rotation.y=e.h;animPerson(e.g,e.ph,Math.min(.8,sp*.12))}
-    e.label.position.set(e.x,e.m===1?3.7:e.m===2?3.4:2.6,e.z)}}
+    e.label.position.set(e.x,e.m===1?3.7:VS?VS.camH+1.6:2.6,e.z)}}
 function goTo(e){const x=e.x+3,z=e.z+3;if(P.mode==='horse'){H.pos.set(x,0,z);resolve(H.pos,.9);H.speed=0}else if(P.mode==='truck'){T.pos.set(x+2,0,z+2);T.speed=0;resolve(T.pos,1.9)}else{P.pos.set(x,0,z);resolve(P.pos,.4)}if(mapOpen)toggleMap();toast('Llegaste con '+e.name)}
 function copyLink(btnEl){const link=salaLink();const done=()=>{btnEl.textContent='¡Enlace copiado!';setTimeout(()=>btnEl.textContent='Copiar enlace de la sala',2000)};
   try{navigator.clipboard.writeText(link).then(done,()=>{$('salaMsg').textContent=link})}catch(e){$('salaMsg').textContent=link}}
@@ -1364,7 +1404,8 @@ $('play').addEventListener('click',()=>{myName=clean($('nick').value)||'Vaquero'
   try{history.replaceState(null,'',salaCode?'?sala='+encodeURIComponent(salaCode):location.pathname)}catch(e){}
   if(salaCode){if(MP.ws)sendNet({t:'n',n:myName,o:lookArr(store.look)});else connect()}
   {const old=raf;raf=makeCowboy(store.look);raf.position.copy(old.position);raf.rotation.y=old.rotation.y;scene.remove(old);scene.add(raf);
-   const oh=H.g;H.g=makeHorse(COATS[store.look.c]);scene.remove(oh);scene.add(H.g);H.g.position.copy(H.pos);H.g.rotation.y=H.h}
+   const oh=H.g;H.g=makeHorse(COATS[store.look.c]);scene.remove(oh);scene.add(H.g);H.g.position.copy(H.pos);H.g.rotation.y=H.h;
+   const pk=VEH[0],og=pk.g;pk.g=makeTruck(TRUCKC[store.look.v]);pk.g.add(NL.spot,NL.spot.target);scene.remove(og);scene.add(pk.g);pk.g.position.copy(pk.pos);pk.g.rotation.y=pk.h}
   rafLabel=makeLabel(myName,'name');rafLabel.position.y=2.5;raf.add(rafLabel);
   audioInit();if(AU.ctx)AU.ctx.resume();setSnd(AU.on);applyGuns();
   $('start').style.display='none';playing=true;camPitch=.32;toast((store.look.g===1?'¡Bienvenida':'¡Bienvenido')+' a Juárez, '+myName+'!','Estás en la Asociación Ganadera. De aquí sale la cabalgata.')});
