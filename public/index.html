@@ -462,10 +462,10 @@ function makeCharroSaddle(lux,name){const G=saddleGeos(),g=new THREE.Group(),bas
   if(name){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.66,24),new THREE.MeshLambertMaterial({map:sarapeTex(name)}));sp.rotation.set(0,0,Math.PI/2);sp.position.set(0,1.98,-.66);sp.castShadow=true;g.add(sp);
     for(const x of[-.22,.22]){const r=mesh(new THREE.TorusGeometry(.083,.008,6,16),dark,x,1.98,-.66,false);r.rotation.y=Math.PI/2;g.add(r)}}
   return g}
-function makeHorse(coat=0x6b3d1f,lux=false,name){const mane=coat===0xf0ebe0||coat===0xd8c2a0?0x9a8a78:0x231710,H2=horseParts(coat,mane,lux,coat===0x2b1d14,true),g=new THREE.Group();
+function makeHorse(coat=0x6b3d1f,lux=false,name,simple){const mane=coat===0xf0ebe0||coat===0xd8c2a0?0x9a8a78:0x231710,H2=horseParts(coat,mane,lux,coat===0x2b1d14,!simple),g=new THREE.Group();
   g.add(VMESH(H2.torso));const nk=piv(...H2.NP,VMESH(H2.neck));g.add(nk);const tp=piv(...H2.TP,VMESH(H2.tail,false));g.add(tp);
   const legs=[],lows=[];for(const L of H2.legs){const lo=piv(...L.low,VMESH(L.dn,false));const up=piv(...L.pos,VMESH(L.up,false),lo);g.add(up);legs.push(up);lows.push(lo)}
-  g.add(makeCharroSaddle(lux,name));
+  if(!simple)g.add(makeCharroSaddle(lux,name));
   g.userData={legs,lows,tail:tp,neck:nk};return g}
 function animHorse(g,ph,amt){const u=g.userData,l=u.legs,s=Math.sin(ph)*amt,c=Math.cos(ph)*amt;l[0].rotation.x=s;l[3].rotation.x=s;l[1].rotation.x=-s;l[2].rotation.x=-s;
   if(u.lows){const f=k=>Math.max(0,k);u.lows[0].rotation.x=f(c)*1.4;u.lows[3].rotation.x=f(c)*.8;u.lows[1].rotation.x=f(-c)*1.4;u.lows[2].rotation.x=f(-c)*.8}
@@ -836,7 +836,7 @@ function build(){
   // rain
   const rg=new THREE.BufferGeometry(),rp2=new Float32Array(1600*6);for(let i=0;i<1600;i++){const x=(rnd()-.5)*90,y=rnd()*40,z=(rnd()-.5)*90;rp2.set([x,y,z,x+.1,y-.9,z],i*6)}
   rg.setAttribute('position',new THREE.BufferAttribute(rp2,3));rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xb6c6d2,transparent:true,opacity:.5}));rain.visible=false;rain.frustumCulled=false;scene.add(rain);
-  XMinit();buildRooms();lifeInit();
+  XMinit();buildRooms();lifeInit();ambInit();
   buildMinimap();
 }
 let rain,rafLabel,ARENA,BULL,GAN;const NL={},RANCHES=[];
@@ -1490,8 +1490,9 @@ function bubbleInit(){vozInit();for(let i=0;i<4;i++){const c=document.createElem
 function say(obj,text,h=2.3){if(!obj)return;let b=LIFE.bub.find(x=>x.tg===obj)||LIFE.bub.reduce((m,x)=>x.ttl<m.ttl?x:m);const g=b.c.getContext('2d');g.clearRect(0,0,512,128);g.font='600 46px "Work Sans", sans-serif';
   const w=Math.min(500,g.measureText(text).width+56);g.fillStyle='rgba(251,243,226,.96)';g.beginPath();const x0=256-w/2;g.moveTo(x0+24,8);g.arcTo(x0+w,8,x0+w,98,24);g.arcTo(x0+w,98,x0,98,24);g.lineTo(276,98);g.lineTo(256,124);g.lineTo(244,98);g.arcTo(x0,98,x0,8,24);g.arcTo(x0,8,x0+w,8,24);g.fill();
   g.fillStyle='#2a1a05';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,54,w-30);b.t.needsUpdate=true;b.tg=obj;b.ttl=3.2;b.h=h;b.s.visible=true;
-  if(obj!==raf){const ud=obj.userData||{},a=actor(),d=Math.hypot(obj.position.x-a.x,obj.position.z-a.z);if(d<12||ud.old)speakLine(text,{fem:!!ud.fem,kid:obj.scale.x<.8,old:!!ud.old},Math.min(d,6),ud.old?'queue':undefined)}}
-function bubbleFrame(dt){for(const b of LIFE.bub){if(b.ttl<=0)continue;b.ttl-=dt;const o=b.tg;if(!o||b.ttl<=0||!o.visible&&o!==raf){b.s.visible=false;b.ttl=0;b.tg=null;continue}const sc=o.scale.x;b.s.position.set(o.position.x,o.position.y+b.h*sc+.45,o.position.z);b.s.material.opacity=Math.min(1,b.ttl*3)}}
+  if(obj!==raf){const ud=obj.userData||{},a=actor(),wp=obj.getWorldPosition(new THREE.Vector3()),d=Math.hypot(wp.x-a.x,wp.z-a.z);if(d<12||ud.old)speakLine(text,{fem:!!ud.fem,kid:obj.scale.x<.8,old:!!ud.old},Math.min(d,6),ud.old?'queue':undefined)}}
+const _bw=new THREE.Vector3();
+function bubbleFrame(dt){for(const b of LIFE.bub){if(b.ttl<=0)continue;b.ttl-=dt;const o=b.tg;if(!o||b.ttl<=0||!(o.parent&&o.parent!==scene?o.parent.visible&&o.visible:o.visible)&&o!==raf){b.s.visible=false;b.ttl=0;b.tg=null;continue}o.getWorldPosition(_bw);const sc=o.scale.x;b.s.position.set(_bw.x,_bw.y+b.h*sc+.45,_bw.z);b.s.material.opacity=Math.min(1,b.ttl*3)}}
 const townC=()=>D.parkc;
 function houseFront(i,off=1.6){const h=D.houses;return{x:h[i]+Math.sin(h[i+2])*(h[i+4]/2+off),z:h[i+1]+Math.cos(h[i+2])*(h[i+4]/2+off),h:h[i+2]}}
 function housesBetween(r0,r1){const out=[],[cx,cz]=townC(),h=D.houses;for(let i=0;i<h.length;i+=8){const d=Math.hypot(h[i]-cx,h[i+1]-cz);if(d>=r0&&d<r1)out.push(i)}return out}
@@ -1608,7 +1609,7 @@ function lifeFrame(dt){if(!LIFE.bub.length)return;LIFE.t+=dt;const a=actor(),T2=
     e.g.position.set(e.x,e.y,e.z);e.g.rotation.y=e.h}
   for(const v of LIFE.vult){v.a+=v.w*dt;const x=v.cx+Math.cos(v.a)*v.r,z=v.cz+Math.sin(v.a)*v.r;v.g.visible=out&&Math.hypot(x-a.x,z-a.z)<700;v.g.position.set(x,v.y+Math.sin(v.a*3)*1.5,z);v.g.rotation.set(0,ang2(-Math.sin(v.a),Math.cos(v.a)),.35);
     const f=Math.sin(T2*1.3+v.r)*.12;v.g.userData.wL.rotation.z=-f;v.g.userData.wR.rotation.z=f}
-  evFrame(dt,a);bubbleFrame(dt)}
+  ambFrame(dt);evFrame(dt,a);bubbleFrame(dt)}
 function lifeNear(){const a=actor();if(LIFE.ev&&LIFE.ev.act){const w=LIFE.ev.act(a);if(w)return w}if(P.mode!=='foot')return null;for(const c of LIFE.acts){const x=c.obj?c.obj.x:c.x,z=c.obj?c.obj.z:c.z;if(near(a,x,z,c.r))return[c.label,'lv',c]}return null}
 
 // ---------- sucesos inesperados
@@ -1677,6 +1678,60 @@ function evFrame(dt,a){_t2+=dt;const E=LIFE.ev;if(E){E.frame(dt,a);return}
   for(let k=0;k<4&&!ev;k++){const id=pick(list);if(id===LIFE.last)continue;ev=EVENTS[id](a);if(ev){ev.id=id;LIFE.last=id}}
   if(!ev){LIFE.evT=30;return}LIFE.ev=ev;sfx(ev.ambient?'whoosh':'bell',.25);anuncio(ev.name,ev.hint)}
 function lifeMini(g,w2){const E=LIFE.ev;if(!E)return;if(E.dots)for(const d of E.dots)dot(g,...w2(d.x,d.z),5,E.c||'#fff','#000');else if(E.x!==undefined&&!E.ambient)dot(g,...w2(E.x,E.z),5,E.c||'#fff','#000')}
+
+// ---------- gente y animales que siempre aparecen cerca de ti (el pueblo nunca se ve vacío)
+const AMB={w:[],r:[],b:[],s:[],adj:new Map(),segs:[],t:0,ready:false};
+const ekey=(x,z)=>Math.round(x)+','+Math.round(z);
+function ambSpot(a,rmin,rmax,ahead=true){const fx=Math.sin(camYaw),fz=Math.cos(camYaw);let best=null;
+  for(let k=0;k<40;k++){const s=AMB.segs[Math.floor(Math.random()*AMB.segs.length)],mx=(s.ax+s.bx)/2,mz=(s.az+s.bz)/2,d=Math.hypot(mx-a.x,mz-a.z);if(d<rmin||d>rmax)continue;
+    const dot2=((mx-a.x)*fx+(mz-a.z)*fz)/d;if(ahead&&dot2<-.3&&k<30)continue;best=s;break}return best}
+function ambPlace(e,a,rmin,rmax){const s=ambSpot(a,rmin,rmax);if(!s)return false;e.seg=s;e.L=Math.hypot(s.bx-s.ax,s.bz-s.az);e.t=Math.random()*e.L;e.dir=Math.random()<.5?1:-1;e.side=Math.random()<.5?-1:1;e.on=true;return true}
+function ambStep(e,dt){const s=e.seg;e.t+=e.dir*e.sp*dt;if(e.t>e.L||e.t<0){const ex=e.t>e.L?s.bx:s.ax,ez=e.t>e.L?s.bz:s.az,list=(AMB.adj.get(ekey(ex,ez))||[]).filter(q=>q!==s);
+    if(list.length&&Math.random()<.9){const n=list[Math.floor(Math.random()*list.length)],fromA=ekey(n.ax,n.az)===ekey(ex,ez);e.seg=n;e.L=Math.hypot(n.bx-n.ax,n.bz-n.az);e.dir=fromA?1:-1;e.t=fromA?0:e.L}
+    else{e.dir*=-1;e.t=clamp(e.t,0,e.L)}}
+  const S2=e.seg,ux=(S2.bx-S2.ax)/(e.L||1),uz=(S2.bz-S2.az)/(e.L||1),off=e.road?e.side*Math.max(1,S2.w*.25):e.side*(S2.w/2+.9);
+  e.x=S2.ax+ux*e.t-uz*off;e.z=S2.az+uz*e.t+ux*off;e.h=Math.atan2(ux*e.dir,uz*e.dir)}
+function makeBike(){const g=new THREE.Group(),P=[];for(const z of[-.5,.5])P.push([new THREE.TorusGeometry(.33,.03,6,18),0x222222,0,.35,z,0,1.5708,0]);
+  P.push([tcyl(.02,.02,6),0xc0392b,0,.62,0,1.15,0,0,1,.9,1],[tcyl(.02,.02,6),0xc0392b,0,.5,-.18,.5,0,0,1,.55,1],[tcyl(.02,.02,6),0x888888,0,.85,.42,0,0,0,1,.4,1],[GG.sph,0x222222,0,.86,-.25,0,0,0,.09,.03,.13],[tcyl(.015,.015,6),0x888888,0,1.05,.42,0,0,1.5708,1,.5,1]);
+  g.add(VMESH(P,false));return g}
+function chairMesh(){return VMESH([[new THREE.BoxGeometry(.46,.05,.42),0x8a5a2a,0,.45,0],[new THREE.BoxGeometry(.46,.45,.04),0x8a5a2a,0,.7,-.2],...[[-.2,-.18],[.2,-.18],[-.2,.18],[.2,.18]].map(([x,z])=>[tcyl(.02,.02,5),0x6b4528,x,.22,z,0,0,0,1,.45,1])],false)}
+function ambInit(){AMB.hs=housesBetween(0,2000);const T2=new Set(['s','u','r']);AMB.segs=roadSegs.filter(s=>T2.has(s.t)&&Math.hypot(s.bx-s.ax,s.bz-s.az)>6);
+  for(const s of roadSegs){for(const k of[ekey(s.ax,s.az),ekey(s.bx,s.bz)]){if(!AMB.adj.has(k))AMB.adj.set(k,[]);AMB.adj.get(k).push(s)}}
+  const kinds=['man','fem','fem','man','kid','fem','man','old','kid','fem','man','old'];
+  for(let i=0;i<22;i++){const kd=kinds[i%kinds.length],g=randVillager(kd==='old'?(Math.random()<.5?'fem':'man'):kd);if(kd==='old'){g.userData.old=true;g.scale.setScalar(.96)}
+    if(kd==='old'&&!g.userData.fem){const cane=VMESH([[tcyl(.015,.015,5),0x6b4528,0,-.35,.05,0,0,0,1,.8,1]],false);g.userData.aR.add(cane)}
+    if(kd==='fem'&&i%3===0){const um=VMESH([[tcyl(.01,.01,5),0x333333,0,.35,0,0,0,0,1,.8,1],[new THREE.SphereGeometry(1,12,6,0,Math.PI*2,0,Math.PI/2.4),pick([0xc0392b,0x3d7dd9,0x8e5bb5,0x2e7d4f]),0,.75,0,0,0,0,.55,.25,.55]],false);um.position.set(0,-.55,.08);g.userData.aR.add(um);g.userData.umb=true}
+    scene.add(g);g.visible=false;AMB.w.push({g,sp:kd==='kid'?1.6+Math.random()*.6:kd==='old'?.7:1+Math.random()*.4,ph:Math.random()*6,cd:0,pause:0,on:false,kind:kd,night:i%3===0})}
+  for(let i=0;i<4;i++){const g=new THREE.Group(),h=makeHorse(pick(COATS),false,null,true),c=randVillager('man');c.position.y=1.12;sitPerson(c);g.add(h,c);g.userData={h,c};scene.add(g);g.visible=false;AMB.r.push({g,sp:2.4+Math.random()*1.4,road:true,ph:0,cd:0,on:false})}
+  for(let i=0;i<3;i++){const g=new THREE.Group(),bk=makeBike(),c=randVillager(i===1?'kid':'man');c.position.set(0,.42,-.12);seatVillager(c);c.userData.lL.rotation.x=-1.1;c.userData.lR.rotation.x=-1.1;c.userData.aL.rotation.x=-1.1;c.userData.aR.rotation.x=-1.1;g.add(bk,c);g.userData={c};scene.add(g);g.visible=false;AMB.b.push({g,sp:4+Math.random(),road:true,ph:0,cd:0,on:false})}
+  for(let i=0;i<8;i++){const g=new THREE.Group(),ch=chairMesh(),p=randVillager(i%4===3?'kid':'man');seatVillager(p);p.position.set(0,-.47,.12);g.add(ch,p);g.userData={p};scene.add(g);g.visible=false;AMB.s.push({g,on:false,cd:0,ph:Math.random()*6})}
+  // perros y gallinas que también te acompañan por donde vayas
+  for(let k=0;k<6;k++){const g=makeDog(k+3);scene.add(g);LIFE.dogs.push({g,x:0,z:0,hx:0,hz:0,h:0,vx:0,vz:0,st:'wander',t:0,ph:0,cd:10,bark:0,amb:true,on:false})}
+  for(let f=0;f<3;f++)for(let j=0;j<5;j++){const g=makeHen(j,j===0);scene.add(g);LIFE.hens.push({g,x:0,z:0,hx:0,hz:0,h:0,vx:0,vz:0,t:0,peck:0,ph:0,amb:true,flock:f})}
+  AMB.ready=true}
+function ambFrame(dt){if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
+  const far=e=>Math.hypot(e.x-a.x,e.z-a.z)>165;
+  for(const e of AMB.w){if(!out){e.g.visible=false;continue}if(night&&!e.night){e.g.visible=false;e.on=false;continue}
+    if(!e.on||far(e)){if(!ambPlace(e,a,50,125)){e.g.visible=false;continue}}
+    const d=Math.hypot(e.x-a.x,e.z-a.z);e.cd-=dt;
+    if(e.pause>0){e.pause-=dt;if(d<7)e.g.rotation.y=Math.atan2(a.x-e.x,a.z-e.z);animVillager(e.g,0,0,T3)}
+    else{ambStep(e,dt);e.ph+=dt*e.sp*(e.kind==='kid'?3.2:2.3);e.g.rotation.y=lerpAng(e.g.rotation.y,e.h,1-Math.exp(-8*dt));animVillager(e.g,e.ph,e.kind==='kid'?.75:e.kind==='old'?.35:.55,T3);
+      if(d<5.5&&e.cd<=0){e.pause=2.2;e.cd=35;say(e.g,saludo(e.g))}}
+    e.g.position.set(e.x,0,e.z);e.g.visible=d<110;e.g.userData.body.castShadow=d<45}
+  for(const e of AMB.r){if(!out||night){e.g.visible=false;e.on=false;continue}if(!e.on||far(e)){if(!ambPlace(e,a,70,140)){e.g.visible=false;continue}}
+    ambStep(e,dt);e.ph+=dt*e.sp*1.15;e.g.position.set(e.x,0,e.z);e.g.rotation.y=lerpAng(e.g.rotation.y,e.h,1-Math.exp(-5*dt));animHorse(e.g.userData.h,e.ph,.45);e.g.visible=true;
+    const d=Math.hypot(e.x-a.x,e.z-a.z);e.cd-=dt;if(d<8&&e.cd<=0){e.cd=40;say(e.g.userData.c,pick(['¡Adiú!','¡Buenaj!','¿Va pa la cabalgata?','¡Ándele pue!']),2.4)}}
+  for(const e of AMB.b){if(!out||night){e.g.visible=false;e.on=false;continue}if(!e.on||far(e)){if(!ambPlace(e,a,70,140)){e.g.visible=false;continue}}
+    ambStep(e,dt);e.ph+=dt*e.sp*1.6;e.g.position.set(e.x,0,e.z);e.g.rotation.y=lerpAng(e.g.rotation.y,e.h,1-Math.exp(-5*dt));const u=e.g.userData.c.userData,s=Math.sin(e.ph);
+    u.lL.rotation.x=-1.1+s*.45;u.lR.rotation.x=-1.1-s*.45;u.lL.userData.knee.rotation.x=1.3-s*.4;u.lR.userData.knee.rotation.x=1.3+s*.4;e.g.visible=true}
+  for(const e of AMB.s){if(!out){e.g.visible=false;continue}const d0=e.on?Math.hypot(e.x-a.x,e.z-a.z):1e9;
+    if(!e.on||d0>150){const hs=AMB.hs;let ok=false;for(let k=0;k<30&&!ok;k++){const i=hs[Math.floor(Math.random()*hs.length)],f=houseFront(i,1.1),d=Math.hypot(f.x-a.x,f.z-a.z);if(d<45||d>120)continue;
+        e.x=f.x+Math.cos(f.h)*(Math.random()-.5)*2;e.z=f.z-Math.sin(f.h)*(Math.random()-.5)*2;e.g.position.set(e.x,0,e.z);e.g.rotation.y=f.h;ok=true}if(!ok){e.g.visible=false;continue}e.on=true}
+    const d=Math.hypot(e.x-a.x,e.z-a.z);e.g.visible=d<110;e.cd-=dt;const p=e.g.userData.p;p.userData.aR.rotation.x=-.5+Math.sin(T3*1.3+e.ph)*.08;if(d<5&&e.cd<=0){e.cd=40;say(p,saludo(p),1.9)}}
+  // perros y gallinas ambulantes: si quedan lejos, reaparecen cerca
+  for(const g2 of LIFE.dogs){if(!g2.amb)continue;if(!g2.on||Math.hypot(g2.x-a.x,g2.z-a.z)>170){const s=ambSpot(a,45,110);if(!s)continue;const t=Math.random();g2.x=g2.hx=s.ax+(s.bx-s.ax)*t;g2.z=g2.hz=s.az+(s.bz-s.az)*t;g2.on=true;g2.st='wander'}}
+  for(let f=0;f<3;f++){const fl=LIFE.hens.filter(h=>h.amb&&h.flock===f);if(!fl.length)continue;const h0=fl[0];if(h0.on&&Math.hypot(h0.hx-a.x,h0.hz-a.z)<160)continue;
+    const hs=AMB.hs;for(let k=0;k<20;k++){const i=hs[Math.floor(Math.random()*hs.length)],fr=houseFront(i,3),d=Math.hypot(fr.x-a.x,fr.z-a.z);if(d<40||d>110)continue;for(const h of fl){h.hx=fr.x;h.hz=fr.z;h.x=fr.x+(Math.random()-.5)*4;h.z=fr.z+(Math.random()-.5)*4;h.on=true}break}}}
 
 function XMinit(){
   const th=pairs(D.townhall[0]),[tx,tz]=cent(th),stp=pairs(D.station[0]),[sx,sz]=cent(stp);
