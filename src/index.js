@@ -80,7 +80,8 @@ export class Sala extends DurableObject {
     if (d.t === "p") {
       const x = num(d.x, -4000, 4000), z = num(d.z, -4000, 4000);
       if (x === null || z === null) return;
-      j.x = x; j.z = z; j.h = num(d.h, -100, 100) ?? 0; j.m = Number.isInteger(d.m) && d.m >= 0 && d.m <= 6 ? d.m : 0; // 0 a pie, 1 caballo, 2-6 vehículos j.listo = true;
+      j.x = x; j.z = z; j.h = num(d.h, -100, 100) ?? 0; j.m = Number.isInteger(d.m) && d.m >= 0 && d.m <= 6 ? d.m : 0; // 0 a pie, 1 caballo, 2-6 vehículos
+      j.listo = true;
     } else if (d.t === "n") {
       j.n = limpiar(d.n) || "Vaquero";
       // ropa: [sombrero, camisa, caballo, personaje (0 vaquero, 1 vaquera), color de camioneta]

@@ -610,7 +610,7 @@ function build(){
   routePts=pairs(D.route);routeCum=[0];for(let i=1;i<routePts.length;i++)routeCum.push(routeCum[i-1]+Math.hypot(routePts[i][0]-routePts[i-1][0],routePts[i][1]-routePts[i-1][1]));routeLen=routeCum[routeCum.length-1];
   buildCrowd(36);
   // actors
-  {const[x,z]=GAN.W(-4,6);P.pos.set(x,0,z);P.h=GAN.th}
+  {const[x,z]=GAN.W(-4+(Math.random()*8-4),6+(Math.random()*4-2));P.pos.set(x,0,z);P.h=GAN.th}
   store.look=normLook(store.look||[0,0,0]);raf=makeCowboy(store.look);scene.add(raf);rafLabel=makeLabel(myName,'name');rafLabel.position.y=2.5;raf.add(rafLabel);
   H={g:makeHorse(COATS[store.look.c],!!(store.look.a&4)),pos:new THREE.Vector3(),h:P.h,ph:0,speed:0};scene.add(H.g);
   {const[x,z]=GAN.W(0,6);H.pos.set(x,0,z);H.h=GAN.th}
@@ -1534,7 +1534,7 @@ function peerGet(id){let e=MP.peers.get(id);if(!e){e={id,g:null,label:null,horse
 function peerName(id,n,o){if(!Number.isInteger(id)||id===MP.id)return;const e=peerGet(id),name=clean(n)||'Vaquero',lk=normLook(o);if(name!==e.name||lookKey(lk)!==lookKey(e.look)){e.name=name;e.look=lk;peerModel(e)}}
 function peerLeave(id){const e=MP.peers.get(id);if(!e)return;for(const o of[e.g,e.label,e.horse,e.truck])if(o)scene.remove(o);MP.peers.delete(id)}
 function onSnap(list){const now=new Set();for(const r of list){if(!Array.isArray(r)||r.length<5)continue;const[id,x,z,h,m]=r;
-    if(!Number.isInteger(id)||id===MP.id||!isFinite(x)||!isFinite(z))continue;const e=peerGet(id);e.tx=clamp(x,-4000,4000);e.tz=clamp(z,-4000,4000);e.th=isFinite(h)?h:0;e.m=m===1||m===2?m:0;
+    if(!Number.isInteger(id)||id===MP.id||!isFinite(x)||!isFinite(z))continue;const e=peerGet(id);e.tx=clamp(x,-4000,4000);e.tz=clamp(z,-4000,4000);e.th=isFinite(h)?h:0;e.m=Number.isInteger(m)&&m>=0&&m<=6?m:0;
     if(!e.seen){e.x=e.tx;e.z=e.tz;e.h=e.th;e.seen=true}e.vis=true;now.add(id)}
   for(const e of MP.peers.values())if(!now.has(e.id))e.vis=false}
 function sendNet(o){if(MP.ws&&MP.ws.readyState===1){try{MP.ws.send(JSON.stringify(o))}catch(e){}}}
