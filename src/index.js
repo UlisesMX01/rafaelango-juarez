@@ -50,6 +50,7 @@ export class Sala extends DurableObject {
       servidor.close(1013, "Sala llena");
       return new Response(null, { status: 101, webSocket: cliente });
     }
+    if (!this.jugadores.size || !this.t0) this.t0 = Date.now(); // el día empieza con el primer jugador
     const id = this.siguiente++;
     const j = { id, ws: servidor, x: 0, z: 0, h: 0, m: 0, n: "Vaquero", o: [0, 1, 1], listo: false, cuenta: 0, ventana: Date.now() };
     this.jugadores.set(id, j);
@@ -61,7 +62,7 @@ export class Sala extends DurableObject {
     servidor.addEventListener("close", adios);
     servidor.addEventListener("error", adios);
     this.enviar(j, {
-      t: "hi", id, now: Date.now(), cab: this.cabActiva(), race: this.raceAt !== null && Date.now() - this.raceAt < 300000 ? this.raceAt : null,
+      t: "hi", id, now: Date.now(), t0: this.t0, cab: this.cabActiva(), race: this.raceAt !== null && Date.now() - this.raceAt < 300000 ? this.raceAt : null,
       names: [...this.jugadores.values()].filter((q) => q !== j).map((q) => [q.id, q.n, q.o]),
     });
     this.arrancar();

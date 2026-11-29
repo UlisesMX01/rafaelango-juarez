@@ -1271,7 +1271,7 @@ function mDist(m){const a=actor();if(m.room){const r=ROOMS[m.room];if(INSIDE===r
 // ---------- vida del pueblo: gente, animales y sucesos inesperados
 const LIFE={npcs:[],dogs:[],hens:[],pigs:[],egrets:[],vult:[],acts:[],ev:null,evT:75,bub:[],t:0};
 const SAYS=['¡Buenas!','¿Cómo está usted?','¡Adiós!','¡Adióoos!','Adiós, pues','¡Qué calor hace!','¿Ya comió?','Saludos a su familia','¡Ándele pues!','¿Va a llover?','¡Bonito caballo!','¡Que le vaya bien!','¿A la cabalgata?','¿Qué dice, vaquero?'];
-function saludo(g){const fem=g&&g.userData&&g.userData.fem,p=dayP(),hora=nightF>.6?'Buenas noches':p<.3?'Buenos días':'Buenas tardes';
+function saludo(g){const fem=g&&g.userData&&g.userData.fem,p=dayP(),hora=nightF>.6?'Buenas noches':hourOf(p)<12?'Buenos días':'Buenas tardes';
   if(fem&&Math.random()<.55)return pick(['¡Adiós!','¡Adióoos!','Adiós, mijo','¡Adiós, pues!']);if(Math.random()<.4)return pick([hora,'¡'+hora+'!',hora+', ¿cómo está usted?']);return pick(SAYS)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 function bubbleInit(){for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=512;c.height=128;const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(2.6,.65,1);s.visible=false;scene.add(s);LIFE.bub.push({s,c,t,tg:null,ttl:0,h:2.3})}}
@@ -1353,7 +1353,7 @@ function lifeFrame(dt){if(!LIFE.bub.length)return;LIFE.t+=dt;const a=actor(),T2=
     else if(n.kind==='chat'){n.ph+=dt;const u=g.userData,gest=Math.max(0,Math.sin(n.ph*.9+n.x))*.7;u.aR.rotation.x=-gest*Math.abs(Math.sin(n.ph*3));u.aL.rotation.x=Math.sin(T2*1.5+n.z)*.04;u.body.position.y=Math.sin(T2*1.6+n.x)*.004;
       if(d<5&&n.cd<=0){n.cd=25;g.rotation.y=ang2(a.x-n.x,a.z-n.z);say(g,saludo(g))}}
     else if(n.kind==='sweep'){n.ph+=dt*2.2;const u=g.userData,s=Math.sin(n.ph);u.aR.rotation.set(-.75,0,.12+s*.12);u.aL.rotation.set(-.85,0,-.3+s*.12);u.broom.rotation.z=s*.35;g.rotation.y=n.h0+Math.sin(n.ph*.15)*.9;u.body.rotation.y=s*.1;
-      if(d<5&&n.cd<=0){n.cd=25;say(g,pick(['¡Adiós!','¡Adióoos!','Cuidado, que está mojado',nightF>.6?'Buenas noches':dayP()<.3?'Buenos días':'Buenas tardes']))}}
+      if(d<5&&n.cd<=0){n.cd=25;say(g,pick(['¡Adiós!','¡Adióoos!','Cuidado, que está mojado',nightF>.6?'Buenas noches':hourOf(dayP())<12?'Buenos días':'Buenas tardes']))}}
     else if(n.kind==='sit'){g.userData.body.position.y=Math.sin(T2*1.4+n.x)*.006;if(d<5&&n.cd<=0){n.cd=30;say(g,saludo(g),1.9)}}
     else if(n.kind==='vendor'){g.userData.aR.rotation.x=-.3+Math.sin(T2*2)*.05;if(d<8&&n.cd<=0){n.cd=25;say(g,'¡Elotes, esquites!')}}}
   // perros: pasean, se echan, persiguen al caballo ladrando o te siguen un rato
@@ -1749,11 +1749,13 @@ $('bSnd').addEventListener('click',e=>{e.stopPropagation();audioInit();if(AU.ctx
 // ---------- día y noche (hora compartida con la sala)
 const CYCLE=1200;let skyT=0,nightF=0;
 const _c1=new THREE.Color(),_c2=new THREE.Color(),_c3=new THREE.Color();
-function dayP(){return((srvNow()/1000)%CYCLE+CYCLE)%CYCLE/CYCLE}
-function hourOf(p){return(p<.7?6+p/.7*13:19+(p-.7)/.3*11)%24}
+// el día empieza en la mañana cuando entra el primer jugador de la sala; casi todo es de día y la noche es corta
+const DAYF=.85,P0=2/13*DAYF,T0L=Date.now();
+function dayP(){const t0=isFinite(MP.t0)?MP.t0:T0L+(MP.off||0);const x=((srvNow()-t0)/1000)/CYCLE+P0;return((x%1)+1)%1}
+function hourOf(p){return(p<DAYF?6+p/DAYF*13:19+(p-DAYF)/(1-DAYF)*11)%24}
 function clockText(){const h=hourOf(dayP()),hh=Math.floor(h),mm=Math.floor((h-hh)*60/15)*15,h12=(hh%12)||12;return`${h12}:${String(mm).padStart(2,'0')} ${hh<12?'am':'pm'}`}
 function mix3(night,day,dusk,dF,kF,out){out.setHex(night).lerp(_c3.setHex(day),dF);return out.lerp(_c3.setHex(dusk),kF)}
-function updateDay(dt,a){const p=dayP(),ang=p<.7?p/.7*Math.PI:Math.PI+(p-.7)/.3*Math.PI,el=Math.sin(ang);
+function updateDay(dt,a){const p=dayP(),ang=p<DAYF?p/DAYF*Math.PI:Math.PI+(p-DAYF)/(1-DAYF)*Math.PI,el=Math.sin(ang);
   const day=clamp((el+.08)/.33,0,1),dusk=clamp(1-Math.abs(el)/.3,0,1)*(el>-.22?1:0)*.85;nightF=1-day;
   const rf=raining?.5:1;
   sun.position.set(a.x+Math.cos(ang)*140,Math.max(.1,Math.abs(el))*150+15,a.z+45);
@@ -1875,7 +1877,7 @@ function connect(){if(!salaCode||MP.ws)return;MP.status='connecting';MP.full=fal
   MP.ws=ws;
   ws.onopen=()=>{MP.status='on';MP.retry=0;MP.rtt=1e9;sendNet({t:'n',n:myName,o:lookArr(store.look)});sendNet({t:'ping',c:Date.now()})};
   ws.onmessage=ev=>{let d;try{d=JSON.parse(ev.data)}catch(e){return}if(!d||typeof d!=='object')return;
-    if(d.t==='hi'){MP.id=d.id;if(isFinite(d.now))MP.off=d.now-Date.now();MP.cab=typeof d.cab==='number'?d.cab:null;MP.race=typeof d.race==='number'?d.race:null;for(const r of Array.isArray(d.names)?d.names:[])if(Array.isArray(r))peerName(r[0],r[1],r[2]);MP.ready=false;setTimeout(()=>MP.ready=true,3000)}
+    if(d.t==='hi'){MP.id=d.id;if(isFinite(d.t0))MP.t0=d.t0;if(isFinite(d.now))MP.off=d.now-Date.now();MP.cab=typeof d.cab==='number'?d.cab:null;MP.race=typeof d.race==='number'?d.race:null;for(const r of Array.isArray(d.names)?d.names:[])if(Array.isArray(r))peerName(r[0],r[1],r[2]);MP.ready=false;setTimeout(()=>MP.ready=true,3000)}
     else if(d.t==='s'){onSnap(Array.isArray(d.p)?d.p:[]);MP.others=Number.isInteger(d.k)?d.k:MP.peers.size}
     else if(d.t==='n'){const isNew=!MP.peers.has(d.id);peerName(d.id,d.n,d.o);const e=MP.peers.get(d.id);if(isNew&&e&&MP.ready&&playing)toast(e.name+' llegó al pueblo')}
     else if(d.t==='bye'){const e=MP.peers.get(d.id);if(e&&MP.ready&&playing)toast(e.name+' salió del pueblo');peerLeave(d.id)}
