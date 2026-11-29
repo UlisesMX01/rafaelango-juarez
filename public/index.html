@@ -379,15 +379,15 @@ const rel=(S,z0,y0)=>S.map(([z,y,w,h])=>[z-z0,y-y0,w,h]);
 // piernas: arriba (desde el cuerpo hasta rodilla/corvejón) y abajo (caña, menudillo, cuartilla y casco)
 const HLEG={front:{piv:[.2,1.2,.52],up:[[0,.06,.1,.13],[.02,-.1,.105,.12],[0,-.32,.075,.085],[0,-.52,.058,.064],[0,-.58,.066,.07]],low:[0,-.58,0],dn:[[0,.02,.06,.062],[0,-.1,.044,.048],[0,-.36,.042,.045],[.005,-.44,.054,.056],[.03,-.5,.042,.042],[.045,-.53,.05,.05]]},
   hind:{piv:[.19,1.26,-.7],up:[[0,.05,.13,.2],[-.02,-.16,.12,.17],[-.08,-.38,.075,.11],[-.13,-.55,.058,.08],[-.17,-.62,.05,.065]],low:[0,-.63,-.14],dn:[[0,.02,.055,.068],[0,-.1,.044,.05],[0,-.4,.042,.045],[.005,-.47,.054,.056],[.03,-.53,.042,.042],[.045,-.56,.05,.05]]}};
-function horseParts(coat,mane,lux,socks){const dark=0x2a201a,sad=lux?0x3b1a10:0x6e3415,trim=lux?0xb8bcc0:0xd9c09a,cream=lux?0xf2ede2:0xe0cda6,blanket=lux?0x2e5d7d:0x6b1a14,metal=lux?0xe8ecef:0xa8a8a8;
-  const torso=[[loftGeo([[-1.06,1.64,.05,.06],[-1.0,1.6,.22,.25],[-.9,1.56,.33,.35],[-.68,1.52,.37,.38],[-.32,1.49,.35,.37],[.05,1.48,.37,.4],[.36,1.51,.36,.41],[.6,1.55,.32,.39],[.8,1.58,.22,.31],[.9,1.6,.07,.1]],18,4,2.05),coat],
-    [GG.sph,blanket,0,1.85,-.05,0,0,0,.44,.045,.5],[GG.sph,sad,0,1.9,-.08,0,0,0,.3,.06,.34],[GG.sph,cream,0,1.935,-.1,0,0,0,.2,.03,.22],
+function horseParts(coat,mane,lux,socks,noSaddle){const dark=0x2a201a,sad=lux?0x3b1a10:0x6e3415,trim=lux?0xb8bcc0:0xd9c09a,cream=lux?0xf2ede2:0xe0cda6,blanket=lux?0x2e5d7d:0x6b1a14,metal=lux?0xe8ecef:0xa8a8a8;
+  const torso=[[loftGeo([[-1.06,1.64,.05,.06],[-1.0,1.6,.22,.25],[-.9,1.56,.33,.35],[-.68,1.52,.37,.38],[-.32,1.49,.35,.37],[.05,1.48,.37,.4],[.36,1.51,.36,.41],[.6,1.55,.32,.39],[.8,1.58,.22,.31],[.9,1.6,.07,.1]],18,4,2.05),coat],];
+  if(!noSaddle){torso.push([GG.sph,blanket,0,1.85,-.05,0,0,0,.44,.045,.5],[GG.sph,sad,0,1.9,-.08,0,0,0,.3,.06,.34],[GG.sph,cream,0,1.935,-.1,0,0,0,.2,.03,.22],
     [GG.sph,sad,0,1.97,.2,0,0,0,.2,.1,.11],[tcyl(.035,.05,10),sad,0,2.06,.27,-.15,0,0,1,.14,1],[tcyl(.1,.085,18),cream,0,2.14,.29,-.15,0,0,1,.035,1.1],[tcyl(.102,.102,18),trim,0,2.12,.288,-.15,0,0,1,.012,1.1],
     [GG.sph,sad,0,1.99,-.38,.55,0,0,.23,.04,.15],[GG.sph,trim,0,2.02,-.44,.55,0,0,.235,.02,.07],
-    [new THREE.TorusGeometry(.4,.022,6,24),dark,0,1.5,.22,0,0,0,.97,1.04,1]];
+    [new THREE.TorusGeometry(.4,.022,6,24),dark,0,1.5,.22,0,0,0,.97,1.04,1]);
   for(const sd of[-1,1])torso.push([GG.sph,sad,sd*.4,1.6,-.05,0,0,sd*.12,.03,.3,.27],[GG.sph,trim,sd*.4,1.6,-.05,0,0,sd*.12,.024,.318,.288],
     [GG.sphL,metal,sd*.435,1.74,.13,0,0,0,.028,.028,.012],[GG.sphL,metal,sd*.435,1.74,-.23,0,0,0,.028,.028,.012],[GG.sphL,metal,sd*.425,1.42,-.05,0,0,0,.022,.022,.01],
-    [tcyl(.018,.018,4),trim,sd*.44,1.42,.03,0,0,0,1,.42,1],[GG.sph,sad,sd*.45,1.17,.07,.15,0,0,.065,.11,.14],[GG.sphL,metal,sd*.51,1.19,.08,0,0,0,.015,.015,.01]);
+    [tcyl(.018,.018,4),trim,sd*.44,1.42,.03,0,0,0,1,.42,1],[GG.sph,sad,sd*.45,1.17,.07,.15,0,0,.065,.11,.14],[GG.sphL,metal,sd*.51,1.19,.08,0,0,0,.015,.015,.01]);}
   const NP=[0,1.6,.55],neck=[[loftGeo(rel([[.42,1.6,.19,.34],[.62,1.76,.165,.3],[.8,1.95,.135,.235],[.96,2.16,.112,.175],[1.06,2.33,.098,.138],[1.12,2.44,.092,.112]],NP[2],NP[1]),16,4,2.1),coat],
     [loftGeo(rel([[1.07,2.48,.09,.09],[1.12,2.42,.11,.13],[1.153,2.348,.125,.155],[1.222,2.27,.12,.15],[1.294,2.194,.1,.125],[1.358,2.113,.085,.1],[1.399,2.047,.08,.09],[1.422,1.999,.055,.06]],NP[2],NP[1]),18,3,2.1),coat],
     [GG.sph,coat,-.03,2.27-NP[1],1.15-NP[2],0,0,0,.085,.1,.1],[GG.sph,coat,.03,2.27-NP[1],1.15-NP[2],0,0,0,.085,.1,.1],[GG.sph,coat,0,1.985-NP[1],1.357-NP[2],0,0,0,.045,.035,.05]];
@@ -409,11 +409,63 @@ function sarapeTex(name){const k=name.toUpperCase().slice(0,14);if(SARAPE[k])ret
   for(const x of[64,192]){g.save();g.translate(x,512);g.rotate(-Math.PI/2);let fs=96;g.font=`400 ${fs}px Rye, serif`;while(g.measureText(k).width>620&&fs>40){fs-=4;g.font=`400 ${fs}px Rye, serif`}
     g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='#111';g.strokeText(k,0,4);g.fillStyle='#fbf3e2';g.fillText(k,0,4);g.restore()}
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;SARAPE[k]=t;return t}
-function makeHorse(coat=0x6b3d1f,lux=false,name){const mane=coat===0xf0ebe0||coat===0xd8c2a0?0x9a8a78:0x231710,H2=horseParts(coat,mane,lux,coat===0x2b1d14),g=new THREE.Group();
+// ---------- montura charra detallada: sudadero, bastos, arciones piteadas, rosaderos, tapaderas, teja de cola de pato y cabeza ancha
+const SADTEX={};
+function leatherTex(base,thread,kind){const k=base+'|'+thread+'|'+kind;if(SADTEX[k])return SADTEX[k];const S=256,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+  const b=new THREE.Color(base);g.fillStyle='#'+b.getHexString();g.fillRect(0,0,S,S);
+  for(let i=0;i<900;i++){const v=Math.random()*.16-.08;g.fillStyle=`rgba(${v>0?255:0},${v>0?240:0},${v>0?220:0},${Math.abs(v)})`;g.fillRect(Math.random()*S,Math.random()*S,2+Math.random()*3,1+Math.random()*2)}
+  const t='#'+new THREE.Color(thread).getHexString();g.strokeStyle=t;g.fillStyle=t;
+  // pespunte de orilla
+  g.setLineDash([7,5]);g.lineWidth=3;g.strokeRect(12,12,S-24,S-24);g.setLineDash([]);g.lineWidth=2;g.strokeRect(22,22,S-44,S-44);
+  if(kind==='piteado'){// grecas y florales del piteado
+    g.lineWidth=3;const curl=(x,y,r,a0,dir)=>{g.beginPath();for(let k2=0;k2<=40;k2++){const a=a0+dir*k2/40*Math.PI*2.4,rr=r*(1-k2/48);g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.stroke()};
+    curl(80,90,34,0,1);curl(176,90,34,Math.PI,-1);curl(80,170,30,Math.PI/2,1);curl(176,170,30,Math.PI/2,-1);
+    g.beginPath();g.moveTo(128,40);g.bezierCurveTo(100,90,156,120,128,160);g.bezierCurveTo(100,190,156,210,128,230);g.stroke();
+    for(const[x,y,a]of[[110,70,-.6],[146,70,.6],[106,140,-.8],[150,140,.8],[118,200,-.5],[138,200,.5]]){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.ellipse(0,0,13,5,0,0,7);g.fill();g.restore()}
+    for(let x=34;x<S-30;x+=16){g.beginPath();g.arc(x,S-34,3,0,7);g.fill()}}
+  const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;SADTEX[k]=tx;return tx}
+function blanketTex(lux){const k='blanket'+(lux?1:0);if(SADTEX[k])return SADTEX[k];const c=document.createElement('canvas');c.width=256;c.height=256;const g=c.getContext('2d');
+  g.fillStyle=lux?'#1f4a66':'#8a1424';g.fillRect(0,0,256,256);const st=lux?['#e8d9b0','#111','#c9c9c9']:['#111','#f2efe8','#1e7d4a','#f2a516'];
+  for(let y=8;y<256;y+=36)st.forEach((cl,i)=>{g.fillStyle=cl;g.fillRect(0,y+i*6,256,4)});g.fillStyle=lux?'#c9c9c9':'#f2a516';for(let x=0;x<256;x+=10)g.fillRect(x,0,5,6);
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;SADTEX[k]=t;return t}
+const XOPT={depth:1,bevelEnabled:false,curveSegments:10};
+function shapeGeo(fn,depth){const sh=new THREE.Shape();fn(sh);return new THREE.ExtrudeGeometry(sh,Object.assign({},XOPT,{depth}))}
+let SADGEO=null;
+function saddleGeos(){if(SADGEO)return SADGEO;
+  const arcion=shapeGeo(s=>{s.moveTo(0,1);s.lineTo(1,1);s.lineTo(1,.32);s.quadraticCurveTo(1,0,.68,0);s.lineTo(.32,0);s.quadraticCurveTo(0,0,0,.32);s.closePath()},.02);arcion.translate(-.5,-1,0);
+  const fender=shapeGeo(s=>{s.moveTo(.25,1);s.lineTo(.75,1);s.lineTo(1,.18);s.quadraticCurveTo(1,0,.8,0);s.lineTo(.2,0);s.quadraticCurveTo(0,0,0,.18);s.closePath()},.018);fender.translate(-.5,-1,0);
+  const tapa=shapeGeo(s=>{s.moveTo(-.5,1);s.lineTo(.25,1);s.quadraticCurveTo(1,1,1,.45);s.quadraticCurveTo(1,0,.45,0);s.lineTo(-.5,0);s.closePath()},.6);tapa.translate(0,0,-.3);
+  const teja=shapeGeo(s=>{s.moveTo(-.32,0);s.lineTo(.32,0);s.quadraticCurveTo(.62,.15,.52,.62);s.quadraticCurveTo(0,1.05,-.52,.62);s.quadraticCurveTo(-.62,.15,-.32,0)},.035);
+  const fork=shapeGeo(s=>{s.moveTo(-.5,0);s.quadraticCurveTo(-.58,.62,-.26,.78);s.lineTo(.26,.78);s.quadraticCurveTo(.58,.62,.5,0);s.lineTo(.22,0);s.quadraticCurveTo(0,.32,-.22,0);s.closePath()},1);
+  SADGEO={arcion,fender,tapa,teja,fork};return SADGEO}
+function arcSheet(r,len,t0,tl,mat,y,z){const geo=new THREE.CylinderGeometry(r,r,len,28,1,true,t0,tl);geo.rotateX(Math.PI/2);const m=new THREE.Mesh(geo,mat);m.position.set(0,y,z);m.receiveShadow=true;return m}
+function makeCharroSaddle(lux,name){const G=saddleGeos(),g=new THREE.Group(),base=lux?0x3b1a10:0x8a4a22,thread=lux?0xd8dde2:0xe8d9b0,metal=lux?0xeef1f4:0xb8bcc0;
+  const small=[],leather=new THREE.MeshLambertMaterial({map:leatherTex(base,thread,'plain')}),pite=new THREE.MeshLambertMaterial({map:leatherTex(base,thread,'piteado')}),dark=M(lux?0x1e0e08:0x4a2614),cream=M(lux?0xf2ede2:0xe0cda6),silver=M(metal);
+  g.add(arcSheet(.405,.8,Math.PI-1.25,2.5,new THREE.MeshLambertMaterial({map:blanketTex(lux),side:THREE.DoubleSide}),1.48,-.06));
+  g.add(arcSheet(.415,.62,Math.PI-.95,1.9,leather,1.48,-.06));
+  g.add(arcSheet(.41,.1,-1.35,2.7,M(0xd9c09a),1.49,.24));
+  // asiento, arzón y teja
+  const seat=new THREE.Mesh(loftGeo([[-.34,1.935,.15,.025],[-.24,1.915,.18,.03],[-.05,1.905,.19,.03],[.12,1.93,.17,.035]],18,3,2.2),leather);g.add(seat);
+  g.add(mesh(new THREE.SphereGeometry(1,16,8),M(lux?0x2a120a:0xc9a77a),0,1.935,-.12,false));g.children[g.children.length-1].scale.set(.14,.012,.17);
+  const fk=new THREE.Mesh(G.fork,pite);fk.scale.set(.46,.2,.14);fk.position.set(0,1.86,.12);fk.rotation.x=-.18;fk.castShadow=true;g.add(fk);
+  const tj=new THREE.Mesh(G.teja,pite);tj.scale.set(.48,.26,1);tj.position.set(0,1.93,-.3);tj.rotation.x=-Math.PI/2+.62;tj.castShadow=true;g.add(tj);
+  // cabeza ancha
+  const hn=mesh(new THREE.CylinderGeometry(.034,.05,.15,12),dark,0,2.03,.25);hn.rotation.x=-.22;g.add(hn);
+  const cap=mesh(new THREE.CylinderGeometry(.105,.09,.032,24),cream,0,2.115,.27);cap.rotation.x=-.22;g.add(cap);const rim=mesh(new THREE.TorusGeometry(.104,.008,6,24),dark,0,2.117,.27,false);rim.rotation.x=Math.PI/2-.22;g.add(rim);
+  for(const sd of[-1,1]){const pv=new THREE.Group();pv.position.set(sd*.37,1.76,-.07);pv.rotation.z=sd*.13;g.add(pv);
+    const ar=new THREE.Mesh(G.arcion,pite);ar.scale.set(.6,.56,1);ar.rotation.y=sd*Math.PI/2;ar.castShadow=true;pv.add(ar);
+    for(const[zz,yy]of[[.22,-.1],[-.22,-.1],[.24,-.44],[-.24,-.44]]){const x=sd*(.4-yy*.13);small.push([tcyl(.028,.028,14),metal,x,1.76+yy,-.07+zz,0,0,1.5708,1,.012,1],[tcyl(.006,.004,4),lux?0x1e0e08:0x4a2614,x+sd*.005,1.66+yy,-.06+zz,0,0,0,1,.2,1])}
+    const fp=new THREE.Group();fp.position.set(sd*.41,1.8,.08);fp.rotation.z=sd*.1;g.add(fp);
+    const fd=new THREE.Mesh(G.fender,leather);fd.scale.set(.2,.56,1);fd.rotation.y=sd*Math.PI/2;fd.position.x=sd*.01;fp.add(fd);
+    const tp2=new THREE.Mesh(G.tapa,pite);tp2.scale.set(.2,.17,.2);tp2.rotation.y=-Math.PI/2;tp2.position.set(sd*.03,-.74,-.02);tp2.castShadow=true;fp.add(tp2)}
+  g.add(VMESH(small,false));
+  if(name){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.66,24),new THREE.MeshLambertMaterial({map:sarapeTex(name)}));sp.rotation.set(0,0,Math.PI/2);sp.position.set(0,1.98,-.66);sp.castShadow=true;g.add(sp);
+    for(const x of[-.22,.22]){const r=mesh(new THREE.TorusGeometry(.083,.008,6,16),dark,x,1.98,-.66,false);r.rotation.y=Math.PI/2;g.add(r)}}
+  return g}
+function makeHorse(coat=0x6b3d1f,lux=false,name){const mane=coat===0xf0ebe0||coat===0xd8c2a0?0x9a8a78:0x231710,H2=horseParts(coat,mane,lux,coat===0x2b1d14,true),g=new THREE.Group();
   g.add(VMESH(H2.torso));const nk=piv(...H2.NP,VMESH(H2.neck));g.add(nk);const tp=piv(...H2.TP,VMESH(H2.tail,false));g.add(tp);
   const legs=[],lows=[];for(const L of H2.legs){const lo=piv(...L.low,VMESH(L.dn,false));const up=piv(...L.pos,VMESH(L.up,false),lo);g.add(up);legs.push(up);lows.push(lo)}
-  if(name){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.66,24),new THREE.MeshLambertMaterial({map:sarapeTex(name)}));sp.rotation.set(0,0,Math.PI/2);sp.position.set(0,2.0,-.52);sp.castShadow=true;g.add(sp);
-    for(const x of[-.22,.22]){const r=mesh(new THREE.TorusGeometry(.083,.008,6,16),M(0x3b2414),x,2.0,-.52,false);r.rotation.y=Math.PI/2;g.add(r)}}
+  g.add(makeCharroSaddle(lux,name));
   g.userData={legs,lows,tail:tp,neck:nk};return g}
 function animHorse(g,ph,amt){const u=g.userData,l=u.legs,s=Math.sin(ph)*amt,c=Math.cos(ph)*amt;l[0].rotation.x=s;l[3].rotation.x=s;l[1].rotation.x=-s;l[2].rotation.x=-s;
   if(u.lows){const f=k=>Math.max(0,k);u.lows[0].rotation.x=f(c)*1.4;u.lows[3].rotation.x=f(c)*.8;u.lows[1].rotation.x=f(-c)*1.4;u.lows[2].rotation.x=f(-c)*.8}
