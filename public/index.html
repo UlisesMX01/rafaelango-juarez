@@ -406,7 +406,7 @@ function sarapeTex(name){const k=name.toUpperCase().slice(0,14);if(SARAPE[k])ret
   g.fillStyle='#b0182a';g.fillRect(0,0,256,1024);const st=['#111','#f2efe8','#1e7d4a','#f2a516','#111'];
   for(const y0 of[0,1024-150])st.forEach((cl,i)=>{g.fillStyle=cl;g.fillRect(0,y0+i*30,256,18)});
   g.fillStyle='#111';g.fillRect(0,170,256,8);g.fillRect(0,846,256,8);
-  for(const x of[64,192]){g.save();g.translate(x,512);g.rotate(-Math.PI/2);let fs=96;g.font=`400 ${fs}px Rye, serif`;while(g.measureText(k).width>620&&fs>40){fs-=4;g.font=`400 ${fs}px Rye, serif`}
+  for(const x of[128]){g.save();g.translate(x,512);g.rotate(-Math.PI/2);let fs=86;g.font=`400 ${fs}px Rye, serif`;while(g.measureText(k).width>620&&fs>40){fs-=4;g.font=`400 ${fs}px Rye, serif`}
     g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='#111';g.strokeText(k,0,4);g.fillStyle='#fbf3e2';g.fillText(k,0,4);g.restore()}
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;SARAPE[k]=t;return t}
 // ---------- montura charra detallada: sudadero, bastos, arciones piteadas, rosaderos, tapaderas, teja de cola de pato y cabeza ancha
