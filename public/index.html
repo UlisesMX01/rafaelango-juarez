@@ -313,7 +313,7 @@ function makeCowboy(look){look=normLook(look);const fem=look.g===1;
   const head=new THREE.Group();head.position.set(0,1.62,0);
   const HP=[[GG.sph,skinC,0,0,0,0,0,0,.2,.21,.2],[GG.sphL,skinC,0,-.01,.19,0,0,0,.035,.04,.035],[GG.sphL,skinC,-.195,0,0,0,0,0,.035,.055,.04],[GG.sphL,skinC,.195,0,0,0,0,0,.035,.055,.04],
     [GG.sphL,0x1e140c,-.07,.03,.175,0,0,0,.028,.03,.015],[GG.sphL,0x1e140c,.07,.03,.175,0,0,0,.028,.03,.015],[GG.sphL,0xffffff,-.062,.04,.186,0,0,0,.008,.008,.004],[GG.sphL,0xffffff,.078,.04,.186,0,0,0,.008,.008,.004],
-    [GG.sph,fem?0xc0505a:0x8a3e33,0,-.085,.18,0,0,0,.045,.012,.012],[halfSph,hairC,0,.01,-.01,-.2,0,0,.212,.21,.212]];
+    [GG.sph,fem?0xc0505a:0x8a3e33,0,-.085,.18,0,0,0,.045,.012,.012],[halfSph,hairC,0,.02,-.02,.45,0,0,.212,.21,.212]];
   if(fem)HP.push([GG.sph,hairC,0,-.12,-.12,0,0,0,.2,.24,.1],[GG.sph,hairC,-.19,-.08,-.02,0,0,0,.04,.16,.1],[GG.sph,hairC,.19,-.08,-.02,0,0,0,.04,.16,.1],
     [tcyl(.055,.03,8),hairC,0,-.5,-.2,.25,0,0,1,.5,1],[GG.sph,0xd94f6a,0,-.27,-.18,0,0,0,.05,.05,.05],[GG.sphL,0xe8c45a,-.2,-.07,.02,0,0,0,.022,.022,.022],[GG.sphL,0xe8c45a,.2,-.07,.02,0,0,0,.022,.022,.022]);
   head.add(VMESH(HP));
@@ -343,7 +343,7 @@ function makeVillager(o={}){const fem=!!o.fem,skin=o.skin??0xb07850,shirt=o.shir
   else P.push([tcyl(.16,.37,14,true),o.skirt??0x8e5bb5,0,.66,0,0,0,0,1,.64,1],[tcyl(.16,.16,14),o.skirt??0x8e5bb5,0,.97,0,0,0,0,1,.04,.75]);
   P.push([tcyl(.055,.065,8),skin,0,1.55,0,0,0,0,1,.12,1],[GG.sph,skin,0,1.71,0,0,0,0,.125,.145,.135],[GG.sphL,skin,0,1.69,.125,0,0,0,.025,.03,.025],
     [GG.sphL,0x1a1410,-.045,1.74,.112,0,0,0,.018,.018,.01],[GG.sphL,0x1a1410,.045,1.74,.112,0,0,0,.018,.018,.01],[GG.sphL,skin,-.125,1.71,0,0,0,0,.025,.04,.03],[GG.sphL,skin,.125,1.71,0,0,0,0,.025,.04,.03],
-    [halfSph,hair,0,1.715,-.01,-.25,0,0,.137,.15,.145]);
+    [halfSph,hair,0,1.725,-.015,.45,0,0,.137,.15,.145]);
   if(fem)P.push([GG.sph,hair,0,1.62,-.1,0,0,0,.12,.17,.05],[tcyl(.035,.02,8),hair,0,1.38,-.13,.12,0,0,1,.34,1],[GG.sphL,o.ribbon??0xc0392b,0,1.2,-.15,0,0,0,.04,.03,.03]);
   const body=VMESH(P);g.add(body);
   if(o.hat){const ht=makeTexana(o.hatC??0xd9b56a,o.hatB??0x3b2414,.7);ht.position.set(0,1.8,0);ht.rotation.x=-.08;body.add(ht)}
@@ -379,11 +379,15 @@ const rel=(S,z0,y0)=>S.map(([z,y,w,h])=>[z-z0,y-y0,w,h]);
 // piernas: arriba (desde el cuerpo hasta rodilla/corvejón) y abajo (caña, menudillo, cuartilla y casco)
 const HLEG={front:{piv:[.2,1.2,.52],up:[[0,.06,.1,.13],[.02,-.1,.105,.12],[0,-.32,.075,.085],[0,-.52,.058,.064],[0,-.58,.066,.07]],low:[0,-.58,0],dn:[[0,.02,.06,.062],[0,-.1,.044,.048],[0,-.36,.042,.045],[.005,-.44,.054,.056],[.03,-.5,.042,.042],[.045,-.53,.05,.05]]},
   hind:{piv:[.19,1.26,-.7],up:[[0,.05,.13,.2],[-.02,-.16,.12,.17],[-.08,-.38,.075,.11],[-.13,-.55,.058,.08],[-.17,-.62,.05,.065]],low:[0,-.63,-.14],dn:[[0,.02,.055,.068],[0,-.1,.044,.05],[0,-.4,.042,.045],[.005,-.47,.054,.056],[.03,-.53,.042,.042],[.045,-.56,.05,.05]]}};
-function horseParts(coat,mane,lux,socks){const dark=0x2a201a,sad=lux?0x8a1f1a:0x3b2414,blanket=lux?0x2e5d7d:0x6b1a14,metal=lux?0xdfe3e6:0x8a8a8a;
+function horseParts(coat,mane,lux,socks){const dark=0x2a201a,sad=lux?0x3b1a10:0x6e3415,trim=lux?0xb8bcc0:0xd9c09a,cream=lux?0xf2ede2:0xe0cda6,blanket=lux?0x2e5d7d:0x6b1a14,metal=lux?0xe8ecef:0xa8a8a8;
   const torso=[[loftGeo([[-1.06,1.64,.05,.06],[-1.0,1.6,.22,.25],[-.9,1.56,.33,.35],[-.68,1.52,.37,.38],[-.32,1.49,.35,.37],[.05,1.48,.37,.4],[.36,1.51,.36,.41],[.6,1.55,.32,.39],[.8,1.58,.22,.31],[.9,1.6,.07,.1]],18,4,2.05),coat],
-    [GG.sph,blanket,0,1.86,-.06,0,0,0,.42,.05,.46],[GG.sph,sad,0,1.9,-.06,0,0,0,.33,.075,.38],[GG.sph,sad,0,1.95,-.36,0,0,0,.24,.07,.07],[tcyl(.035,.05,8),sad,0,2.0,.26,0,0,0,1,.15,1],[GG.sph,metal,0,2.08,.26,0,0,0,.06,.025,.06],
-    [new THREE.TorusGeometry(.4,.022,6,24),dark,0,1.5,.22,0,0,0,.97,1.04,1],[tcyl(.012,.012,4),0x3b2414,-.39,1.6,-.05,0,0,0,1,.5,1],[tcyl(.012,.012,4),0x3b2414,.39,1.6,-.05,0,0,0,1,.5,1],
-    [new THREE.TorusGeometry(.065,.016,6,12),metal,-.39,1.3,-.05,0,1.57,0],[new THREE.TorusGeometry(.065,.016,6,12),metal,.39,1.3,-.05,0,1.57,0]];
+    [GG.sph,blanket,0,1.85,-.05,0,0,0,.44,.045,.5],[GG.sph,sad,0,1.9,-.08,0,0,0,.3,.06,.34],[GG.sph,cream,0,1.935,-.1,0,0,0,.2,.03,.22],
+    [GG.sph,sad,0,1.97,.2,0,0,0,.2,.1,.11],[tcyl(.035,.05,10),sad,0,2.06,.27,-.15,0,0,1,.14,1],[tcyl(.1,.085,18),cream,0,2.14,.29,-.15,0,0,1,.035,1.1],[tcyl(.102,.102,18),trim,0,2.12,.288,-.15,0,0,1,.012,1.1],
+    [GG.sph,sad,0,1.99,-.38,.55,0,0,.23,.04,.15],[GG.sph,trim,0,2.02,-.44,.55,0,0,.235,.02,.07],
+    [new THREE.TorusGeometry(.4,.022,6,24),dark,0,1.5,.22,0,0,0,.97,1.04,1]];
+  for(const sd of[-1,1])torso.push([GG.sph,sad,sd*.4,1.6,-.05,0,0,sd*.12,.03,.3,.27],[GG.sph,trim,sd*.4,1.6,-.05,0,0,sd*.12,.024,.318,.288],
+    [GG.sphL,metal,sd*.435,1.74,.13,0,0,0,.028,.028,.012],[GG.sphL,metal,sd*.435,1.74,-.23,0,0,0,.028,.028,.012],[GG.sphL,metal,sd*.425,1.42,-.05,0,0,0,.022,.022,.01],
+    [tcyl(.018,.018,4),trim,sd*.44,1.42,.03,0,0,0,1,.42,1],[GG.sph,sad,sd*.45,1.17,.07,.15,0,0,.065,.11,.14],[GG.sphL,metal,sd*.51,1.19,.08,0,0,0,.015,.015,.01]);
   const NP=[0,1.6,.55],neck=[[loftGeo(rel([[.42,1.6,.19,.34],[.62,1.76,.165,.3],[.8,1.95,.135,.235],[.96,2.16,.112,.175],[1.06,2.33,.098,.138],[1.12,2.44,.092,.112]],NP[2],NP[1]),16,4,2.1),coat],
     [loftGeo(rel([[1.07,2.48,.09,.09],[1.12,2.42,.11,.13],[1.153,2.348,.125,.155],[1.222,2.27,.12,.15],[1.294,2.194,.1,.125],[1.358,2.113,.085,.1],[1.399,2.047,.08,.09],[1.422,1.999,.055,.06]],NP[2],NP[1]),18,3,2.1),coat],
     [GG.sph,coat,-.03,2.27-NP[1],1.15-NP[2],0,0,0,.085,.1,.1],[GG.sph,coat,.03,2.27-NP[1],1.15-NP[2],0,0,0,.085,.1,.1],[GG.sph,coat,0,1.985-NP[1],1.357-NP[2],0,0,0,.045,.035,.05]];
@@ -397,9 +401,19 @@ function horseParts(coat,mane,lux,socks){const dark=0x2a201a,sad=lux?0x8a1f1a:0x
   const legs=['front','front','hind','hind'].map((k,i)=>{const L=HLEG[k],sd=i%2?1:-1,lc=socks&&i!==1?0xf2efe8:coat;
     return{pos:[L.piv[0]*sd,L.piv[1],L.piv[2]],low:L.low,up:[[loftGeo(L.up,12,3,2),coat]],dn:[[loftGeo(L.dn.slice(0,5),12,3,2),lc],[tcyl(.05,.066,12),dark,0,L.dn[5][1]-.03,.045,0,0,0,1,.08,1]]}});
   return{torso,neck,NP,tail,TP,legs}}
-function makeHorse(coat=0x6b3d1f,lux=false){const mane=coat===0xf0ebe0||coat===0xd8c2a0?0x9a8a78:0x231710,H2=horseParts(coat,mane,lux,coat===0x2b1d14),g=new THREE.Group();
+const SARAPE={};
+function sarapeTex(name){const k=name.toUpperCase().slice(0,14);if(SARAPE[k])return SARAPE[k];const c=document.createElement('canvas');c.width=256;c.height=1024;const g=c.getContext('2d');
+  g.fillStyle='#b0182a';g.fillRect(0,0,256,1024);const st=['#111','#f2efe8','#1e7d4a','#f2a516','#111'];
+  for(const y0 of[0,1024-150])st.forEach((cl,i)=>{g.fillStyle=cl;g.fillRect(0,y0+i*30,256,18)});
+  g.fillStyle='#111';g.fillRect(0,170,256,8);g.fillRect(0,846,256,8);
+  for(const x of[64,192]){g.save();g.translate(x,512);g.rotate(-Math.PI/2);let fs=96;g.font=`400 ${fs}px Rye, serif`;while(g.measureText(k).width>620&&fs>40){fs-=4;g.font=`400 ${fs}px Rye, serif`}
+    g.textAlign='center';g.textBaseline='middle';g.lineWidth=8;g.strokeStyle='#111';g.strokeText(k,0,4);g.fillStyle='#fbf3e2';g.fillText(k,0,4);g.restore()}
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;SARAPE[k]=t;return t}
+function makeHorse(coat=0x6b3d1f,lux=false,name){const mane=coat===0xf0ebe0||coat===0xd8c2a0?0x9a8a78:0x231710,H2=horseParts(coat,mane,lux,coat===0x2b1d14),g=new THREE.Group();
   g.add(VMESH(H2.torso));const nk=piv(...H2.NP,VMESH(H2.neck));g.add(nk);const tp=piv(...H2.TP,VMESH(H2.tail,false));g.add(tp);
   const legs=[],lows=[];for(const L of H2.legs){const lo=piv(...L.low,VMESH(L.dn,false));const up=piv(...L.pos,VMESH(L.up,false),lo);g.add(up);legs.push(up);lows.push(lo)}
+  if(name){const sp=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,.66,24),new THREE.MeshLambertMaterial({map:sarapeTex(name)}));sp.rotation.set(0,0,Math.PI/2);sp.position.set(0,2.0,-.52);sp.castShadow=true;g.add(sp);
+    for(const x of[-.22,.22]){const r=mesh(new THREE.TorusGeometry(.083,.008,6,16),M(0x3b2414),x,2.0,-.52,false);r.rotation.y=Math.PI/2;g.add(r)}}
   g.userData={legs,lows,tail:tp,neck:nk};return g}
 function animHorse(g,ph,amt){const u=g.userData,l=u.legs,s=Math.sin(ph)*amt,c=Math.cos(ph)*amt;l[0].rotation.x=s;l[3].rotation.x=s;l[1].rotation.x=-s;l[2].rotation.x=-s;
   if(u.lows){const f=k=>Math.max(0,k);u.lows[0].rotation.x=f(c)*1.4;u.lows[3].rotation.x=f(c)*.8;u.lows[1].rotation.x=f(-c)*1.4;u.lows[2].rotation.x=f(-c)*.8}
@@ -1272,7 +1286,7 @@ function openWardrobe(){const ov=$('wardov'),box2=$('look');$('wardslot').append
   if(!el.children.length){const p2=document.createElement('p');p2.textContent='Compra accesorios en Abarrotes Doña Chela y aquí podrás ponértelos.';el.append(p2)}}
 function closeWardrobe(){$('wardov').style.display='none';$('lookhome').append($('look'));applyLook()}
 function applyLook(){const L=store.look;const old=raf;raf=makeCowboy(L);raf.position.copy(old.position);raf.rotation.copy(old.rotation);raf.visible=old.visible;scene.remove(old);scene.add(raf);
-  const oh=H.g;H.g=makeHorse(COATS[L.c],!!(L.a&4));scene.remove(oh);scene.add(H.g);H.g.position.copy(H.pos);H.g.rotation.y=H.h;
+  const oh=H.g;H.g=makeHorse(COATS[L.c],!!(L.a&4),myName);scene.remove(oh);scene.add(H.g);H.g.position.copy(H.pos);H.g.rotation.y=H.h;
   const pk=VEH[0],og=pk.g;pk.g=makeTruck(TRUCKC[L.v]);pk.g.add(NL.spot,NL.spot.target);scene.remove(og);scene.add(pk.g);pk.g.position.copy(pk.pos);pk.g.rotation.y=pk.h;
   rafLabel=makeLabel(myName,'name');rafLabel.position.y=2.5;raf.add(rafLabel);if(typeof applyGuns==='function'&&playing)applyGuns();
   if(P.mode==='horse'||P.mode==='bull'||(P.mode==='truck'&&T.spec.rider))sitPerson(raf);sendNet({t:'n',n:myName,o:lookArr(L)})}
@@ -1530,7 +1544,7 @@ XM.potros={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta','Al pot
   const g=makeHorse(COATS[c2]);scene.add(g);if(P.mode==='horse'){H.speed=0;animHorse(H.g,0,0)}P.mode='bull';P.pos.set(cx,0,cz);sitPerson(raf);raf.visible=true;
   active={m,t:0,th:(Math.random()-.5)*.1,w:0,kick:1,phase:'ride',ft:0,mount:g,cx,cz,seat:1.12,coat:c2,cleanup(){scene.remove(g);P.mode='foot';const[x,z]=R.W(-2,0);P.pos.set(x,0,z);raf.rotation.set(0,0,0);raf.position.copy(P.pos);animPerson(raf,0,0)}};
   camYaw=R.th+Math.PI/2;toast('Jineteo de potros','Aguanta 8 segundos sobre el potro bronco. Si lo domas, ¡se queda como tu caballo!');sfx('cheer',.4)},
- update(dt,a){const A=active;if(A.phase==='ride'&&A.t>=8){const c=A.coat;store.look.c=c;stat('p');save();const oh=H.g;H.g=makeHorse(COATS[c],!!(store.look.a&4));scene.remove(oh);scene.add(H.g);sendNet({t:'n',n:myName,o:lookArr(store.look)});
+ update(dt,a){const A=active;if(A.phase==='ride'&&A.t>=8){const c=A.coat;store.look.c=c;stat('p');save();const oh=H.g;H.g=makeHorse(COATS[c],!!(store.look.a&4),myName);scene.remove(oh);scene.add(H.g);sendNet({t:'n',n:myName,o:lookArr(store.look)});
     return endMission(true,'¡Domaste al potro!',`Ahora tu caballo es ${COAT_N[c].toLowerCase()} · +$150`,150)}
   if(A.phase==='fall'&&A.ft>1.3)return endMission(false,'¡El potro te tumbó!',`Aguantaste ${A.ride.toFixed(1)} s. ¡Inténtalo otra vez!`)},
  hud(){const A=active;return`<h3>Jineteo de potros</h3>${A.phase==='ride'?`Aguanta: <span class="t">${Math.min(8,A.t).toFixed(1)} / 8 s</span><div class="bal"><i style="left:${clamp(50+A.th*46,2,98)}%"></i></div>`:'<b>¡Al suelo!</b>'}`}};
@@ -1874,7 +1888,7 @@ function cabStart(){const t=MP.status==='on'?MP.cab:myCab;return typeof t==='num
 function requestCab(){if(MP.status==='on')sendNet({t:'cab',dur:Math.round(cabDur())});else myCab=Date.now()+8000}
 const salaLink=()=>{const b=MP.base||salaCode;return location.origin+location.pathname+(b===ROOM_DEFAULT?'':'?sala='+encodeURIComponent(b))};
 function peerModel(e){if(e.g)scene.remove(e.g);e.g=makeCowboy(e.look);e.g.visible=false;scene.add(e.g);
-  {const hk=e.look.c+'-'+(e.look.a&4);if(e.horseC!==hk){scene.remove(e.horse);e.horse=makeHorse(COATS[e.look.c],!!(e.look.a&4));e.horse.visible=false;scene.add(e.horse);e.horseC=hk}}if(e.truck){scene.remove(e.truck);e.truck=null}
+  {const hk=e.look.c+'-'+(e.look.a&4)+'-'+e.name;if(e.horseC!==hk){scene.remove(e.horse);e.horse=makeHorse(COATS[e.look.c],!!(e.look.a&4),e.name);e.horse.visible=false;scene.add(e.horse);e.horseC=hk}}if(e.truck){scene.remove(e.truck);e.truck=null}
   if(e.label){scene.remove(e.label);e.label.material.map.dispose()}e.label=makeLabel(e.name,'name');e.label.visible=false;scene.add(e.label)}
 function peerGet(id){let e=MP.peers.get(id);if(!e){e={id,g:null,label:null,horse:makeHorse(COATS[1]),horseC:1,truck:null,x:0,z:0,h:0,tx:0,tz:0,th:0,m:0,name:'Vaquero',look:normLook([1,1,1]),ph:0,seen:false,vis:false};
   e.horse.visible=false;scene.add(e.horse);MP.peers.set(id,e);peerModel(e)}return e}
