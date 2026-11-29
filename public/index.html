@@ -889,7 +889,7 @@ function startMission(m){
     else toast('¡Te uniste a la cabalgata!','Cabalga junto a los jinetes hasta volver a la Ganadera.');
     active={m,t:0,inT:0,out:0,rt:0}}
   else if(m.to){const d=Math.hypot(m.to[0]-m.x,m.to[1]-m.z);active={m,t:0,limit:Math.round(d*1.45/6+40)};makeGoal(m.to[0],m.to[1]);carry=true;toast(m.name,`Lleva el ${m.what} a ${m.toName}.`)}
-  else if(m.id==='arreo'){scatterCows();active={m,t:0};toast('Arreo de ganado','Acércate a las vacas para empujarlas al corral. A caballo es más fácil.')}
+  else if(m.id==='arreo'){scatterCows();active={m,t:0};toast('Arreo de ganado','Arrímate a las vacas para empujarlas al corral. ¡Ushe, ushe! A caballo es más fácil.')}
   else if(m.id==='jaripeo'){if(P.mode==='truck'){if(hintT<=0){toast('Bájate de la camioneta','Al toro se sube a pie.');hintT=4}return}
     if(P.mode==='horse'){H.speed=0;animHorse(H.g,0,0)}
     P.mode='bull';BULL.col.off=true;BULL.g.position.set(ARENA.x,0,ARENA.z);P.pos.set(ARENA.x,0,ARENA.z);sitPerson(raf);raf.visible=true;
@@ -899,11 +899,11 @@ function startMission(m){
     for(const gt of ARENA.gates)gt.off=false;for(const gm of ARENA.gateMeshes)gm.visible=true;BULL.g.visible=false;BULL.col.off=true;
     H.pos.set(ARENA.x-11,0,ARENA.z);H.h=Math.PI/2;H.speed=0;P.mode='horse';raf.visible=true;sitPerson(raf);camYaw=Math.PI/2;
     active={m,t:0,n:0,cd:0,next:.5,calf:null,rope:0,cleanup:endLazo};
-    toast('Lazo de ternera','Persigue a la ternera a caballo y toca “¡Lazar!” cuando estés cerca. Son 3 en 100 segundos.')}
+    toast('Lazo de ternera','Persigue a la ternera a caballo y échale la lía con “¡Lazar!” cuando estés cerca. Son 3 en 100 segundos.')}
   else if(m.id==='becerros'){const spots=(D.calves||[]).slice().sort(()=>Math.random()-.5).slice(0,5);
     active={m,t:0,cleanup:endBecerros,calves:spots.map(([x,z],i)=>{const g=makeCalf(i);g.position.set(x,0,z);scene.add(g);const a2=Math.random()*6.28,r2=8+Math.random()*16;
       return{g,x,z,vx:0,vz:0,h:Math.random()*6,ph:0,st:'lost',sx:x+Math.cos(a2)*r2,sz:z+Math.sin(a2)*r2}})};makeGoal(corral.x0-2,(corral.z0+corral.z1)/2);goal.visible=false;
-    toast('Becerros perdidos','Se escaparon 5 becerros al monte. Busca en los círculos del mapa y tráelos al corral.')}
+    toast('Becerros perdidos','Se escapó una camada de 5 becerros al monte. Sigue la trilla, búscalos en los círculos del mapa y tráelos al corral.')}
   else if(XM[m.id]){if(XM[m.id].start(m)===false)return}
   for(const k of markers)k.g.visible=false;showCancel(true)}
 function endJaripeo(){P.mode='foot';P.pos.set(ARENA.x-ARENA.r-3,0,ARENA.z);raf.rotation.set(0,Math.PI/2,0);raf.position.copy(P.pos);raf.visible=true;animPerson(raf,0,0);
@@ -914,8 +914,8 @@ function endBecerros(){for(const c of active.calves)scene.remove(c.g);if(goal)go
 let ropeLine=null;
 function tryLasso(){const A=active;if(!A||A.m.id!=='lazo'||A.cd>0||!A.calf||A.calf.roped)return;A.cd=1;sfx('whoosh',.5);
   const d=Math.hypot(H.pos.x-A.calf.x,H.pos.z-A.calf.z);A.rope=.7;A.ropeOk=d<7.5;
-  if(A.ropeOk){A.calf.roped=true;A.calf.rt=1.3;A.n++;sfx('jingle',.5);toast('¡Lazado!',`${A.n} de 3`)}else toast('¡Fallaste!','Acércate más a la ternera.')}
-function endMission(ok,title,sub,reward=0){if(ok){store.money+=reward;stat('m');save();sfx('jingle',.6)}toast(title,sub);if(active&&active.cleanup)active.cleanup();
+  if(A.ropeOk){A.calf.roped=true;A.calf.rt=1.3;A.n++;sfx('jingle',.5);toast('¡Le echaste la lía!',`${A.n} de 3`)}else toast('¡Fallaste!','Arrímate más a la ternera.')}
+function endMission(ok,title,sub,reward=0){if(title&&!LOCALRX.test(title+' '+(sub||'')))speakLine(title+(sub?'. '+sub:''),NARR,2,'queue');if(ok){store.money+=reward;stat('m');save();sfx('jingle',.6)}toast(title,sub);if(active&&active.cleanup)active.cleanup();
   active=null;carry=null;if(goal)goal.visible=false;for(const k of markers){k.g.visible=!k.disabled;k.armed=false}showCancel(false)}
 function showCancel(on){cancelOn=on}
 let cancelOn=false;
@@ -929,13 +929,13 @@ function updateMissions(dt){
     const ok=P.mode==='horse'&&nd<24;active.near=ok;
     if(crowd.wait<=0&&crowd.running){active.rt+=dt;if(ok){active.inT+=dt;active.out=0}else active.out+=dt}
     if(active.out>15)return endMission(false,'Te quedaste atrás','La cabalgata siguió sin ti. Alcánzala a caballo para volver a unirte.');
-    if(active.t>3&&!crowd.running&&crowd.wait<=0){if(active.rt<3)return endMission(false,'La cabalgata ya terminó');const ratio=Math.min(1,active.inT/active.rt),rew=Math.round(60+160*ratio);return endMission(true,'¡Cabalgata completa!',`Cabalgaste ${Math.round(ratio*100)}% del recorrido con el grupo · +$${rew}`,rew)}}
+    if(active.t>3&&!crowd.running&&crowd.wait<=0){if(active.rt<3)return endMission(false,'¡Ay juela! La cabalgata ya terminó');const ratio=Math.min(1,active.inT/active.rt),rew=Math.round(60+160*ratio);return endMission(true,'¡Cabalgata completa!',`Cabalgaste ${Math.round(ratio*100)}% del recorrido con el grupo · +$${rew}`,rew)}}
   else if(m.to){if(Math.hypot(a.x-m.to[0],a.z-m.to[1])<6){const bonus=Math.max(0,Math.round((active.limit-active.t)));return endMission(true,'¡Entregado!',`+$${m.reward} y $${bonus} de propina por llegar rápido`,m.reward+bonus)}
-    if(active.t>active.limit)return endMission(false,'Se te hizo tarde','El encargo no llegó a tiempo.')}
+    if(active.t>active.limit)return endMission(false,'Se te hizo tarde','Te dilataste y el encargo no llegó a tiempo.')}
   else if(m.id==='jaripeo'){if(active.phase==='ride'&&active.t>=8){sfx('cheer',.7);return endMission(true,'¡Aguantaste los 8 segundos!','El público te aplaude · +$180',180)}
-    if(active.phase==='fall'&&active.ft>1.3)return endMission(false,'¡Al suelo!',`Aguantaste ${active.ride.toFixed(1)} s. ¡Inténtalo otra vez!`)}
+    if(active.phase==='fall'&&active.ft>1.3)return endMission(false,'¡Al suelo! Te va a salir un chibol',`Aguantaste ${active.ride.toFixed(1)} s. ¡Inténtalo otra vez!`)}
   else if(m.id==='lazo'){if(active.n>=3&&!(active.calf&&active.calf.roped)){const rew=180+Math.max(0,Math.round(100-active.t))*2;return endMission(true,'¡Tres terneras lazadas!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}
-    if(active.t>100)return endMission(false,'Se acabó el tiempo',`Lazaste ${active.n} de 3.`,0)}
+    if(active.t>100)return endMission(false,'¡Ay juela! Se acabó el tiempo',`Lazaste ${active.n} de 3.`,0)}
   else if(m.id==='becerros'){const n=active.calves.filter(c=>c.st==='pen').length;active.n=n;if(n===active.calves.length){const rew=Math.max(250,450-Math.round(active.t/2));return endMission(true,'¡Todos los becerros en el corral!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}}
   else if(XM[m.id])XM[m.id].update(dt,a);
   else if(m.id==='arreo'){const n=cows.filter(c=>c.main&&c.penned).length;active.n=n;if(n===cows.filter(c=>c.main).length){const rew=Math.max(120,260-Math.round(active.t));return endMission(true,'¡Todo el ganado en el corral!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}}}
@@ -962,7 +962,9 @@ function input(){let x=joy.x,y=joy.y;
   if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;if(keys.KeyW||keys.ArrowUp)y-=1;if(keys.KeyS||keys.ArrowDown)y+=1;
   const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y,run:P.run||keys.ShiftLeft||keys.ShiftRight}}
 let toastT=0,TALK=null;const TALKf=()=>{TALK={fem:true}},TALKm=()=>{TALK={fem:false}};
-function toast(t,s=''){if(TALK&&typeof t==='string'){const who=TALK;TALK=null;if(typeof speakLine==='function')speakLine(t+(s?' '+s:''),who,2)}const el=$('toast');el.innerHTML='';el.append(t);if(s){const sm=document.createElement('small');sm.textContent=s;el.append(sm)}el.style.opacity=1;toastT=4}
+const LOCALRX=/adi[uú]|ay juela|iche|atarantao|chibol|la l[ií]a|tastoc[oó]n|chuculum|titipuchal|ligerito|corriendito|aguajal|bocho|guashul|chilla|chas chas|zorimbo|ish careca|julepe|soyenco|dilat|pozol|timbiriche|chanchamito|turulete|culeca|noveler|portillo|peje|juil|chucumite|ushe/i;
+function toast(t,s='',quiet){if(TALK&&typeof t==='string'){const who=TALK;TALK=null;if(typeof speakLine==='function')speakLine(t+(s?' '+s:''),who,2)}
+  else if(!quiet&&typeof t==='string'&&typeof speakLine==='function'&&LOCALRX.test(t+' '+s))speakLine(t+(s?'. '+s:''),NARR,2,'queue');const el=$('toast');el.innerHTML='';el.append(t);if(s){const sm=document.createElement('small');sm.textContent=s;el.append(sm)}el.style.opacity=1;toastT=4}
 function callHorse(){if(INSIDE)return toast('Estás adentro','Sal para llamar a tu caballo.');if(P.mode==='horse'||P.mode==='bull')return;const a=P.mode==='truck'?T.pos:P.pos;H.pos.set(a.x-Math.sin(camYaw)*5,0,a.z-Math.cos(camYaw)*5);resolve(H.pos,1);H.h=camYaw;toast('¡Fiuuu!','Tu caballo viene en camino.')}
 function toggleRain(){raining=!raining;rain.visible=raining;$('bRain').classList.toggle('on',raining);skyT=0}
 function nearWhat(){if(P.mode==='bull')return null;if(INSIDE){if(active&&XM[active.m.id]&&XM[active.m.id].act){const w=XM[active.m.id].act();if(w)return[w,'xm']}return roomNear()}{const lw=lifeNear();if(lw)return lw}if(P.mode==='truck'&&!(active&&XM[active.m.id]&&XM[active.m.id].act&&XM[active.m.id].act()))return[T.spec.label.startsWith('el ')?'Bajar del '+T.spec.label.slice(3):'Bajar de '+T.spec.label,'dt'];if(active&&XM[active.m.id]&&XM[active.m.id].act){const w=XM[active.m.id].act();if(w)return[w,'xm']}if(active&&active.m.id==='lazo'&&P.mode==='horse')return['¡Lazar!','lazo'];if(P.mode==='horse')return['Bajar del caballo','dh'];if(P.mode==='truck')return['Bajar de la camioneta','dt'];
@@ -1021,7 +1023,7 @@ let carryMesh=null;
 function updateJaripeo(dt,inp){const J=active;if(!J||!J.mount)return;const b=J.mount,CX=J.cx,CZ=J.cz,t=J.t;
   if(J.phase==='ride'){J.kick-=dt;if(J.kick<=0){J.kick=.35+Math.random()*.45;J.w+=(Math.random()<.5?-1:1)*(1.05+t*.17)}
     J.w+=(J.th*1.8+inp.x*6)*dt;J.w*=Math.exp(-1.3*dt);J.th+=J.w*dt;J.ride=t;
-    if(Math.abs(J.th)>1.05){J.phase='fall';J.ft=0;J.fx=Math.sign(J.th);sfx('thud',.6)}}
+    if(Math.abs(J.th)>1.05){J.phase='fall';J.ft=0;J.fx=Math.sign(J.th);sfx('thud',.6);speakLine('¡Te tumbó el toro! Quedaste atarantao',NARR,2,'prio')}}
   const bob=Math.abs(Math.sin(t*8)),pitch=Math.sin(t*8)*.3;
   b.rotation.set(J.phase==='ride'?pitch:pitch*.4,b.rotation.y+Math.sin(t*1.7)*dt*2.4,0);b.position.set(CX,J.phase==='ride'?bob*.55:bob*.2,CZ);
   const ry=b.rotation.y;
@@ -1276,7 +1278,7 @@ function buildRooms(){
     for(let k=0;k<7;k++)r.g.add(mesh(new THREE.CylinderGeometry(.04,.04,3.2,6),M(0x333333),3.2+k*.4,1.6,-1.2,false));addRect(r.cx+4.4,r.cz-1.2,0,2.8,.2,3.2);rBox(r,1.6,.5,.8,0x6b4528,4.6,.25,-3.2);
     wallSign(r,'SE BUSCA\nEl forastero\nRecompensa $250',2.4,2,-4.32,1.5,1.9,'#e8d9b0','#3b2414','400 54px Rye, serif');
     wallSign(r,'Palacio Municipal · Comisaría',-1,2.95,-4.32,5,.7,'#f3e6c8','#6b1a14');
-    rAct(r,2.4,-3.2,1.8,'Leer el cartel de “Se busca”',()=>{if(active)return toast('Ya tienes una misión','Termínala o cancélala primero.');const m=markers.find(k=>k.id==='forastero');if(m){startMission(m);toast('El forastero anda suelto','Sal a buscarlo: pregunta primero en la Cantina El Potrillo.')}});
+    rAct(r,2.4,-3.2,1.8,'Leer el cartel de “Se busca”',()=>{if(active)return toast('Ya tienes una misión','Termínala o cancélala primero.');const m=markers.find(k=>k.id==='forastero');if(m){startMission(m);toast('El forastero anda suelto','Sal a buscarlo: pregunta primero con los noveleros de la Cantina El Potrillo.')}});
     rAct(r,0,-1.2,1.8,'Hablar con el comisario',()=>TALKm()||toast('“Aquí se respeta la ley. No se me haga el juachoso.”','Si atrapas al forastero, tráemelo y te pago.'));
     const pd=polyDoor(pairs(D.townhall[0]),XP.townhall.x,XP.townhall.z);doorAt(r,pd.x,pd.z,pd.h);Object.assign(DOORS[DOORS.length-1],{ox:pd.ox,oz:pd.oz})}
   // --- Estación Juárez
@@ -1308,7 +1310,7 @@ function buildRooms(){
     r.g.add(mesh(new THREE.PlaneGeometry(1.1,.8),M(0x9bd18b),-1.8,2,-3.83,false));
     rAct(r,3.6,-2.6,1.8,'Abrir el ropero',()=>openWardrobe());
     rAct(r,0,-2.8,1.8,'Ver tus récords',()=>{const st=store.stats||{};toast('Tus récords',`Misiones: ${st.m||0} · Potros domados: ${st.p||0} · Mejor carrera: ${st.race?fmt(st.race):'—'} · Dinero: $${store.money}`)});
-    rAct(r,-3.6,0,1.8,'Descansar un rato',()=>toast('Zzz…','Descansaste un rato. ¡A seguir trabajando!'));
+    rAct(r,-3.6,0,1.8,'Descansar un rato',()=>toast('Zzz…','Descansaste un rato en el petate. ¡A seguir trabajando!'));
     const hs=pickHouse(GAN.c[0],GAN.c[1],[ROOMS.cantina.house.i,ROOMS.tienda.house.i]);r.house=hs;houseDoor(r,hs);addLabel('Tu casa',hs.x,hs.hh+3,hs.z,'name',120)}
   {const[mx,mz]=ROOMS.cantina.marker;defMission('vencidas','Vencidas en la cantina',mx,mz,{room:'cantina'});const mk=markers[markers.length-1];mk.g.children[1].visible=false;mk.g.children[2].position.y=2.6;mk.g.children[2].scale.multiplyScalar(.3);mk.ring.scale.set(.6,1,.6)}
 }
@@ -1351,24 +1353,27 @@ function mDist(m){const a=actor();if(m.room){const r=ROOMS[m.room];if(INSIDE===r
 
 // ---------- vida del pueblo: gente, animales y sucesos inesperados
 const LIFE={npcs:[],dogs:[],hens:[],pigs:[],egrets:[],vult:[],acts:[],ev:null,evT:75,bub:[],t:0};
-const SAYS=['¡Buenas!','¿Cómo está usted?','¡Adiós!','¡Adiú!','¡Adiú, pues!','¡Uy, qué bocho hace!','¿Ya comió?','¿Ya tomó su pozol?','Saludos a la juamilia','¡Ándele pues!','¿Va a caer un aguajal?','¡Bonito caballo!','¡Que le vaya bien!','¿A la cabalgata?','¿Qué dice el tastocón?','No se me dilate, ¿eh?','¡Ay mojo, qué sombrerote!','¡Corriendito, que ya empieza la toreada!'];
+const SAYS=['¡Buenas!','¿Cómo está usted?','¡Adiú!','¡Adiú, pues!','¡Uy, qué bocho!','¿Ya tomó su pozol?','Saludos a la juamilia','¿Va a caer un aguajal?','¿Qué dice el tastocón?','No se me dilate, ¿eh?','¡Ay mojo, qué sombrerote!','¡Corriendito, que ya empieza la toreada!','¡Ay misho, qué caballo tan chulo!','¿Ya vio el titipuchal de vacas en la Ganadera?','Ahí andan los chombos volando','¡Ish careca, cuánto jején!','Cuidado con las mandingas, pican feo','Voy al timbiriche por un chanchamito','No sea novelero, ¿eh?','Ando bien atarantao con este bocho','¡Ándele pues, adiú!'];
 function saludo(g){const fem=g&&g.userData&&g.userData.fem,p=dayP(),hora=nightF>.6?'Buenas noches':hourOf(p)<12?'Buenos días':'Buenas tardes';
-  if(fem&&Math.random()<.6)return pick(['¡Adiós!','¡Adióoos!','¡Adiú!','¡Adiú, mijo!','¡Adiós, pues!','¡Adiú, no te dilates!']);if(Math.random()<.4)return pick([hora,'¡'+hora+'!',hora+', ¿cómo está usted?']);return pick(SAYS)}
+  if(fem&&Math.random()<.6)return pick(['¡Adiós!','¡Adióoos!','¡Adiú!','¡Adiú, guashul!','¡Adiós, pues!','¡Adiú, no te dilates!','¡Ay juela, qué bocho!']);if(Math.random()<.22)return pick([hora,'¡'+hora+'!',hora+', ¿cómo está usted?']);return pick(SAYS)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // voces: usa la voz en español del teléfono; tono según si es mujer, hombre, niño o persona mayor
 const VOZ={f:null,m:null,any:null,last:0};
 function vozInit(){if(!('speechSynthesis' in window))return;const load=()=>{const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)),rank=v=>(/MX/i.test(v.lang)?3:/US|419/i.test(v.lang)?2:1)+(v.localService?.5:0);vs.sort((a,b)=>rank(b)-rank(a));
   const F=/paulina|m[oó]nica|helena|laura|sabina|marisol|paloma|luc[ií]a|elvira|dalia|camila|female|mujer|esperanza|ximena|valeria|ang[eé]lica|isabela/i,MM=/juan|jorge|diego|carlos|pablo|ra[uú]l|enrique|[aá]lvaro|\bmale|hombre|andr[eé]s|gerardo|miguel|eddy|reed|rocko|grandpa/i;
   VOZ.f=vs.find(v=>F.test(v.name))||null;VOZ.m=vs.find(v=>MM.test(v.name)&&!F.test(v.name))||null;VOZ.any=vs[0]||null};load();try{speechSynthesis.addEventListener('voiceschanged',load)}catch(e){speechSynthesis.onvoiceschanged=load}}
-function speakLine(text,o={},d=3){if(!AU.on||!window.speechSynthesis||!VOZ.any)return;const now=performance.now();if(speechSynthesis.speaking||now-VOZ.last<1400)return;VOZ.last=now;
+function speakLine(text,o={},d=3,mode){if(!AU.on||!window.speechSynthesis||!VOZ.any)return;const now=performance.now();
+  if(mode==='prio'){try{speechSynthesis.cancel()}catch(e){}}else if(mode!=='queue'&&(speechSynthesis.speaking||now-VOZ.last<1400))return;VOZ.last=now;text=String(text).replace(/\+?\$(\d+)/g,'$1 pesos');
   const u=new SpeechSynthesisUtterance(String(text).replace(/[“”"…]/g,'').replace(/·/g,','));const fem=!!o.fem,kid=!!o.kid,old=!!o.old,v=(fem?VOZ.f:VOZ.m)||VOZ.any,same=fem?!!VOZ.f:!!VOZ.m;
   u.voice=v;u.lang=v.lang;let pitch=fem?(same?1.12:1.4):(same?.95:.62);if(kid)pitch=Math.min(2,pitch+.55);if(old)pitch=Math.max(.1,pitch-.15);
   u.pitch=pitch;u.rate=kid?1.12:old?.86:1;u.volume=Math.max(.3,1-d/12);try{speechSynthesis.speak(u)}catch(e){}}
+const NARR={fem:false};
+function anuncio(t,s='',mode='prio'){toast(t,s,true);speakLine(t+(s?'. '+s:''),NARR,2,mode)}
 function bubbleInit(){vozInit();for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=512;c.height=128;const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(2.6,.65,1);s.visible=false;scene.add(s);LIFE.bub.push({s,c,t,tg:null,ttl:0,h:2.3})}}
 function say(obj,text,h=2.3){if(!obj)return;let b=LIFE.bub.find(x=>x.tg===obj)||LIFE.bub.reduce((m,x)=>x.ttl<m.ttl?x:m);const g=b.c.getContext('2d');g.clearRect(0,0,512,128);g.font='600 46px "Work Sans", sans-serif';
   const w=Math.min(500,g.measureText(text).width+56);g.fillStyle='rgba(251,243,226,.96)';g.beginPath();const x0=256-w/2;g.moveTo(x0+24,8);g.arcTo(x0+w,8,x0+w,98,24);g.arcTo(x0+w,98,x0,98,24);g.lineTo(276,98);g.lineTo(256,124);g.lineTo(244,98);g.arcTo(x0,98,x0,8,24);g.arcTo(x0,8,x0+w,8,24);g.fill();
   g.fillStyle='#2a1a05';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,54,w-30);b.t.needsUpdate=true;b.tg=obj;b.ttl=3.2;b.h=h;b.s.visible=true;
-  if(obj!==raf){const ud=obj.userData||{},a=actor(),d=Math.hypot(obj.position.x-a.x,obj.position.z-a.z);if(d<12)speakLine(text,{fem:!!ud.fem,kid:obj.scale.x<.8,old:!!ud.old},d)}}
+  if(obj!==raf){const ud=obj.userData||{},a=actor(),d=Math.hypot(obj.position.x-a.x,obj.position.z-a.z);if(d<12||ud.old)speakLine(text,{fem:!!ud.fem,kid:obj.scale.x<.8,old:!!ud.old},Math.min(d,6),ud.old?'queue':undefined)}}
 function bubbleFrame(dt){for(const b of LIFE.bub){if(b.ttl<=0)continue;b.ttl-=dt;const o=b.tg;if(!o||b.ttl<=0||!o.visible&&o!==raf){b.s.visible=false;b.ttl=0;b.tg=null;continue}const sc=o.scale.x;b.s.position.set(o.position.x,o.position.y+b.h*sc+.45,o.position.z);b.s.material.opacity=Math.min(1,b.ttl*3)}}
 const townC=()=>D.parkc;
 function houseFront(i,off=1.6){const h=D.houses;return{x:h[i]+Math.sin(h[i+2])*(h[i+4]/2+off),z:h[i+1]+Math.cos(h[i+2])*(h[i+4]/2+off),h:h[i+2]}}
@@ -1409,7 +1414,7 @@ function lifeInit(){bubbleInit();const[cx,cz]=townC();
   {const s=town.filter(s=>Math.hypot(s.bx-s.ax,s.bz-s.az)>60)[0]||town[0];if(s){const L=Math.hypot(s.bx-s.ax,s.bz-s.az),ux=(s.bx-s.ax)/L,uz=(s.bz-s.az)/L,off=s.w/2+.6;
     const g=randVillager('man');const cart=VMESH([[new THREE.BoxGeometry(.7,.7,1),0xffffff,0,.75,.95],[new THREE.BoxGeometry(.72,.1,1.02),0x3d7dd9,0,1.12,.95],[new THREE.TorusGeometry(.2,.04,6,12),0x2b2b2b,.38,.25,1.2,0,1.57,0],[new THREE.TorusGeometry(.2,.04,6,12),0x2b2b2b,-.38,.25,1.2,0,1.57,0]]);g.add(cart);
     const v=lifeAdd({g,kind:'paletero',ax:s.ax+uz*off,az:s.az-ux*off,ux,uz,L,t:L/2,dir:1,ph:0,cd:0,bell:3});
-    LIFE.acts.push({obj:v,r:2.8,label:'Comprar una paleta ($10)',fn:()=>{if(store.money<10)return toast('Estás en la chilla','Gana dinero en las misiones.');store.money-=10;save();sfx('jingle',.3);say(v.g,pick(['¡De limón!','¡De mango con chile!','¡De tamarindo!']));toast('¡Una paleta bien fría!')}})}}
+    LIFE.acts.push({obj:v,r:2.8,label:'Comprar una paleta ($10)',fn:()=>{if(store.money<10)return toast('Estás en la chilla','Gana dinero en las misiones.');store.money-=10;save();sfx('jingle',.3);say(v.g,pick(['¡De limón!','¡De mango con chile!','¡De tamarindo!']));toast('¡Una paleta bien fría!','Pa’l bocho que hace.')}})}}
   // vaqueros trabajando en los ranchos
   for(const R of RANCHES){const g=randVillager('man');g.userData.body&&0;const[a1,b1]=R.W(0,24),[a2,b2]=R.W(40,44);lifeAdd({g,kind:'walker',p:[[a1,b1],[a2,b2]],t:Math.random(),dir:1,ph:0,cd:0,sp:.8,x:a1,z:b1})}
   // perros del pueblo
@@ -1439,14 +1444,14 @@ function lifeFrame(dt){if(!LIFE.bub.length)return;LIFE.t+=dt;const a=actor(),T2=
     g.visible=vis(n.x,n.z);if(!g.visible)continue;const d=Math.hypot(n.x-a.x,n.z-a.z);n.cd-=dt;
     if(n.kind==='paletero'||n.kind==='walker'||n.kind==='kid'){const mv=n.kind==='kid'?[-Math.sin(n.a),Math.cos(n.a)]:n.kind==='paletero'?[n.ux*n.dir,n.uz*n.dir]:[(n.p[1][0]-n.p[0][0])*n.dir,(n.p[1][1]-n.p[0][1])*n.dir];
       g.position.set(n.x,0,n.z);g.rotation.y=lerpAng(g.rotation.y,ang2(mv[0],mv[1]),1-Math.exp(-5*dt));n.ph+=dt*(n.kind==='kid'?9:2.3);animVillager(g,n.ph,n.kind==='kid'?.85:.5,T2);
-      if(n.kind==='paletero'){n.bell-=dt;if(n.bell<0){n.bell=6+Math.random()*4;if(d<45){sfx('bell',.12*(1-d/45));if(d<25)say(g,pick(['¡Paletas, paletas!','¡Bien heladas pa’l bocho!']))}}}
-      if(n.kind==='kid'&&d<12&&n.cd<=0){n.cd=20;say(g,pick(['¡Jajaja!','¡No me alcanzas!','¡Tú las traes!','¡Corriendito!','¡Ligerito, ligerito!']),2.6)}}
+      if(n.kind==='paletero'){n.bell-=dt;if(n.bell<0){n.bell=6+Math.random()*4;if(d<45){sfx('bell',.12*(1-d/45));if(d<25)say(g,pick(['¡Paletas, paletas!','¡Bien heladas pa’l bocho!','¡De guineo y de pozol!']))}}}
+      if(n.kind==='kid'&&d<12&&n.cd<=0){n.cd=20;say(g,pick(['¡Jajaja!','¡No me alcanzas, zorimbo!','¡Guashul, tú las traes!','¡Corriendito!','¡Ligerito, ligerito!','¡Vamos a volar el papagayo!']),2.6)}}
     else if(n.kind==='chat'){n.ph+=dt;const u=g.userData,gest=Math.max(0,Math.sin(n.ph*.9+n.x))*.7;u.aR.rotation.x=-gest*Math.abs(Math.sin(n.ph*3));u.aL.rotation.x=Math.sin(T2*1.5+n.z)*.04;u.body.position.y=Math.sin(T2*1.6+n.x)*.004;
       if(d<5&&n.cd<=0){n.cd=25;g.rotation.y=ang2(a.x-n.x,a.z-n.z);say(g,saludo(g))}}
     else if(n.kind==='sweep'){n.ph+=dt*2.2;const u=g.userData,s=Math.sin(n.ph);u.aR.rotation.set(-.75,0,.12+s*.12);u.aL.rotation.set(-.85,0,-.3+s*.12);u.broom.rotation.z=s*.35;g.rotation.y=n.h0+Math.sin(n.ph*.15)*.9;u.body.rotation.y=s*.1;
-      if(d<5&&n.cd<=0){n.cd=25;say(g,pick(['¡Adiós!','¡Adióoos!','¡Adiú!','Cuidado, que hay aguajal','¡Ay juela, cuánta basura!',nightF>.6?'Buenas noches':hourOf(dayP())<12?'Buenos días':'Buenas tardes']))}}
+      if(d<5&&n.cd<=0){n.cd=25;say(g,pick(['¡Adiós!','¡Adióoos!','¡Adiú!','Cuidado, que hay aguajal','¡Qué tarantín dejaron!','¡Ish careca, cuánta basura!',nightF>.6?'Buenas noches':hourOf(dayP())<12?'Buenos días':'Buenas tardes']))}}
     else if(n.kind==='sit'){g.userData.body.position.y=Math.sin(T2*1.4+n.x)*.006;if(d<5&&n.cd<=0){n.cd=30;say(g,saludo(g),1.9)}}
-    else if(n.kind==='vendor'){g.userData.aR.rotation.x=-.3+Math.sin(T2*2)*.05;if(d<8&&n.cd<=0){n.cd=25;say(g,pick(['¡Elotes, esquites!','¡Pishcao calientito!','¡Elotes con chile, pásele!']))}}}
+    else if(n.kind==='vendor'){g.userData.aR.rotation.x=-.3+Math.sin(T2*2)*.05;if(d<8&&n.cd<=0){n.cd=25;say(g,pick(['¡Elotes, esquites!','¡Pishcao calientito!','¡Al chas chas, marchante!','¡Elotes con chile, pásele!']))}}}
   // perros: pasean, se echan, persiguen al caballo ladrando o te siguen un rato
   for(const g2 of LIFE.dogs){const dx=a.x-g2.x,dz=a.z-g2.z,d=Math.hypot(dx,dz);g2.g.visible=vis(g2.x,g2.z);if(d>220)continue;g2.cd-=dt;g2.t-=dt;let tx=0,tz=0;
     const fast=P.mode==='horse'?H.speed>4:P.mode==='truck'?Math.abs(T.speed)>4:false;
@@ -1491,7 +1496,7 @@ function lifeNear(){const a=actor();if(LIFE.ev&&LIFE.ev.act){const w=LIFE.ev.act
 
 // ---------- sucesos inesperados
 function evPoint(a,dist){const ang=(P.mode==='foot'?P.h:P.mode==='horse'?H.h:T.h)+(Math.random()-.5)*1.4;const p=nearestRoadPt(a.x+Math.sin(ang)*dist,a.z+Math.cos(ang)*dist);return{x:p.x,z:p.z,dx:p.dx,dz:p.dz}}
-function evEnd(title,sub,reward=0){const E=LIFE.ev;if(!E)return;if(E.clean)E.clean();if(reward){store.money+=reward;stat('ev');save();sfx('jingle',.6)}if(title)toast(title,sub);LIFE.ev=null;LIFE.evT=110+Math.random()*80}
+function evEnd(title,sub,reward=0){const E=LIFE.ev;if(!E)return;if(E.clean)E.clean();if(reward){store.money+=reward;stat('ev');save();sfx('jingle',.6)}if(title)anuncio(title,sub,'queue');LIFE.ev=null;LIFE.evT=110+Math.random()*80}
 const EVENTS={
   toro(a){const p=evPoint(a,45),g=makeBull();scene.add(g);const E={name:'¡Iche! ¡Se escapó un toro!',hint:'Súbete a tu caballo, alcánzalo y lázalo.',x:p.x,z:p.z,h:0,t:110,wa:Math.random()*6,wt:0,ph:0,hitCD:0,c:'#e8574a',
       clean(){scene.remove(g)},
@@ -1499,7 +1504,7 @@ const EVENTS={
         let sp=d<25?6.5:3.2,vx=Math.sin(E.wa),vz=Math.cos(E.wa);if(d<25&&d>.1){vx=vx*.4+dx/d*.6;vz=vz*.4+dz/d*.6;const n=Math.hypot(vx,vz);vx/=n;vz/=n}
         E.x+=vx*sp*dt;E.z+=vz*sp*dt;const ox=E.x,oz=E.z;resolve(E,1);if(Math.hypot(E.x-ox,E.z-oz)>.01)E.wa+=Math.PI*.6;E.h=lerpAng(E.h,ang2(vx,vz),1-Math.exp(-4*dt));E.ph+=dt*sp*1.4;
         g.position.set(E.x,0,E.z);g.rotation.y=E.h;animLegs(g,E.ph,.55);E.hitCD-=dt;
-        if(P.mode==='foot'&&d<2.2&&E.hitCD<=0){E.hitCD=3;P.pos.x-=dx/d*3.5;P.pos.z-=dz/d*3.5;resolve(P.pos,.4);sfx('thud',.4);toast('¡Te revolcó el toro!','Quedaste atarantao. Mejor súbete a tu caballo.')}
+        if(P.mode==='foot'&&d<2.2&&E.hitCD<=0){E.hitCD=3;P.pos.x-=dx/d*3.5;P.pos.z-=dz/d*3.5;resolve(P.pos,.4);sfx('thud',.4);anuncio('¡Te revolcó el toro!','Quedaste atarantao. Mejor súbete a tu caballo.')}
         if(E.t<=0)evEnd('¡Ay juela! El toro se fue al monte','Los vaqueros lo buscarán mañana.')},
       act(a){return P.mode==='horse'&&near(a,E.x,E.z,4.5)?['Lazar al toro','lv',{fn:()=>{sfx('whoosh',.5);evEnd('¡Lazaste al toro!','Los de la Ganadera te pagan por regresarlo.',90)}}]:null}};return E},
   caballo(a){const p=evPoint(a,50),g=makeHorse(pick(COATS));scene.add(g);const E={name:'¡Caballo desbocado!',hint:'Alcánzalo y cálmalo antes de que se pierda.',x:p.x,z:p.z,h:0,wa:Math.random()*6,t:100,ph:0,wt:0,c:'#f2a516',
@@ -1516,7 +1521,7 @@ const EVENTS={
           E.x+=vx*sp*dt;E.z+=vz*sp*dt;resolve(E,.15);E.h=lerpAng(E.h,ang2(vx,vz),1-Math.exp(-10*dt));E.ph+=dt*(sp*14);g.position.set(E.x,Math.abs(Math.sin(E.ph))*.06,E.z);g.rotation.y=E.h}
         else{g.position.set(a.x,1.25,a.z);g.rotation.y=P.h}
         dona.rotation.y=ang2(a.x-E.dx,a.z-E.dz);if(E.t<=0)evEnd('La gallina se escapó','Doña Lupe la buscará después.')},
-      act(a){if(!E.have&&P.mode==='foot'&&near(a,E.x,E.z,1.8))return['Atrapar la gallina','lv',{fn:()=>{E.have=true;sfx('cluck',.4);toast('¡La atrapaste!','Llévasela a Doña Lupe.');say(dona,'¡Aquí estoy, guashul!',2.3)}}];
+      act(a){if(!E.have&&P.mode==='foot'&&near(a,E.x,E.z,1.8))return['Atrapar la gallina','lv',{fn:()=>{E.have=true;sfx('cluck',.4);anuncio('¡La atrapaste!','Llévasela a Doña Lupe.');say(dona,'¡Aquí estoy, guashul!',2.3)}}];
         if(E.have&&near(a,E.dx,E.dz,3))return['Entregar la gallina','lv',{fn:()=>{say(dona,'¡Gracias, guashul! ¡Adiú!');evEnd('¡Doña Lupe está feliz!','Te regaló unos centavos.',35)}}];return null},
       get dots(){return E.have?[{x:E.dx,z:E.dz}]:[{x:E.x,z:E.z}]}};return E},
   cartera(a){const p=evPoint(a,28),w=VMESH([[new THREE.BoxGeometry(.28,.05,.2),0x5a3a22,0,.03,0],[new THREE.BoxGeometry(.06,.052,.21),0x3b2414,.06,.031,0]]);w.position.set(p.x+p.dz*2.2,0,p.z-p.dx*2.2);
@@ -1525,7 +1530,7 @@ const EVENTS={
     const E={name:'Alguien perdió su cartera',hint:'Recógela y devuélvesela a su dueño.',have:false,t:150,c:'#9bd18b',x:w.position.x,z:w.position.z,ox:o.x,oz:o.z,
       clean(){scene.remove(w,glow,man)},
       frame(dt,a){E.t-=dt;glow.material.opacity=.18+Math.sin(T2z()*4)*.08;man.rotation.y+=dt*.3;animVillager(man,0,0,T2z());if(E.t<=0)evEnd('Ya no encontraste al dueño','Deja la cartera en el Palacio Municipal otro día.')},
-      act(a){if(!E.have&&near(a,E.x,E.z,2.2))return['Recoger la cartera','lv',{fn:()=>{E.have=true;scene.remove(w,glow);toast('Es la cartera de Don Fuan','Búscalo en el mapa (punto verde) y devuélvesela.')}}];
+      act(a){if(!E.have&&near(a,E.x,E.z,2.2))return['Recoger la cartera','lv',{fn:()=>{E.have=true;scene.remove(w,glow);anuncio('Es la cartera de Don Fuan','Búscalo en el mapa (punto verde) y devuélvesela.')}}];
         if(E.have&&near(a,E.ox,E.oz,3))return['Devolver la cartera','lv',{fn:()=>{say(man,'¡Qué honrado eres, guashul!');evEnd('¡Don Fuan te lo agradece!','Te dio una recompensa por tu honradez.',50)}}];return null},
       get dots(){return E.have?[{x:E.ox,z:E.oz}]:[{x:E.x,z:E.z}]}};return E},
   cohetes(a){const[cx,cz]=townC(),bursts=[];let nx=0;const E={name:'¡Cohetes en el Parque Juárez!',hint:'Hay fiesta en el pueblo esta noche.',t:30,c:'#e9a6c8',x:cx,z:cz,ambient:true,
@@ -1546,14 +1551,14 @@ const EVENTS={
     const E={name:'¡Un remolino de polvo!',hint:'Cuidado con tu sombrero…',t:35,x:p.x,z:p.z,ambient:true,hit:false,c:'#c9a77a',
       clean(){scene.remove(g);raf.userData.hat&&(raf.userData.hat.visible=true)},
       frame(dt,a){E.t-=dt;const dx=a.x-E.x,dz=a.z-E.z,d=Math.hypot(dx,dz)||1;E.x+=(dx/d*.6+Math.sin(T2z()*.5))*2.6*dt;E.z+=(dz/d*.6+Math.cos(T2z()*.4))*2.6*dt;g.position.set(E.x,0,E.z);g.rotation.y+=dt*6;
-        g.children.forEach((m,i)=>m.position.x=Math.sin(T2z()*2+i)*.4*i);if(!E.hit&&d<3.5&&P.mode!=='truck'){E.hit=true;E.t=Math.min(E.t,6);sfx('whoosh',.6);if(raf.userData.hat)raf.userData.hat.visible=false;toast('¡El remolino te tumbó el sombrero!','Quedaste atarantao. Ahorita lo recoges.');setTimeout(()=>{if(raf.userData.hat)raf.userData.hat.visible=true},5000)}
+        g.children.forEach((m,i)=>m.position.x=Math.sin(T2z()*2+i)*.4*i);if(!E.hit&&d<3.5&&P.mode!=='truck'){E.hit=true;E.t=Math.min(E.t,6);sfx('whoosh',.6);if(raf.userData.hat)raf.userData.hat.visible=false;anuncio('¡El remolino te tumbó el sombrero!','Quedaste atarantao. Ahorita lo recoges.');setTimeout(()=>{if(raf.userData.hat)raf.userData.hat.visible=true},5000)}
         if(E.t<=0)evEnd()}};return E}};
 let _t2=0;const T2z=()=>_t2;
 function evFrame(dt,a){_t2+=dt;const E=LIFE.ev;if(E){E.frame(dt,a);return}
   if(!playing||INSIDE||active||P.mode==='bull')return;LIFE.evT-=dt;if(LIFE.evT>0)return;
   const night=nightF>.55,list=['toro','caballo','gallina','cartera','remolino','aguacero'].concat(night?['cohetes','cohetes']:[]);let ev=null;
   for(let k=0;k<4&&!ev;k++){const id=pick(list);if(id===LIFE.last)continue;ev=EVENTS[id](a);if(ev){ev.id=id;LIFE.last=id}}
-  if(!ev){LIFE.evT=30;return}LIFE.ev=ev;sfx(ev.ambient?'whoosh':'bell',.25);toast(ev.name,ev.hint)}
+  if(!ev){LIFE.evT=30;return}LIFE.ev=ev;sfx(ev.ambient?'whoosh':'bell',.25);anuncio(ev.name,ev.hint)}
 function lifeMini(g,w2){const E=LIFE.ev;if(!E)return;if(E.dots)for(const d of E.dots)dot(g,...w2(d.x,d.z),5,E.c||'#fff','#000');else if(E.x!==undefined&&!E.ambient)dot(g,...w2(E.x,E.z),5,E.c||'#fff','#000')}
 
 function XMinit(){
@@ -1607,7 +1612,7 @@ XM.potros={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta','Al pot
   const R=RANCHES[1],[cx,cz]=R.W(16,0);let c2=1+Math.floor(Math.random()*(COATS.length-1));if(c2===store.look.c)c2=(c2%(COATS.length-1))+1;
   const g=makeHorse(COATS[c2]);scene.add(g);if(P.mode==='horse'){H.speed=0;animHorse(H.g,0,0)}P.mode='bull';P.pos.set(cx,0,cz);sitPerson(raf);raf.visible=true;
   active={m,t:0,th:(Math.random()-.5)*.1,w:0,kick:1,phase:'ride',ft:0,mount:g,cx,cz,seat:1.12,coat:c2,cleanup(){scene.remove(g);P.mode='foot';const[x,z]=R.W(-2,0);P.pos.set(x,0,z);raf.rotation.set(0,0,0);raf.position.copy(P.pos);animPerson(raf,0,0)}};
-  camYaw=R.th+Math.PI/2;toast('Jineteo de potros','Aguanta 8 segundos sobre el potro bronco. Si lo domas, ¡se queda como tu caballo!');sfx('cheer',.4)},
+  camYaw=R.th+Math.PI/2;toast('Jineteo de potros','Aguanta 8 segundos sobre el potro noveton y bronco. Si lo domas, ¡se queda como tu caballo!');sfx('cheer',.4)},
  update(dt,a){const A=active;if(A.phase==='ride'&&A.t>=8){const c=A.coat;store.look.c=c;stat('p');save();const oh=H.g;H.g=makeHorse(COATS[c],!!(store.look.a&4),myName);scene.remove(oh);scene.add(H.g);sendNet({t:'n',n:myName,o:lookArr(store.look)});
     return endMission(true,'¡Domaste al potro!',`Ahora tu caballo es ${COAT_N[c].toLowerCase()} · +$150`,150)}
   if(A.phase==='fall'&&A.ft>1.3)return endMission(false,'¡El potro te tumbó! Quedaste atarantao',`Aguantaste ${A.ride.toFixed(1)} s. ¡Inténtalo otra vez!`)},
@@ -1640,26 +1645,26 @@ XM.abigeos={start(m){const R=RANCHES[2],cand=(D.calves||[]).map(p=>({p,d:Math.hy
 XM.tareas={pts(){const R=active.R;return[R.W(10,-13),R.W(-17,-5.5),R.W(20,0),R.W(48.5,33)]},
  goal(){const p=XM.tareas.pts()[active.step];if(p)makeGoal(p[0],p[1])},
  start(m){active={m,t:0,step:0,prog:0,R:RANCHES[3],carryColor:0xd8b860,cleanup(){carry=null;if(goal)goal.visible=false;XP.broken.visible=false}};XP.broken.visible=true;XM.tareas.goal();
-  toast('Tareas del rancho','Ordeña la vaca, dale de comer al ganado y repara la cerca. Sigue la columna azul.')},
+  toast('Tareas del rancho','Ordeña la vaca, dale de comer al ganado y tapa el portillo del seto. Sigue la columna azul.')},
  act(){const A=active,a=actor(),p=XM.tareas.pts()[A.step];if(!p||!near(a,p[0],p[1],4))return null;return['Ordeñar (toca varias veces)','Tomar pacas de pastura','Dejar la pastura en el comedero','Reparar la cerca (toca varias veces)'][A.step]},
  doAct(){const A=active;if(A.step===0||A.step===3){A.prog+=1/6;sfx(A.step?'dig':'splash',.3);if(A.prog>=1){A.prog=0;A.step++;toast(A.step===1?'¡Cubeta llena de leche!':'¡Cerca reparada!',A.step===1?'Ahora toma pacas de pastura.':'');XM.tareas.goal()}}
   else if(A.step===1){carry=true;A.step=2;toast('Llevas las pacas','Déjalas en el comedero del corral.');XM.tareas.goal()}
-  else if(A.step===2){carry=null;A.step=3;sfx('moo',.4);toast('¡El ganado ya comió!','Falta reparar la cerca del potrero.');XM.tareas.goal()}},
- update(dt,a){if(active.step>=4)return endMission(true,'¡Tareas terminadas!','El patrón te paga el día · +$150',150)},
+  else if(A.step===2){carry=null;A.step=3;sfx('moo',.4);toast('¡El ganado ya comió!','Falta tapar el portillo del seto del potrero.');XM.tareas.goal()}},
+ update(dt,a){if(active.step>=4)return endMission(true,'¡Tareas terminadas!','El tastocón del rancho te paga el día · +$150',150)},
  hud(){const A=active,nm=['Ordeñar la vaca','Darle de comer al ganado','Darle de comer al ganado','Reparar la cerca'];return`<h3>Tareas del rancho</h3>Tarea ${Math.min(4,A.step+1)} de 4: <b>${nm[Math.min(3,A.step)]}</b>${A.step===0||A.step===3?`<div class="bar"><i style="width:${A.prog*100}%"></i></div>`:''}`}};
 
 // --- Pesca
 XM.pesca={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta');return false}autoDismount();active={m,t:0,n:0,st:'idle',fish:[],cleanup(){XP.bob.visible=false}};
-  toast('Pesca en el jagüey','Párate en la orilla y toca “Lanzar”. Cuando pique, ¡jala rápido! Pesca 3.')},
+  toast('Pesca en el jagüey','Párate en la orilla y toca “Lanzar”. ¡Chuculum! Cuando pique, ¡jala ligerito! Pesca 3.')},
  act(){const A=active,a=actor();if(Math.hypot(a.x-XP.pond.x,a.z-XP.pond.z)>XP.pond.r+5)return null;return A.st==='idle'?'Lanzar anzuelo':A.st==='bite'?'¡Jalar!':'Esperando…'},
  doAct(){const A=active,a=actor();
   if(A.st==='idle'){A.st='wait';A.wt=2+Math.random()*4;const dx=XP.pond.x-a.x,dz=XP.pond.z-a.z,d=Math.hypot(dx,dz)||1,k=Math.min(d-1.5,8);XP.bob.position.set(a.x+dx/d*k,.12,a.z+dz/d*k);XP.bob.visible=true;sfx('whoosh',.3);setTimeout(()=>sfx('splash',.3),300)}
   else if(A.st==='bite'){const F=[['Mojarra',.3,.9],['Juil',.8,3.5],['Chucumite',1,4.5],['Tilapia',.4,1.6],['Pejelagarto',1.2,3.8]],f=F[Math.floor(Math.random()*F.length)],kg=(f[1]+Math.random()*(f[2]-f[1])).toFixed(1);
     A.n++;A.fish.push(`${f[0]} ${kg} kg`);A.st='idle';XP.bob.visible=false;sfx('splash',.5);toast(`¡Pescaste ${f[0]==='Tilapia'||f[0]==='Mojarra'?'una':'un'} ${f[0].toLowerCase()}!`,`${kg} kg · ${A.n} de 3`)}},
  update(dt,a){const A=active;
-  if(A.st==='wait'){A.wt-=dt;XP.bob.position.y=.12+Math.sin(A.t*3)*.03;if(A.wt<=0){A.st='bite';A.bt=1.1;sfx('splash',.4);toast('¡Pica!','¡Jala ya!')}}
-  else if(A.st==='bite'){A.bt-=dt;XP.bob.position.y=.05+Math.sin(A.t*25)*.06;if(A.bt<=0){A.st='idle';XP.bob.visible=false;toast('Se escapó…','Lanza otra vez.')}}
-  if(A.n>=3)return endMission(true,'¡Buena pesca!',A.fish.join(' · ')+' · +$120',120)},
+  if(A.st==='wait'){A.wt-=dt;XP.bob.position.y=.12+Math.sin(A.t*3)*.03;if(A.wt<=0){A.st='bite';A.bt=1.1;sfx('splash',.4);toast('¡Pica!','¡Jala ligerito!')}}
+  else if(A.st==='bite'){A.bt-=dt;XP.bob.position.y=.05+Math.sin(A.t*25)*.06;if(A.bt<=0){A.st='idle';XP.bob.visible=false;toast('¡Ay juela, se escapó el peje!','Lanza otra vez.')}}
+  if(A.n>=3)return endMission(true,'¡Qué titipuchal de pescado!',A.fish.join(' · ')+' · +$120',120)},
  hud(){const A=active;return`<h3>Pesca en el jagüey</h3>Peces: <b>${A.n} de 3</b><br>${A.st==='wait'?'Esperando que pique…':A.st==='bite'?'<b>¡Pica! ¡Jala!</b>':'Párate en la orilla y lanza el anzuelo'}`}};
 
 // --- El forastero
@@ -1671,10 +1676,10 @@ XM.forastero={start(m){const r=RANCHES[Math.floor(Math.random()*RANCHES.length)]
     if(A.step===1){toast('“Sí, aquí estuvo…”','Dijo que se iba en el tren. Ve a la Estación Juárez.');makeGoal(XP.station.x,XP.station.z)}
     else{toast('“Lo vi bajarse del tren…”',`…y se fue a esconder por el ${A.r.name}. Búscalo en el círculo del mapa.`);if(goal)goal.visible=false;A.circ=[{x:A.hide[0]+(Math.random()-.5)*30,z:A.hide[1]+(Math.random()-.5)*30,r:45}]}}}
   else if(A.step===2){if(!A.npc){const g=makeCowboy({h:2,s:7,c:2,g:0});scene.add(g);A.npc={g,x:A.hide[0],z:A.hide[1],vx:0,vz:0,h:0,st:'hide'}}const n=A.npc,d=Math.hypot(a.x-n.x,a.z-n.z);
-    if(n.st==='hide'){if(d<30){n.st='run';toast('¡Ahí está!','¡Alcánzalo!')}else wander(n,dt,.5)}
+    if(n.st==='hide'){if(d<30){n.st='run';toast('¡Ahí está!','¡Alcánzalo corriendito!')}else wander(n,dt,.5)}
     if(n.st==='run'){const dd=d||1;n.vx=(n.x-a.x)/dd*6.2;n.vz=(n.z-a.z)/dd*6.2;if(d<2.6){n.st='follow';A.step=3;A.circ=null;sfx('jingle',.4);toast('¡Lo atrapaste!','Llévalo con el comisario al Palacio Municipal.');makeGoal(XP.townhall.x,XP.townhall.z)}}
     moveAnim(n,dt,.4);A.dots=n.st==='hide'?null:[{x:n.x,z:n.z,c:'#e74c3c'}]}
-  else{const n=A.npc;follow([n],a,dt,2.5,2,13);moveAnim(n,dt,.4);A.dots=[{x:n.x,z:n.z,c:'#e74c3c'}];if(near(a,XP.townhall.x,XP.townhall.z,7))return endMission(true,'¡Caso cerrado!','El comisario te da la recompensa · +$250',250)}},
+  else{const n=A.npc;follow([n],a,dt,2.5,2,13);moveAnim(n,dt,.4);A.dots=[{x:n.x,z:n.z,c:'#e74c3c'}];if(near(a,XP.townhall.x,XP.townhall.z,7))return endMission(true,'¡Caso cerrado!','El comisario le dio su julepe al forastero y te paga · +$250',250)}},
  hud(){const A=active;return`<h3>El forastero</h3>${['Pregunta en la Cantina El Potrillo','Ve a la Estación Juárez','Busca al forastero en el círculo del mapa','Llévalo al Palacio Municipal'][A.step]}<br><span class="t">${fmt(A.t)}</span>`}};
 
 // --- Escolta del tren
@@ -1683,16 +1688,16 @@ XM.tren={start(m){if(P.mode!=='horse'&&P.mode!=='truck'){toast('Necesitas tu cab
   toast('Escolta del tren','El tren lleva la paga de los ganaderos. Cabalga a su lado y espanta a los bandidos.'+(store.guns?' También puedes dispararles.':''))},
  update(dt,a){const A=active,L=XP.railLen,v=A.t<4?0:Math.min(8.5,(A.t-4)*1.5);A.s=Math.min(L,A.s+v*dt);placeTrain(A.train,A.s);
   const loco=railAt(A.s);if(Math.hypot(a.x-loco.x,a.z-loco.z)>45)A.out+=dt;else A.out=0;
-  if(A.out>12)return endMission(false,'Te alejaste del tren','Los bandidos aprovecharon.');
+  if(A.out>12)return endMission(false,'¡Ay juela! Te alejaste del tren','Los bandidos aprovecharon.');
   const prog=A.s/L;if((prog>.3&&A.spawned===0)||(prog>.62&&A.spawned===1)){A.spawned++;const side=Math.random()<.5?1:-1;
     for(let k=0;k<2;k++){const p=railAt(A.s+50+k*14),g=mkRider({h:2,s:7,c:2,g:0},COATS[2]),o={g,x:p.x-p.dz*side*90,z:p.z+p.dx*side*90,h:0,st:'come'};g.userData.onHit=()=>{if(o.st!=='gone'&&o.st!=='flee'){o.st='flee';o.ft=8;toast('¡Huyó un bandido!')}};A.bandits.push(o)}
-    toast('¡Bandidos!','Vienen por el tren. ¡Espántalos acercándote!');sfx('whistle',.5)}
+    toast('¡Iche, bandidos!','Vienen por el tren. ¡Espántalos acercándote!');sfx('whistle',.5)}
   for(const o of A.bandits){if(o.st==='gone')continue;let tx,tz,sp;
     if(o.st==='come'||o.st==='rob'){const tp=railAt(A.s-12);tx=tp.x;tz=tp.z;sp=12;if(Math.hypot(tx-o.x,tz-o.z)<9){o.st='rob';A.rob+=dt;sp=Math.max(v,1)}else o.st='come';if(near(a,o.x,o.z,12)){o.st='flee';o.ft=8;toast('¡Huyó un bandido!')}}
     else{o.ft-=dt;tx=o.x+(o.x-a.x);tz=o.z+(o.z-a.z);sp=15;if(o.ft<=0){o.st='gone';o.g.visible=false;continue}}
     const dx=tx-o.x,dz=tz-o.z,dd=Math.hypot(dx,dz)||1;o.x+=dx/dd*sp*dt;o.z+=dz/dd*sp*dt;o.h=Math.atan2(dx,dz);o.g.position.set(o.x,0,o.z);o.g.rotation.y=o.h;o.ph=(o.ph||0)+sp*dt*1.1;animHorse(o.g.userData.horse,o.ph,Math.min(.8,sp*.08))}
   A.targets=A.bandits.filter(o=>o.st==='come'||o.st==='rob').map(o=>o.g);A.dots=[{x:loco.x,z:loco.z,c:'#2b2b2b',r:4}].concat(A.bandits.filter(o=>o.st!=='gone').map(o=>({x:o.x,z:o.z,c:'#e74c3c'})));
-  if(A.rob>7)return endMission(false,'¡Asaltaron el tren!','Los bandidos se llevaron la paga.');
+  if(A.rob>7)return endMission(false,'¡Iche! Asaltaron el tren','Los bandidos se llevaron la paga.');
   if(A.s>=L)return endMission(true,'¡El tren llegó a salvo!','Los ganaderos te pagan la escolta · +$260',260)},
  hud(){const A=active;return`<h3>Escolta del tren</h3>${A.out>2?`<b>¡Regresa al tren!</b> ${Math.ceil(12-A.out)} s`:'Cabalga junto al tren'}${A.rob>0?` · robo ${Math.round(A.rob/7*100)}%`:''}<div class="bar"><i style="width:${A.s/XP.railLen*100}%"></i></div>`}};
 
@@ -1705,7 +1710,7 @@ XM.tesoro={start(m){const sp=D.calves[Math.floor(Math.random()*D.calves.length)]
     if(A.step<3)toast('¡Pista encontrada!',A.clues[A.step]);
     else{toast('¡Última pista!','“Del ruedo cabalga al monte y busca la piedra con una cruz.” Mira el círculo en el mapa.');XP.rock.position.set(A.spot[0],0,A.spot[1]);XP.rock.visible=true;A.circ=[{x:A.spot[0]+(Math.random()-.5)*40,z:A.spot[1]+(Math.random()-.5)*40,r:45}]}}}},
  act(){const A=active;return A.step===3&&near(actor(),A.spot[0],A.spot[1],4)?'Excavar (toca varias veces)':null},
- doAct(){const A=active;A.dug++;sfx('dig',.5);if(A.dug>=6){XP.chest.position.set(A.spot[0]+1.3,0,A.spot[1]);XP.chest.visible=true;endMission(true,'¡Encontraste el tesoro!','Un cofre lleno de monedas de plata · +$300',300)}},
+ doAct(){const A=active;A.dug++;sfx('dig',.5);if(A.dug>=6){XP.chest.position.set(A.spot[0]+1.3,0,A.spot[1]);XP.chest.visible=true;endMission(true,'¡Encontraste el tesoro!','Un cofre soyenco lleno de monedas de plata · +$300',300)}},
  hud(){const A=active;return`<h3>El tesoro escondido</h3>${A.step<3?`Pista ${A.step+1} de 4: <i>${A.clues[A.step]}</i>`:'Busca la piedra con la cruz en el círculo del mapa y excava'}${A.step===3&&A.dug?`<div class="bar"><i style="width:${A.dug/6*100}%"></i></div>`:''}`}};
 
 // --- Vencidas
@@ -1718,7 +1723,7 @@ XM.vencidas={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta');retu
   if(A.st==='ready'){A.rt-=dt;if(A.rt<=0){A.st='go';A.bar=0;sfx('bell',.4);toast(`Contra ${VNAMES[A.round]}`,'¡Ya!')}}
   else if(A.st==='go'){A.bar-=VSTR[A.round]*dt*(1+Math.sin(A.t*3)*.3);
     if(A.bar>=1){A.round++;A.st='ready';A.rt=2;sfx('cheer',.4);if(A.round<3)toast('¡Ganaste!','Sigue el siguiente rival…')}
-    else if(A.bar<=-1){sfx('thud',.4);return endMission(false,'Perdiste las vencidas',`Te ganó ${VNAMES[A.round]}. ¡Ve a entrenar!`)}}
+    else if(A.bar<=-1){sfx('thud',.4);return endMission(false,'¡Ay juela! Perdiste las vencidas',`Te ganó ${VNAMES[A.round]}. Tómate tu pozol y ve a entrenar.`)}}
   if(A.round>=3)return endMission(true,'¡Eres el tastocón de las vencidas!','Nadie en la cantina te gana · +$120',120)},
  hud(){const A=active;return`<h3>Vencidas</h3>Rival ${Math.min(3,A.round+1)} de 3: <b>${VNAMES[Math.min(2,A.round)]}</b>${A.st==='go'?`<div class="bal"><i style="left:${clamp(50+A.bar*48,2,98)}%"></i></div>`:'<br>Prepárate…'}`}};
 
@@ -1743,7 +1748,7 @@ XM.carrera={start(m){if(P.mode!=='horse'){toast('Necesitas tu caballo','Llama a 
   if(A.cp>=A.cps.length&&!A.done){A.done=true;sendNet({t:'fin',ms:Math.round(e*1000)});const me=myName+' (tú)';
     const times=A.npcs.map(n=>[n.name,raceT(n.V)]).concat([[me,e]],XR.list.map(r=>[r.n,r.ms/1000]));times.sort((x,y)=>x[1]-y[1]);const place=times.findIndex(r=>r[0]===me)+1,rew=[0,220,140,90][place]||50;if(!(store.stats&&store.stats.race<=e))stat('race',e);
     return endMission(true,place===1?'¡Ganaste la carrera!':`Llegaste en ${place}° lugar`,times.slice(0,5).map((r,i)=>`${i+1}. ${r[0]} ${fmt(r[1])}`).join(' · ')+` · +$${rew}`,rew)}
-  if(e>raceT(RACE_V[0])+60)return endMission(false,'Se acabó la carrera','Llegaste demasiado tarde.')},
+  if(e>raceT(RACE_V[0])+60)return endMission(false,'¡Ay juela! Se acabó la carrera','Te dilataste mucho y llegaste tarde.')},
  hud(){const A=active;if(A.e===undefined||A.e<0)return`<h3>Carrera de caballos</h3><b>Sale en ${Math.max(0,Math.ceil(-(A.e||0)))} s</b> · ponte en la salida`;
   const my=A.cp/A.cps.length*routeLen;let place=1;for(const n of A.npcs)if(raceS(A.e,n.V)>my+80)place++;
   return`<h3>Carrera de caballos</h3>Lugar aprox.: <b>${place}°</b> · control ${A.cp} de ${A.cps.length}<br><span class="t">${fmt(A.e)}</span><div class="bar"><i style="width:${A.cp/A.cps.length*100}%"></i></div>`}};
@@ -1751,7 +1756,7 @@ XM.carrera={start(m){if(P.mode!=='horse'){toast('Necesitas tu caballo','Llama a 
 // --- Tiro al blanco (pistolas)
 XM.tiro={start(m){if(!store.guns)return false;if(P.mode==='truck'){toast('Bájate de la camioneta');return false}autoDismount();for(const b of XP.bottles){b.visible=true;b.userData.hit=false}
   active={m,t:0,n:0,targets:XP.bottles,cleanup(){for(const b of XP.bottles)b.visible=false}};toast('Tiro al blanco','Apunta con la mira a las botellas de la cerca y dispara (botón Disparar o F). Tienes 40 segundos.')},
- update(dt,a){const A=active;if(A.n>=10||A.t>40){const rew=A.n*12+(A.n>=10?Math.max(0,Math.round(40-A.t))*3:0);return endMission(A.n>0,A.n>=10?'¡Todas las botellas!':'Se acabó el tiempo',`Tumbaste ${A.n} de 10 · +$${rew}`,rew)}},
+ update(dt,a){const A=active;if(A.n>=10||A.t>40){const rew=A.n*12+(A.n>=10?Math.max(0,Math.round(40-A.t))*3:0);return endMission(A.n>0,A.n>=10?'¡Todas las botellas!':'¡Ay juela! Se acabó el tiempo',`Tumbaste ${A.n} de 10 · +$${rew}`,rew)}},
  hud(){const A=active;return`<h3>Tiro al blanco</h3>Botellas: <b>${A.n} de 10</b> · <span class="t">${fmt(40-A.t)}</span>`}};
 
 // --- Duelo (pistolas): nadie sale herido, al perdedor le vuelan el sombrero
@@ -1762,12 +1767,12 @@ XM.duelo={start(m){if(!store.guns)return false;if(P.mode==='truck'){toast('Bája
   toast('Duelo en el ruedo','Cuando aparezca “¡FUEGO!”, dispara lo más rápido que puedas. Si disparas antes, pierdes la ronda. Gana 2 de 3.')},
  onShoot(){const A=active;if(A.st==='wait'){A.losses++;sfx('thud',.3);toast('¡Te adelantaste!','Pierdes la ronda.');XM.duelo.after()}
   else if(A.st==='fire'){A.wins++;A.st='hat';A.ht=0;A.hatOf=A.op;sfx('cheer',.4);toast('¡Le volaste el sombrero!',`Reacción: ${Math.round((A.t-A.ft0)*1000)} ms`)}},
- after(){const A=active;if(A.wins>=2)return endMission(true,'¡Ganaste el duelo!','Eres el más rápido de Juárez · +$200',200);if(A.losses>=2)return endMission(false,'Perdiste el duelo','“Otra vez será, forastero.”');
+ after(){const A=active;if(A.wins>=2)return endMission(true,'¡Ganaste el duelo!','Eres el tastocón más ligerito de Juárez · +$200',200);if(A.losses>=2)return endMission(false,'Perdiste el duelo','“Otra vez será, zorimbo.”');
   A.round++;A.st='wait';A.wt=2+Math.random()*2.5;for(const g of[A.op,raf]){const h=g.userData.hat;h.position.set(0,1.76,0);h.rotation.set(-.08,0,0)};toast(`Ronda ${A.round+1}`,'Listos…')},
  update(dt,a){const A=active;P.pos.set(ARENA.x-7,0,ARENA.z);P.h=Math.PI/2;const rt=[.75,.6,.48][Math.min(2,A.round)];
   A.op.userData.aR.rotation.set(A.st==='wait'?0:-1.5,0,0);
   if(A.st==='wait'){A.wt-=dt;if(A.wt<=0){A.st='fire';A.ft0=A.t;sfx('bell',.5);toast('¡FUEGO!')}}
-  else if(A.st==='fire'){if(A.t-A.ft0>rt){A.losses++;A.st='hat';A.ht=0;A.hatOf=raf;sfx('shot',.6);toast('¡Te volaron el sombrero!','El rival fue más rápido.')}}
+  else if(A.st==='fire'){if(A.t-A.ft0>rt){A.losses++;A.st='hat';A.ht=0;A.hatOf=raf;sfx('shot',.6);toast('¡Te volaron el sombrero!','El rival fue más ligerito.')}}
   else if(A.st==='hat'){A.ht+=dt;const h=A.hatOf.userData.hat;h.position.set(0,1.76+A.ht*4-A.ht*A.ht*5,-A.ht*2.5);h.rotation.x-=dt*10;if(A.ht>1.5)XM.duelo.after()}},
  hud(){const A=active;return`<h3>Duelo en el ruedo</h3>Ronda ${A.round+1} · tú ${A.wins} – ${A.losses} rival<br><b>${A.st==='wait'?'Listos… no dispares todavía':A.st==='fire'?'¡FUEGO!':'…'}</b>`}};
 
@@ -1787,9 +1792,9 @@ XM.encuentro={start(m){const k=m.kind,pt=m.pt,ox=-pt.dz*5,oz=pt.dx*5,objs=[],ang
  act(){const A=active;return A.st==='go'&&near(actor(),A.tx,A.tz,5)?{atascada:'Empujar (toca varias veces)',becerro:'Liberar (toca varias veces)',aventon:'Dar aventón'}[A.kind]:null},
  doAct(){const A=active;if(A.kind==='aventon'){if(P.mode==='foot'){toast('Necesitas tu caballo o la camioneta');return}A.st='ride';A.objs[0].visible=false;let d=null;
     for(let k=0;k<20&&!d;k++){const an=Math.random()*6.28,r=300+Math.random()*300,p=nearestRoadPt(A.tx+Math.cos(an)*r,A.tz+Math.sin(an)*r);if(Math.hypot(p.x-A.tx,p.z-A.tz)>250)d=p}
-    d=d||nearestRoadPt(GAN.c[0],GAN.c[1]);A.dest=[d.x,d.z];makeGoal(d.x,d.z);toast('“Muchas gracias”','Llévala a su casa: sigue la columna azul.');return}
+    d=d||nearestRoadPt(GAN.c[0],GAN.c[1]);A.dest=[d.x,d.z];makeGoal(d.x,d.z);toast('“Muchas gracias. ¡Adiú!”','Llévala a su casa: sigue la columna azul.');return}
   A.prog+=1/7;sfx('dig',.3);if(A.prog>=1){const r=A.kind==='atascada'?70:50;endMission(true,A.kind==='atascada'?'¡Sacaste la camioneta!':'¡Liberaste al becerro!',`“¡Dios se lo pague!” · +$${r}`,r)}},
- update(dt,a){const A=active;if(A.kind==='aventon'&&A.st==='ride'&&near(a,A.dest[0],A.dest[1],6))return endMission(true,'¡Llegaron!','“Tome, por la molestia” · +$80',80)},
+ update(dt,a){const A=active;if(A.kind==='aventon'&&A.st==='ride'&&near(a,A.dest[0],A.dest[1],6))return endMission(true,'¡Llegaron!','“Tome, por la molestia. ¡Adiú!” · +$80',80)},
  hud(){const A=active;return`<h3>Encuentro en el camino</h3>${A.st==='ride'?'Lleva a la señora a su casa':{atascada:'Ayuda a sacar la camioneta del lodo',becerro:'Libera al becerro atorado',aventon:'Recoge a la señora'}[A.kind]}${A.prog?`<div class="bar"><i style="width:${A.prog*100}%"></i></div>`:''}`}};
 
 // --- Pistolas (opcionales)
