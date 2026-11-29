@@ -1212,7 +1212,7 @@ function drawMini(){const c=$('mini'),g=c.getContext('2d'),W=c.width,a=actor(),[
   if(active&&active.m.id==='arreo')for(const c2 of cows)if(c2.main)dot(g,...w2(c2.x,c2.z),2.4,c2.penned?'#9bd18b':'#fff','#000');
   if(P.mode!=='horse')dot(g,...w2(H.pos.x,H.pos.z),3,'#b9853f','#fff');
   for(const v of VEH)if(!(P.mode==='truck'&&v===T)){const[x,y]=w2(v.pos.x,v.pos.z);g.fillStyle=v===VEH[0]?'#'+TRUCKC[store.look.v].toString(16).padStart(6,'0'):'#9aa3a8';g.fillRect(x-2.5,y-2.5,5,5);g.strokeStyle='#000';g.lineWidth=1;g.strokeRect(x-2.5,y-2.5,5,5)}
-  for(const e of MP.peers.values())if(e.vis)dot(g,...w2(e.x,e.z),4.5,'#5fd3e8','#fff');
+  for(const e of MP.peers.values())if(e.vis&&!(e.x>2900&&e.z<-3000))dot(g,...w2(e.x,e.z),6,'#e8338a','#fff');
   g.rotate(-P.h);g.beginPath();g.moveTo(0,8);g.lineTo(5,-5);g.lineTo(0,-2);g.lineTo(-5,-5);g.closePath();g.fillStyle='#f2a516';g.fill();g.strokeStyle='#2a1a05';g.lineWidth=1.5;g.stroke();g.restore()}
 let mapOpen=false;
 const MINFO={cabalgata:['Sale de la Asociación Ganadera con 36 jinetes, pasa por el Parque Juárez y la estación, y regresa. Necesitas tu caballo.','Hasta $220'],
@@ -1269,21 +1269,27 @@ function goMission(m){if(m.room){const r=ROOMS[m.room];autoDismount();if(P.mode=
   else if(P.mode==='truck'){T.pos.set(x,0,z);T.speed=0;resolve(T.pos,1.9);T.h=Math.atan2(m.x-x,m.z-z)}
   else{P.pos.set(x,0,z);resolve(P.pos,.4);P.h=Math.atan2(m.x-x,m.z-z);H.pos.set(x+Math.cos(ang+1.6)*3,0,z+Math.sin(ang+1.6)*3);resolve(H.pos,1)}
   camYaw=Math.atan2(m.x-x,m.z-z);m.armed=true;toggleMis();toast(m.name,'Entra al círculo dorado para empezar.'+(['cabalgata','lazo','carrera','tren'].includes(m.id)?' Súbete a tu caballo primero.':''))}
-function toggleMap(){mapOpen=!mapOpen;$('mapov').style.display=mapOpen?'flex':'none';if(!mapOpen)return;
-  renderPlist();const c=$('bigmap'),s=Math.min((innerWidth-28)/mapC.width,(innerHeight*.62)/mapC.height);c.width=mapC.width;c.height=mapC.height;c.style.width=mapC.width*s+'px';c.style.height=mapC.height*s+'px';
-  const g=c.getContext('2d'),[XMIN,,ZMIN]=D.bounds,tp=(x,z)=>[(x-XMIN)*MS,(z-ZMIN)*MS];g.drawImage(mapC,0,0);
+function toggleMap(){mapOpen=!mapOpen;$('mapov').style.display=mapOpen?'flex':'none';if(!mapOpen)return;renderPlist();drawBigMap()}
+function drawBigMap(){const c=$('bigmap'),s=Math.min((innerWidth-28)/mapC.width,(innerHeight*.62)/mapC.height);c.width=mapC.width;c.height=mapC.height;c.style.width=mapC.width*s+'px';c.style.height=mapC.height*s+'px';
+  const k=c.width/parseFloat(c.style.width),g=c.getContext('2d'),[XMIN,,ZMIN]=D.bounds,tp=(x,z)=>[(x-XMIN)*MS,(z-ZMIN)*MS];g.drawImage(mapC,0,0);
   g.strokeStyle='rgba(242,165,22,.8)';g.lineWidth=3;g.setLineDash([8,6]);g.beginPath();routePts.forEach(([x,z],i)=>i?g.lineTo(...tp(x,z)):g.moveTo(...tp(x,z)));g.stroke();g.setLineDash([]);
-  g.font='700 16px "Work Sans",sans-serif';
+  g.font=`700 ${Math.round(11*k)}px "Work Sans",sans-serif`;
   if(active&&active.circ)for(const c3 of active.circ){const[x,y]=tp(c3.x,c3.z);g.beginPath();g.arc(x,y,c3.r*MS,0,7);g.strokeStyle=c3.c||'#f2a516';g.lineWidth=3;g.stroke()}
-  for(const m of markers){if(m.disabled)continue;const[x,y]=tp(m.x,m.z);dot(g,x,y,8,'#f2a516','#2a1a05');g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=3;g.strokeText(m.name,x+11,y+5);g.fillText(m.name,x+11,y+5)}
+  for(const m of markers){if(m.disabled)continue;const[x,y]=tp(m.x,m.z);dot(g,x,y,5*k,'#f2a516','#2a1a05');g.fillStyle='#fff';g.strokeStyle='#000';g.lineWidth=2.5*k;g.strokeText(m.name,x+7*k,y+4*k);g.fillText(m.name,x+7*k,y+4*k)}
   if(goal&&goal.visible){const[x,y]=tp(goal.position.x,goal.position.z);dot(g,x,y,9,'#5fd3e8','#0b3a44')}
   if(active&&active.m.id==='becerros')for(const c2 of active.calves)if(c2.st==='lost'){const[x,y]=tp(c2.sx,c2.sz);g.beginPath();g.arc(x,y,30*MS,0,7);g.strokeStyle='#f2a516';g.lineWidth=3;g.stroke()}
-  for(const e of MP.peers.values()){if(!e.vis||peerHidden(e))continue;const[px2,py2]=tp(e.x,e.z);dot(g,px2,py2,8,'#5fd3e8','#fff');g.fillStyle='#fff';g.strokeText(e.name||'',px2+11,py2-6);g.fillText(e.name||'',px2+11,py2-6)}
-  const a=actor(),[x,y]=tp(a.x,a.z);dot(g,x,y,10,'#f2a516','#fff');g.fillStyle='#fff';g.strokeText(myName,x+13,y-8);g.fillText(myName,x+13,y-8)}
+  const pill=(x,y,txt,bg)=>{g.save();g.translate(x,y);g.scale(k*.8,k*.8);g.translate(-x,-y);g.font='800 18px "Work Sans",sans-serif';const w=g.measureText(txt).width+18;g.fillStyle=bg;g.beginPath();g.moveTo(x-w/2+9,y-34);g.arcTo(x+w/2,y-34,x+w/2,y-10,9);g.arcTo(x+w/2,y-10,x-w/2,y-10,9);g.lineTo(x+6,y-10);g.lineTo(x,y-3);g.lineTo(x-6,y-10);g.arcTo(x-w/2,y-10,x-w/2,y-34,9);g.arcTo(x-w/2,y-34,x+w/2,y-34,9);g.fill();
+    g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y-22);g.textAlign='left';g.textBaseline='alphabetic';g.restore()};
+  const pin=(x,y,h,col)=>{g.save();g.translate(x,y);g.scale(k*1.1,k*1.1);g.rotate(h);g.beginPath();g.moveTo(0,15);g.lineTo(9,-8);g.lineTo(0,-3);g.lineTo(-9,-8);g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.restore();g.beginPath();g.arc(x,y,14*k,0,7);g.strokeStyle=col;g.lineWidth=3;g.globalAlpha=.6;g.stroke();g.globalAlpha=1};
+  const a=actor(),[x,y]=tp(a.x,a.z);pin(x,y,-(P.mode==='horse'?H.h:P.mode==='truck'?T.h:P.h)+Math.PI,'#f2a516');pill(x,y-11*k,myName+' (tú)','#a8650a');
+  let nOn=0;for(const e of MP.peers.values()){if(!e.vis||!e.seen)continue;nOn++;const inR=e.x>2900&&e.z<-3000;const q=inR?null:tp(e.x,e.z);if(!q)continue;pin(q[0],q[1],-e.h+Math.PI,'#e8338a');pill(q[0],q[1]-11*k,e.name||'Vaquero','#b0105e')}
+  g.font=`700 ${Math.round(12*k)}px "Work Sans",sans-serif`;const LY=c.height-12*k;const leg=[['#a8650a','Tú'],['#e8338a','Otros jugadores'+(MP.others?` (${MP.others})`:'')],['#f2a516','Misiones'],['#5fd3e8','Destino']];let lx=14;
+  g.fillStyle='rgba(10,20,14,.75)';g.fillRect(6,LY-16*k,leg.reduce((t,[,n])=>t+g.measureText(n).width+30*k,8),22*k);for(const[cl,n]of leg){dot(g,lx+6*k,LY-4*k,5*k,cl,'#fff');g.fillStyle='#fff';g.fillText(n,lx+14*k,LY);lx+=g.measureText(n).width+30*k}}
 
 // ---------- HUD
 let hudT=0,lastObj='';
-function hud(dt){toastT-=dt;if(toastT<0)$('toast').style.opacity=0;hudT-=dt;if(hudT>0)return;hudT=.2;
+let bigT=0;
+function hud(dt){toastT-=dt;if(toastT<0)$('toast').style.opacity=0;if(mapOpen){bigT-=dt;if(bigT<0){bigT=1;drawBigMap()}}hudT-=dt;if(hudT>0)return;hudT=.2;
   $('money').textContent='$'+store.money;{const n=MP.others;const pub=(MP.base||salaCode)===ROOM_DEFAULT;$('online').textContent=MP.status==='on'?(pub?'En línea · ':`Sala ${MP.base||salaCode} · `)+(n?`${n} más`:'solo tú'):MP.status==='connecting'?'Conectando…':MP.status==='full'?'Sala llena':'Juego individual'}const w=nearWhat();const act=$('act');if(w){act.style.display='flex';act.textContent=w[0]+(touch?'':' (E)')}else act.style.display='none';
   const a=actor();let html;
   if(!active){let best=null;for(const m of markers){if(m.disabled)continue;const d=mDist(m);if(!best||d<best.d)best={m,d}}html=(crowd.running||crowd.wait>0)?`<h3>¡Hay cabalgata!</h3>${crowd.wait>0?`Sale en ${Math.ceil(crowd.wait)} s.`:'Va en camino.'} Acércate a los jinetes a caballo para unirte.<div class="bar"><i style="width:${Math.min(100,crowd.s0/routeLen*100)}%"></i></div>`:(LIFE.ev&&!LIFE.ev.ambient)?`<h3>${LIFE.ev.name}</h3>${LIFE.ev.hint}${LIFE.ev.t?` · ${Math.ceil(LIFE.ev.t)} s`:''}`:`<h3>Explora Juárez</h3>Misión más cercana: <b>${best.m.name}</b> · ${Math.round(best.d)} m<br>Toca <b>Misiones</b> para ver todas.`}
