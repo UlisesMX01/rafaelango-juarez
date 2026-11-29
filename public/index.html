@@ -96,6 +96,9 @@ body.touch #keys{display:none}
 #misov{position:fixed;inset:0;z-index:16;background:rgba(10,20,14,.95);display:none;flex-direction:column;align-items:center;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom))}
 #misov .mhead{width:min(100%,620px);display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 #misov h2{font:400 26px Rye,serif;color:var(--gold);margin:0}
+#mlist .jumpl{width:100%;text-align:left;font:600 14px 'Work Sans';background:transparent;color:var(--gold);border:1px solid rgba(242,165,22,.5);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;margin-bottom:4px}
+#mlist .plh{width:100%;font:400 22px Rye,serif;color:var(--gold);margin:14px 0 2px}
+#mlist .misnote{width:100%;margin:0 0 4px;padding:10px 14px;border-radius:12px;background:rgba(242,165,22,.15);color:var(--cream);font-size:14px}
 #misov .mhead button,#mlist .go{font:600 15px 'Work Sans';background:var(--gold);color:#2a1a05;border:0;border-radius:22px;padding:8px 18px;min-height:44px;cursor:pointer}
 #mlist{width:min(100%,620px);display:grid;gap:10px}
 #mlist .mc{background:rgba(255,255,255,.07);border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}
@@ -933,22 +936,34 @@ const MINFO={cabalgata:['Sale de la Asociación Ganadera con 36 jinetes, pasa po
 let misOpen=false;
 function toggleMis(){misOpen=!misOpen;$('misov').style.display=misOpen?'flex':'none';if(misOpen)renderMis()}
 function renderMis(){const el=$('mlist');el.textContent='';const a=actor();
-  const list=markers.filter(m=>!m.disabled).map(m=>({m,d:mDist(m)})).sort((x,y)=>x.d-y.d);
+  const list=markers.filter(m=>!m.disabled).map(m=>({m,d:mDist(m)})).sort((x,y)=>(active&&active.m===y.m)-(active&&active.m===x.m)||x.d-y.d);
+  {const jb=document.createElement('button');jb.type='button';jb.className='jumpl';jb.textContent='Ir a un lugar: tienda, tu casa, cantina… ↓';jb.addEventListener('click',()=>{const h=el.querySelector('.plh');if(h)h.scrollIntoView({behavior:'smooth',block:'start'})});el.append(jb)}
+  if(active){const nt=document.createElement('p');nt.className='misnote';nt.textContent=`Tienes en curso: ${active.m.id==='encuentro'?'un encuentro en el camino':active.m.name}. Si eliges otra misión, esta se cancela.`;el.append(nt)}
   for(const{m,d}of list){const card=document.createElement('div');card.className='mc'+(active&&active.m===m?' on':'');
     const h=document.createElement('h3');h.textContent=m.name;const inf=MINFO[m.id]||['',''];const pp=document.createElement('p');pp.textContent=inf[0];
     const meta=document.createElement('div');meta.className='meta';meta.textContent=active&&active.m===m?'En curso':`${inf[1]} · ${d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km'}`;
     const b=document.createElement('button');b.type='button';b.className='go';
     if(active&&active.m===m){b.textContent='Cancelar';b.addEventListener('click',()=>{endMission(false,'Misión cancelada');toggleMis()})}
-    else{b.textContent='Ir';b.disabled=!!active||P.mode==='bull';if(b.disabled)b.style.opacity=.5;b.addEventListener('click',()=>goMission(m))}
+    else{b.textContent='Ir';b.disabled=P.mode==='bull';if(b.disabled)b.style.opacity=.5;b.addEventListener('click',()=>{if(active)endMission(false,'Misión cancelada','Vamos a la nueva misión.');goMission(m)})}
     card.append(h,b,pp,meta);el.append(card)}
   {const card=document.createElement('div');card.className='mc'+(active&&active.m.id==='encuentro'?' on':'');const h=document.createElement('h3');h.textContent='Encuentros en el camino';
     const pp=document.createElement('p');pp.textContent='Gente que necesita ayuda: una camioneta atascada, un becerro atorado o alguien que pide aventón. Aparecen solos cada 3 o 4 minutos mientras exploras.';
     const meta=document.createElement('div');meta.className='meta';meta.textContent=active&&active.m.id==='encuentro'?'En curso':`$50 a $80 · el siguiente en ${Math.max(0,Math.ceil(encT/60))} min`;
     const b=document.createElement('button');b.type='button';b.className='go';
     if(active&&active.m.id==='encuentro'){b.textContent='Cancelar';b.addEventListener('click',()=>{endMission(false,'Misión cancelada');toggleMis()})}
-    else{b.textContent='Buscar uno';b.disabled=!!active||P.mode==='bull';if(b.disabled)b.style.opacity=.5;b.addEventListener('click',()=>{encT=0;toggleMis();toast('Buscando a alguien que necesite ayuda…')})}
+    else{b.textContent='Buscar uno';b.disabled=P.mode==='bull';if(b.disabled)b.style.opacity=.5;b.addEventListener('click',()=>{if(active)endMission(false,'Misión cancelada');encT=0;toggleMis();toast('Buscando a alguien que necesite ayuda…')})}
     card.append(h,b,pp,meta);el.append(card)}
-  {const n=document.createElement('p');n.style.cssText='font-size:13px;opacity:.85;margin:4px 0 0';n.textContent=(active?'Termina o cancela la misión en curso para ir a otra.':'')+(store.guns?'':' Activa las pistolas al iniciar para jugar tiro al blanco y duelos.');el.append(n)}}
+  {const hd=document.createElement('h2');hd.className='plh';hd.textContent='Lugares del pueblo';el.append(hd);
+    const pn=document.createElement('p');pn.className='misnote';pn.textContent='No son misiones: son edificios a los que puedes entrar. Toca “Ir” y llegas a la puerta.';el.append(pn);
+    const a2=INSIDE?{x:INSIDE.from.ox,z:INSIDE.from.oz}:actor();
+    for(const[id,ds]of PLACES){const r=ROOMS[id];if(!r||!r.door)continue;const d=Math.hypot(a2.x-r.door.ox,a2.z-r.door.oz);const card=document.createElement('div');card.className='mc';
+      const h=document.createElement('h3');h.textContent=r.name;const pp=document.createElement('p');pp.textContent=ds;const meta=document.createElement('div');meta.className='meta';meta.textContent=INSIDE===r?'Estás aquí':(d<1000?Math.round(d)+' m':(d/1000).toFixed(1)+' km');
+      const b=document.createElement('button');b.type='button';b.className='go';b.textContent='Ir';b.disabled=P.mode==='bull'||INSIDE===r;if(b.disabled)b.style.opacity=.5;b.addEventListener('click',()=>goPlace(r));card.append(h,b,pp,meta);el.append(card)}}
+  if(!store.guns){const n=document.createElement('p');n.style.cssText='font-size:13px;opacity:.85;margin:4px 0 0';n.textContent='Activa las pistolas al iniciar para jugar tiro al blanco y duelos.';el.append(n)}}
+const PLACES=[['tienda','La tienda: compra sombrero dorado, paliacate, espuelas, silla de lujo, camioneta dorada y elotes.'],['casa','Tu ropero para cambiarte y tus récords.'],['cantina','Refrescos, rocola con marimba y las vencidas.'],['ganadera','Tablero de trabajos y la secretaria.'],['palacio','El comisario y el cartel de “Se busca”.'],['estacion','La taquilla y los horarios del tren.']];
+function goPlace(r){const d=r.door;if(INSIDE)setInside(null);autoDismount();if(P.mode==='truck'){P.mode='foot';raf.visible=true;T.speed=0}
+  P.pos.set(d.ox,0,d.oz);resolve(P.pos,.4);P.h=d.h+Math.PI;camYaw=d.h+Math.PI;H.pos.set(d.ox+Math.cos(d.h)*3,0,d.oz-Math.sin(d.h)*3);resolve(H.pos,1);H.speed=0;
+  if(misOpen)toggleMis();toast(r.name,active?'Termina tu misión para poder entrar.':'Toca “Entrar” para pasar.')}
 function goMission(m){if(m.room){const r=ROOMS[m.room];autoDismount();if(P.mode==='truck'){P.mode='foot';raf.visible=true;T.speed=0}setInside(r,r.door);P.pos.set(r.spawn[0],0,r.spawn[1]);P.h=Math.PI;camYaw=Math.PI;m.armed=true;toggleMis();return toast(m.name,'Entra al círculo dorado para empezar.')}
   if(INSIDE)setInside(null);const ang=Math.atan2(m.z-actor().z,m.x-actor().x)+Math.PI,x=m.x+Math.cos(ang)*7,z=m.z+Math.sin(ang)*7;
   if(P.mode==='horse'){H.pos.set(x,0,z);resolve(H.pos,.9);H.speed=0;H.h=Math.atan2(m.x-x,m.z-z)}
