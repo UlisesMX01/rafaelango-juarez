@@ -1680,7 +1680,7 @@ function evFrame(dt,a){_t2+=dt;const E=LIFE.ev;if(E){E.frame(dt,a);return}
 function lifeMini(g,w2){const E=LIFE.ev;if(!E)return;if(E.dots)for(const d of E.dots)dot(g,...w2(d.x,d.z),5,E.c||'#fff','#000');else if(E.x!==undefined&&!E.ambient)dot(g,...w2(E.x,E.z),5,E.c||'#fff','#000')}
 
 // ---------- gente y animales que siempre aparecen cerca de ti (el pueblo nunca se ve vacío)
-const AMB={w:[],r:[],b:[],s:[],adj:new Map(),segs:[],t:0,ready:false};
+const AMB={w:[],r:[],b:[],s:[],adj:new Map(),segs:[],t:0,ready:false,bump:0,qcd:0,bumpG:null};
 const ekey=(x,z)=>Math.round(x)+','+Math.round(z);
 function ambSpot(a,rmin,rmax,ahead=true){const fx=Math.sin(camYaw),fz=Math.cos(camYaw);let best=null;
   for(let k=0;k<40;k++){const s=AMB.segs[Math.floor(Math.random()*AMB.segs.length)],mx=(s.ax+s.bx)/2,mz=(s.az+s.bz)/2,d=Math.hypot(mx-a.x,mz-a.z);if(d<rmin||d>rmax)continue;
@@ -1710,6 +1710,17 @@ function ambInit(){AMB.hs=housesBetween(0,2000);const T2=new Set(['s','u','r']);
   for(let f=0;f<3;f++)for(let j=0;j<5;j++){const g=makeHen(j,j===0);scene.add(g);LIFE.hens.push({g,x:0,z:0,hx:0,hz:0,h:0,vx:0,vz:0,t:0,peck:0,ph:0,amb:true,flock:f})}
   AMB.ready=true}
 function ambFrame(dt){if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
+  // si alguien se te atraviesa y no te deja pasar, tu vaquero(a) le reclama
+  const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:null;AMB.qcd-=dt;
+  if(me&&out&&playing){const rr=P.mode==='horse'?1.3:.75;let hit=null;
+    const test=(g,x,z,e)=>{const dx=me.x-x,dz=me.z-z,d=Math.hypot(dx,dz);if(d<rr&&d>.001){me.x+=dx/d*(rr-d);me.z+=dz/d*(rr-d);hit=g;if(e)e.pause=Math.max(e.pause||0,.25)}};
+    for(const e of AMB.w)if(e.g.visible)test(e.g,e.x,e.z,e);
+    for(const q of peds)if(q.g.visible)test(q.g,q.g.position.x,q.g.position.z,q);
+    for(const n of LIFE.npcs)if(n.g.visible&&n.g.parent===scene)test(n.g,n.g.position.x,n.g.position.z);
+    if(hit){AMB.bump+=dt;AMB.bumpG=hit}else AMB.bump=Math.max(0,AMB.bump-dt*2);
+    if(AMB.bump>.5&&AMB.qcd<=0){AMB.qcd=7;AMB.bump=0;const t=pick(['¡Quítate','¡Hazte a un lao','¡Apártate'])+', '+pick(['ashushao','agalambao','zorimbo','anaguao'])+'!';
+      say(raf,t,2.3);speakLine(t,{fem:store.look.g===1},1,'prio');const g=AMB.bumpG;
+      setTimeout(()=>{if(g&&g.visible)say(g,pick(['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ish, ni que fuera tuya la banqueta!','¡Ay mojo, qué prisa!']))},1800)}}
   const far=e=>Math.hypot(e.x-a.x,e.z-a.z)>165;
   for(const e of AMB.w){if(!out){e.g.visible=false;continue}if(night&&!e.night){e.g.visible=false;e.on=false;continue}
     if(!e.on||far(e)){if(!ambPlace(e,a,50,125)){e.g.visible=false;continue}}
