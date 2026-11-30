@@ -1106,7 +1106,7 @@ function update(dt){
   else if(P.mode==='foot'){raf.position.copy(P.pos);raf.rotation.y=P.h}
   // NPCs
   for(const p of peds){p.t+=p.dir*p.sp*dt;if(p.t>p.L||p.t<0){p.dir*=-1;p.t=clamp(p.t,0,p.L)}p.ph+=p.sp*dt*2.4;p.g.position.set(p.ax+p.ux*p.t,0,p.az+p.uz*p.t);p.g.rotation.y=Math.atan2(p.ux*p.dir,p.uz*p.dir);animPerson(p.g,p.ph,.5)}
-  for(const t of trucks){t.s+=t.dir*9*dt;if(t.s>t.L||t.s<0){t.dir*=-1;t.s=clamp(t.s,0,t.L)}let i=1;while(i<t.cum.length-1&&t.cum[i]<t.s)i++;const a=t.pts[i-1],b=t.pts[i],L=t.cum[i]-t.cum[i-1]||1,k=(t.s-t.cum[i-1])/L,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+  for(const t of trucks){if(t.pause>0)t.pause-=dt;else t.s+=t.dir*9*dt;if(t.s>t.L||t.s<0){t.dir*=-1;t.s=clamp(t.s,0,t.L)}let i=1;while(i<t.cum.length-1&&t.cum[i]<t.s)i++;const a=t.pts[i-1],b=t.pts[i],L=t.cum[i]-t.cum[i-1]||1,k=(t.s-t.cum[i-1])/L,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
     const x=a[0]+(b[0]-a[0])*k-uz*2.2*t.dir,z=a[1]+(b[1]-a[1])*k+ux*2.2*t.dir;t.g.position.set(x,0,z);t.g.rotation.y=Math.atan2(ux*t.dir,uz*t.dir);t.x=x;t.z=z;
     const ap=actor(),dx=ap.x-x,dz=ap.z-z,d=Math.hypot(dx,dz);if(d<2.8&&d>.01){ap.x+=dx/d*(2.8-d);ap.z+=dz/d*(2.8-d);if(P.mode==='truck')T.speed*=-.3}}
   // cows
@@ -1716,16 +1716,20 @@ function ambInit(){AMB.hs=housesBetween(0,2000);const T2=new Set(['s','u','r']);
   AMB.ready=true}
 function ambFrame(dt){if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
   // si alguien se te atraviesa y no te deja pasar, tu vaquero(a) le reclama
-  const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:null;AMB.qcd-=dt;
-  if(me&&out&&playing){const rr=P.mode==='horse'?1.3:.75;let hit=null;
-    const test=(g,x,z,e)=>{const dx=me.x-x,dz=me.z-z,d=Math.hypot(dx,dz);if(d<rr&&d>.001){me.x+=dx/d*(rr-d);me.z+=dz/d*(rr-d);hit=g;if(e)e.pause=Math.max(e.pause||0,.25)}};
+  const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:P.mode==='truck'?T.pos:null;AMB.qcd-=dt;
+  if(me&&out&&playing){const rr=P.mode==='horse'?1.3:P.mode==='truck'?2.2:.75;let hit=null;
+    const test=(g,x,z,e,ex=0,who=g)=>{const r=rr+ex,dx=me.x-x,dz=me.z-z,d=Math.hypot(dx,dz);if(d<r&&d>.001){me.x+=dx/d*(r-d);me.z+=dz/d*(r-d);hit=who;if(e)e.pause=Math.max(e.pause||0,.25)}};
     for(const e of AMB.w)if(e.g.visible)test(e.g,e.x,e.z,e);
     for(const q of peds)if(q.g.visible)test(q.g,q.g.position.x,q.g.position.z,q);
     for(const n of LIFE.npcs)if(n.g.visible&&n.g.parent===scene)test(n.g,n.g.position.x,n.g.position.z);
+    for(const e of AMB.r)if(e.g.visible)test(e.g,e.x,e.z,e,.7,e.g.userData.c);
+    for(const e of AMB.b)if(e.g.visible)test(e.g,e.x,e.z,e,.35,e.g.userData.c);
+    for(const t of trucks)if(t.g.visible!==false)test(t.g,t.x,t.z,t,.7,t.g);
     if(hit){AMB.bump+=dt;AMB.bumpG=hit}else AMB.bump=Math.max(0,AMB.bump-dt*2);
     if(AMB.bump>.5&&AMB.qcd<=0){AMB.qcd=7;AMB.bump=0;const t=pick(['¡Quítate','¡Hazte a un lao','¡Apártate'])+', '+pick(['ashushao','agalambao','zorimbo','anaguao'])+'!';
       say(raf,t,2.3);speakLine(t,{fem:store.look.g===1},1,'prio');const g=AMB.bumpG;
-      setTimeout(()=>{if(g&&g.visible)say(g,pick(['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ish, ni que fuera tuya la banqueta!','¡Ay mojo, qué prisa!']),2.3,'queue')},1800)}}
+      const veh=g&&g.parent&&g.parent!==scene?'mon':trucks.some(t=>t.g===g)?'car':'pie';
+      setTimeout(()=>{if(g&&g.visible&&(!g.parent||g.parent.visible))say(g,pick(veh==='car'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, déjeme pasar!','¡Ish, ni que fuera tuya la calle!']:veh==='mon'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, qué prisa!','¡Ish, ni que fuera tuyo el camino!','¡Ay, perdón, mi rey!']:['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ish, ni que fuera tuya la banqueta!','¡Ay mojo, qué prisa!']),veh==='car'?3.2:2.3,'queue')},1800)}}
   const far=e=>Math.hypot(e.x-a.x,e.z-a.z)>165;
   for(const e of AMB.w){if(!out){e.g.visible=false;continue}if(night&&!e.night){e.g.visible=false;e.on=false;continue}
     if(!e.on||far(e)){if(!ambPlace(e,a,50,125)){e.g.visible=false;continue}}
@@ -1735,10 +1739,10 @@ function ambFrame(dt){if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t
       if(d<5.5&&e.cd<=0){e.pause=2.2;e.cd=35;say(e.g,saludo(e.g))}}
     e.g.position.set(e.x,0,e.z);e.g.visible=d<110;e.g.userData.body.castShadow=d<45}
   for(const e of AMB.r){if(!out||night){e.g.visible=false;e.on=false;continue}if(!e.on||far(e)){if(!ambPlace(e,a,70,140)){e.g.visible=false;continue}}
-    ambStep(e,dt);e.ph+=dt*e.sp*1.15;e.g.position.set(e.x,0,e.z);e.g.rotation.y=lerpAng(e.g.rotation.y,e.h,1-Math.exp(-5*dt));animHorse(e.g.userData.h,e.ph,.45);e.g.visible=true;
+    if(e.pause>0)e.pause-=dt;else{ambStep(e,dt);e.ph+=dt*e.sp*1.15}e.g.position.set(e.x,0,e.z);e.g.rotation.y=lerpAng(e.g.rotation.y,e.h,1-Math.exp(-5*dt));animHorse(e.g.userData.h,e.ph,.45);e.g.visible=true;
     const d=Math.hypot(e.x-a.x,e.z-a.z);e.cd-=dt;if(d<8&&e.cd<=0){e.cd=40;say(e.g.userData.c,pick(['¡Adiú!','¡Buenaj!','¿Va pa la cabalgata?','¡Ándele pue!']),2.4)}}
   for(const e of AMB.b){if(!out||night){e.g.visible=false;e.on=false;continue}if(!e.on||far(e)){if(!ambPlace(e,a,70,140)){e.g.visible=false;continue}}
-    ambStep(e,dt);e.ph+=dt*e.sp*1.6;e.g.position.set(e.x,0,e.z);e.g.rotation.y=lerpAng(e.g.rotation.y,e.h,1-Math.exp(-5*dt));const u=e.g.userData.c.userData,s=Math.sin(e.ph);
+    if(e.pause>0)e.pause-=dt;else{ambStep(e,dt);e.ph+=dt*e.sp*1.6}e.g.position.set(e.x,0,e.z);e.g.rotation.y=lerpAng(e.g.rotation.y,e.h,1-Math.exp(-5*dt));const u=e.g.userData.c.userData,s=Math.sin(e.ph);
     u.lL.rotation.x=-1.1+s*.45;u.lR.rotation.x=-1.1-s*.45;u.lL.userData.knee.rotation.x=1.3-s*.4;u.lR.userData.knee.rotation.x=1.3+s*.4;e.g.visible=true}
   for(const e of AMB.s){if(!out){e.g.visible=false;continue}const d0=e.on?Math.hypot(e.x-a.x,e.z-a.z):1e9;
     if(!e.on||d0>150){const hs=AMB.hs;let ok=false;for(let k=0;k<30&&!ok;k++){const i=hs[Math.floor(Math.random()*hs.length)],f=houseFront(i,1.1),d=Math.hypot(f.x-a.x,f.z-a.z);if(d<45||d>120)continue;
