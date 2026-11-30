@@ -781,7 +781,10 @@ function build(){
     const sign=ctex(512,72,(g2,w,h)=>{g2.fillStyle='#2e7d4f';g2.fillRect(0,0,w,h);g2.strokeStyle='#f3e6c8';g2.lineWidth=5;g2.strokeRect(5,5,w-10,h-10);g2.fillStyle='#fbf3e2';g2.font='700 34px "Work Sans",sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillText('ASOCIACIÓN GANADERA LOCAL',w/2,h/2+2)});
     off.add(mesh(new THREE.PlaneGeometry(11,1.55),new THREE.MeshBasicMaterial({map:sign}),0,3.75,4.58,false));scene.add(off);addRect(ox,oz,th,16,9,6);
     F(2,-18,26,-18);F(2,-18,2,-2);F(26,-18,26,-2);F(14,-18,14,-2);F(2,-2,6,-2);F(9,-2,18,-2);F(21,-2,26,-2);
-    for(let k=0;k<4;k++){const[hx,hz]=W(k<2?8:20,-10);const g2=makeCow(k+2);scene.add(g2);cows.push({g:g2,x:hx+(k%2?2:-2),z:hz,vx:0,vz:0,h:rnd()*6,wt:0,wa:0,ws:0,ph:rnd()*6,penned:false,main:false,hx,hz,leash:4})}
+    // corrales llenos: 6 vacas y 3 becerros por corral, cada becerro pegado a su mamá
+    for(let pn=0;pn<2;pn++){const moms=[];for(let k=0;k<6;k++){const[hx,hz]=W(5.5+(k%2)*5+pn*12,-14.5+Math.floor(k/2)*4.5);const g2=makeCow(k+pn*3+2);scene.add(g2);
+        const c={g:g2,x:hx+(rnd()-.5),z:hz+(rnd()-.5),vx:0,vz:0,h:rnd()*6,wt:rnd()*3,wa:0,ws:0,ph:rnd()*6,penned:false,main:false,hx,hz,leash:2,pen:true};cows.push(c);moms.push(c)}
+      for(let k=0;k<3;k++){const m=moms[k*2+(pn?1:0)],g2=makeCalf(k+pn*2);scene.add(g2);cows.push({g:g2,x:m.x+1,z:m.z+.5,vx:0,vz:0,h:m.h,wt:0,wa:0,ws:0,ph:rnd()*6,penned:false,main:false,hx:m.x,hz:m.z,leash:1.4,pen:true,mom:m,calf:true})}}
     const[bx,bz]=W(-14,-10);const bas=mesh(new THREE.BoxGeometry(3.2,.3,7.5),M(0x8d8d8d),bx,.15,bz,false);bas.rotation.y=th;scene.add(bas);
     const[kx,kz]=W(-19,-10);const bk=mesh(new THREE.BoxGeometry(2.2,2.6,2.2),M(0x2e7d4f),kx,1.3,kz);bk.rotation.y=th;scene.add(bk);addRect(kx,kz,th,2.2,2.2,3);
     const[ex,ez]=W(24,-6);const ramp=mesh(new THREE.BoxGeometry(2.6,.25,6),M(0x8a6a48),ex,.75,ez);ramp.rotation.set(0,th,0);ramp.rotateX(-.25);scene.add(ramp);addRect(ex,ez,th,2.6,6,1.6);
@@ -1109,8 +1112,9 @@ function update(dt){
   // cows
   const a=actor();
   for(const c of cows){const dx=c.x-a.x,dz=c.z-a.z,d=Math.hypot(dx,dz),fr=P.mode==='horse'?16:P.mode==='truck'?14:10;let tx=0,tz=0;if(d>320)continue;
-    if(!c.penned&&d<fr&&d>.01){const sp=(P.mode==='foot'?3.6:6)*(1-d/fr*.4);tx=dx/d*sp;tz=dz/d*sp}
-    else{c.wt-=dt;if(c.wt<0){c.wt=2+rnd()*4;c.wa=rnd()*6.28;c.ws=rnd()<.5?.9:0}tx=Math.sin(c.wa)*c.ws;tz=Math.cos(c.wa)*c.ws}
+    if(c.mom){c.hx=c.mom.x;c.hz=c.mom.z}
+    if(!c.penned&&!c.pen&&d<fr&&d>.01){const sp=(P.mode==='foot'?3.6:6)*(1-d/fr*.4);tx=dx/d*sp;tz=dz/d*sp}
+    else{c.wt-=dt;if(c.wt<0){c.wt=2+rnd()*4;c.wa=rnd()*6.28;c.ws=rnd()<.5?.9:0}tx=Math.sin(c.wa)*c.ws;tz=Math.cos(c.wa)*c.ws;if(c.mom){const mx=c.mom.x-c.x,mz=c.mom.z-c.z,md=Math.hypot(mx,mz);if(md>1.1){tx=mx/md*1.4;tz=mz/md*1.4}}}
     c.vx+=(tx-c.vx)*Math.min(1,3*dt);c.vz+=(tz-c.vz)*Math.min(1,3*dt);c.x+=c.vx*dt;c.z+=c.vz*dt;
     const lx=c.x-c.hx,lz=c.z-c.hz,ld=Math.hypot(lx,lz);if(ld>c.leash){c.x-=lx/ld*(ld-c.leash);c.z-=lz/ld*(ld-c.leash)}
     if(c.main){const ax2=c.x-ARENA.x,az2=c.z-ARENA.z,ad=Math.hypot(ax2,az2);if(ad<ARENA.r+1.5){c.x=ARENA.x+ax2/ad*(ARENA.r+1.5);c.z=ARENA.z+az2/ad*(ARENA.r+1.5)}}
@@ -2079,8 +2083,8 @@ const DOG_SEG=[[[.18,1.19],[1.44,2.05],[2.79,3.28],[3.4,4.05],[4.08,4.73],[4.87,
 function bark(v,voz=0){if(!AU.ctx||!AU.dogBuf||v<.01)return 0;const c=AU.ctx,t=c.currentTime,[st,en]=pick(DOG_SEG[voz%3]),du=en-st,src=c.createBufferSource(),g=c.createGain();src.buffer=AU.dogBuf;src.playbackRate.value=.94+Math.random()*.12;
   g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+du-.06);g.gain.linearRampToValueAtTime(0,t+du);src.connect(g).connect(AU.master);src.start(t,st,du+.02);return du}
 const MOO_SEG=[[0,2.5],[3.6,3],[7.6,1.6],[10,2.8],[14,3.1]];
-function sfx(k,v=.5,pan=0){if(!AU.ctx)return;const t=AU.ctx.currentTime;
-  if(k==='moo'&&AU.mooBuf){const c=AU.ctx,[st,du]=pick(MOO_SEG),src=c.createBufferSource(),g=c.createGain();src.buffer=AU.mooBuf;src.playbackRate.value=.92+Math.random()*.16;
+function sfx(k,v=.5,pan=0,rate=1){if(!AU.ctx)return;const t=AU.ctx.currentTime;
+  if(k==='moo'&&AU.mooBuf){const c=AU.ctx,[st,du]=pick(MOO_SEG),src=c.createBufferSource(),g=c.createGain();src.buffer=AU.mooBuf;src.playbackRate.value=(.92+Math.random()*.16)*rate;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*1.1,t+.06);g.gain.setValueAtTime(v*1.1,t+du-.25);g.gain.linearRampToValueAtTime(0,t+du);src.connect(g);
     if(c.createStereoPanner&&pan){const pn=c.createStereoPanner();pn.pan.value=clamp(pan,-1,1)*.8;g.connect(pn).connect(AU.master)}else g.connect(AU.master);src.start(t,st,du+.05);return}
   else if(k==='bark'){bark(v*1.6,Math.floor(Math.random()*3))}
@@ -2127,7 +2131,7 @@ function updateAudio(dt){if(!AU.ctx||!AU.on)return;const a=actor(),c=AU.ctx,now=
   {const hz=62+ef*.95;AU.engG.gain.setTargetAtTime(eg,now,.25);AU.e1.frequency.setTargetAtTime(hz,now,.3);AU.e2.frequency.setTargetAtTime(hz*2.01,now,.3)}
   AU.rainG.gain.setTargetAtTime(raining?(INSIDE?.03:.09):0,now,.3);
   const dp=Math.hypot(a.x-D.parkc[0],a.z-D.parkc[1]),mg=INSIDE?(INSIDE.id==='cantina'&&jukebox?.5:0):dp<150?.55*Math.pow(1-dp/150,1.3):0;AU.mar.gain.setTargetAtTime(mg,now,.3);if(mg>.01)marimbaSched();else AU.mNext=now;
-  AU.mooT-=dt;if(AU.mooT<0){AU.mooT=8+Math.random()*10;let best=1e9,bc=null;for(const cw of cows){const d=Math.hypot(cw.x-a.x,cw.z-a.z);if(d<best){best=d;bc=cw}}if(best<70&&!INSIDE){const dx=(bc.x-a.x)/(best||1),dz=(bc.z-a.z)/(best||1);sfx('moo',.5*(1-best/70)+.05,dx*-Math.cos(camYaw)+dz*Math.sin(camYaw))}}}
+  AU.mooT-=dt;if(AU.mooT<0){AU.mooT=8+Math.random()*10;let best=1e9,bc=null;for(const cw of cows){const d=Math.hypot(cw.x-a.x,cw.z-a.z);if(d<best){best=d;bc=cw}}if(best<70&&!INSIDE){const dx=(bc.x-a.x)/(best||1),dz=(bc.z-a.z)/(best||1);sfx('moo',.5*(1-best/70)+.05,dx*-Math.cos(camYaw)+dz*Math.sin(camYaw),bc.calf?1.45:1)}}}
 
 // ---------- multijugador (servidor propio con códigos de sala)
 const clean=v=>String(v||'').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿<>]/g,'').trim().slice(0,20);
