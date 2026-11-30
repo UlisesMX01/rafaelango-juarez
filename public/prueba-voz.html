@@ -22,7 +22,7 @@
 </style>
 </head>
 <body><div class="w">
-<h1>Prueba del sonido "sh"</h1>
+<h1>Prueba del sonido "sh" <small style="font-size:13px">(versión 3, con xh)</small></h1>
 <p>Toca cada botón y escucha cuál suena más a <b>"sh"</b> (como la x de <i>Xcaret</i>). Es la misma voz que usa el juego en este teléfono.</p>
 <div class="card">
   <div class="row tg"><span>Voz:</span><button id="gm" class="on">Hombre</button><button id="gf">Mujer</button></div>
@@ -34,7 +34,7 @@
 </div>
 <script>
 const FR=[['Nueva','¡Gracias, guashul!'],['Frase completa','¡Quítate, ashushao!'],['Agradecer','¡Gracias, guashul!'],['Arrear','¡Ushe, ushe!'],['Palabra sola','ashushao']];
-const VAR=[['Como está ahora',s=>s],['1 · con x',s=>s.replace(/sh/gi,'x')],['2 · con ch',s=>s.replace(/sh/gi,'ch')],['3 · con shh',s=>s.replace(/sh/gi,'shh')],['4 · con sch',s=>s.replace(/sh/gi,'sch')],['5 · con tsh',s=>s.replace(/sh/gi,'tsh')],['6 · con xh',s=>s.replace(/gua/gi,'wa').replace(/sh/gi,'xh')]];
+const VAR=[['Como está ahora',s=>s],['6 · con xh',s=>s.replace(/gua/gi,'wa').replace(/sh/gi,'xh')],['1 · con x',s=>s.replace(/sh/gi,'x')],['2 · con ch',s=>s.replace(/sh/gi,'ch')],['3 · con shh',s=>s.replace(/sh/gi,'shh')],['4 · con sch',s=>s.replace(/sh/gi,'sch')],['5 · con tsh',s=>s.replace(/sh/gi,'tsh')]];
 let fem=false,voices=[],pick=null;
 const F=/paulina|m[oó]nica|helena|laura|sabina|marisol|paloma|luc[ií]a|elvira|dalia|camila|female|mujer|esperanza|ximena|valeria|ang[eé]lica|isabela/i,MM=/juan|jorge|diego|carlos|pablo|ra[uú]l|enrique|[aá]lvaro|\bmale|hombre|andr[eé]s|gerardo|miguel|eddy|reed|rocko|grandpa/i;
 function load(){const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)&&!/es[-_]ES/i.test(v.lang)&&!/spain|españa|espana|castellano/i.test(v.name));
