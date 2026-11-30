@@ -22,7 +22,7 @@
 </style>
 </head>
 <body><div class="w">
-<h1>Prueba del sonido "sh" <small style="font-size:13px">(versión 4, adioj puej)</small></h1>
+<h1>Prueba del sonido "sh" <small style="font-size:13px">(versión 5, ishcaréco)</small></h1>
 <p>Toca cada botón y escucha cuál suena más a <b>"sh"</b> (como la x de <i>Xcaret</i>). Es la misma voz que usa el juego en este teléfono.</p>
 <div class="card">
   <div class="row tg"><span>Voz:</span><button id="gm" class="on">Hombre</button><button id="gf">Mujer</button></div>
@@ -33,7 +33,7 @@
 <p><small>El botón café es como suena ahora en el juego. Dime el número de la opción que te guste.</small></p>
 </div>
 <script>
-const FR=[['Despedida','¡Adiós, pues!'],['Nueva','¡Gracias, guashul!'],['Frase completa','¡Quítate, ashushao!'],['Agradecer','¡Gracias, guashul!'],['Arrear','¡Ushe, ushe!'],['Palabra sola','ashushao']];
+const FR=[['Ishcaréco','¡Ihscaréco, cuánto jején!'],['Despedida','¡Adiós, pues!'],['Nueva','¡Gracias, guashul!'],['Frase completa','¡Quítate, ashushao!'],['Agradecer','¡Gracias, guashul!'],['Arrear','¡Ushe, ushe!'],['Palabra sola','ashushao']];
 const VAR=[['Como está ahora',s=>s],['6 · con xh',s=>s.replace(/gua/gi,'wa').replace(/sh/gi,'xh')],['1 · con x',s=>s.replace(/sh/gi,'x')],['2 · con ch',s=>s.replace(/sh/gi,'ch')],['3 · con shh',s=>s.replace(/sh/gi,'shh')],['4 · con sch',s=>s.replace(/sh/gi,'sch')],['5 · con tsh',s=>s.replace(/sh/gi,'tsh')]];
 let fem=false,voices=[],pick=null;
 const F=/paulina|m[oó]nica|helena|laura|sabina|marisol|paloma|luc[ií]a|elvira|dalia|camila|female|mujer|esperanza|ximena|valeria|ang[eé]lica|isabela/i,MM=/juan|jorge|diego|carlos|pablo|ra[uú]l|enrique|[aá]lvaro|\bmale|hombre|andr[eé]s|gerardo|miguel|eddy|reed|rocko|grandpa/i;
@@ -48,7 +48,7 @@ function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(
   const same=fem?voices.some(v=>F.test(v.name)):voices.some(v=>MM.test(v.name));u.pitch=fem?(same?1.12:1.4):(same?.95:.62);u.rate=1.1;speechSynthesis.speak(u)}
 const L=document.getElementById('list');
 for(const[tt,fr]of FR){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>'+tt+': '+fr+'</h2>';const g=document.createElement('div');g.className='opts';
-  (tt==='Despedida'?[['Como está ahora',()=>'¡Adiój, puej!'],['1 · con h',()=>'¡Adióh, pueh!'],['2 · con jh',()=>'¡Adiójh, puéjh!'],['3 · con doble j',()=>'¡Adiójj, puejj!'],['4 · vocal larga',()=>'¡Adióoj, puéej!'],['5 · separada',()=>'¡Adió-j, pué-j!'],['6 · jota suave',()=>'¡Adiój... puéj!'],['7 · normal (sin tonada)',()=>'¡Adiós, pues!']]:tt==='Nueva'?[['6 · como la pediste',()=>'¡Gracias, waxhul!'],['Como está ahora',s=>s]]:VAR).forEach(([n,f],i)=>{const b=document.createElement('button');if(n==='Como está ahora')b.className='act';const t=f(fr);b.innerHTML='<b>'+n+'</b>'+t;b.onclick=()=>speak(t);g.append(b)});c.append(g);L.append(c)}
+  (tt==='Ishcaréco'?[['Como sonaba antes',()=>'¡Ihjcaréco, cuánto jején!'],['Nueva (con xh)',()=>'¡Ixhcaréco, cuánto jején!'],['Opción 2',()=>'¡Ixhcaréco!'],['Opción 3',()=>'¡Ish, caréco, cuánto jején!']]:tt==='Despedida'?[['Como está ahora',()=>'¡Adiój, puej!'],['1 · con h',()=>'¡Adióh, pueh!'],['2 · con jh',()=>'¡Adiójh, puéjh!'],['3 · con doble j',()=>'¡Adiójj, puejj!'],['4 · vocal larga',()=>'¡Adióoj, puéej!'],['5 · separada',()=>'¡Adió-j, pué-j!'],['6 · jota suave',()=>'¡Adiój... puéj!'],['7 · normal (sin tonada)',()=>'¡Adiós, pues!']]:tt==='Nueva'?[['6 · como la pediste',()=>'¡Gracias, waxhul!'],['Como está ahora',s=>s]]:VAR).forEach(([n,f],i)=>{const b=document.createElement('button');if(n==='Como está ahora')b.className='act';const t=f(fr);b.innerHTML='<b>'+n+'</b>'+t;b.onclick=()=>speak(t);g.append(b)});c.append(g);L.append(c)}
 const tg=f=>{fem=f;document.getElementById('gm').classList.toggle('on',!f);document.getElementById('gf').classList.toggle('on',f);load()};
 document.getElementById('gm').onclick=()=>tg(false);document.getElementById('gf').onclick=()=>tg(true);
 if('speechSynthesis' in window){load();speechSynthesis.onvoiceschanged=load}else document.getElementById('info').textContent='Este navegador no tiene voz.';
