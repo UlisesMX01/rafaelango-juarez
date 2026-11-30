@@ -1479,7 +1479,7 @@ function vozInit(){if(!('speechSynthesis' in window))return;const load=()=>{cons
   const lat=vs.filter(v=>!/es[-_]ES/i.test(v.lang)&&!/spain|españa|espana|castellano/i.test(v.name));VOZ.langOnly=!lat.length&&vs.length>0;
   VOZ.f=lat.find(v=>F.test(v.name))||null;VOZ.m=lat.find(v=>MM.test(v.name)&&!F.test(v.name))||null;VOZ.any=lat[0]||null};load();try{speechSynthesis.addEventListener('voiceschanged',load)}catch(e){speechSynthesis.onvoiceschanged=load}}
 // tonada costeña (Tabasco / sur de Veracruz): s aspirada, se comen la d y las terminaciones, habla más ligerito
-const COSTA=[[/guashul/gi,'waxhul'],[/\badiós\b/gi,'adióh'],[/\bpara el\b/gi,'pal'],[/\bpara\b/gi,'pa'],[/\bpues\b/gi,'pueh'],[/\bnada\b/gi,'na'],[/\busted\b/gi,'ujté'],[/\bustedes\b/gi,'ujtede'],[/\bverdad\b/gi,'verdá'],[/\btodo\b/gi,'to'],[/\bseñor\b/gi,'seño'],[/\bmuy\b/gi,'mu'],
+const COSTA=[[/guashul/gi,'waxhul'],[/\badiós\b/gi,'adióh'],[/\badi[oó]o+s\b/gi,'adióooh'],[/\bpara el\b/gi,'pal'],[/\bpara\b/gi,'pa'],[/\bpues\b/gi,'pueh'],[/\bnada\b/gi,'na'],[/\busted\b/gi,'ujté'],[/\bustedes\b/gi,'ujtede'],[/\bverdad\b/gi,'verdá'],[/\btodo\b/gi,'to'],[/\bseñor\b/gi,'seño'],[/\bmuy\b/gi,'mu'],
   [/ado\b/gi,'ao'],[/ada\b/gi,'á'],[/ido\b/gi,'ío'],[/([aeiouáéíóú])d([aeo])\b/gi,'$1$2'],
   [/s(?=[bcdfgjklmnpqtvz])/gi,'j'],[/s(?=[\s,;:!?.…]|$)/gi,'j'],[/([aeiou])d\b/gi,'$1']];
 function costeno(t){let r=' '+t+' ';for(const[a,b]of COSTA)r=r.replace(a,b);return r.trim()}
@@ -1718,18 +1718,18 @@ function ambFrame(dt){if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t
   // si alguien se te atraviesa y no te deja pasar, tu vaquero(a) le reclama
   const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:P.mode==='truck'?T.pos:null;AMB.qcd-=dt;
   if(me&&out&&playing){const rr=P.mode==='horse'?1.3:P.mode==='truck'?2.2:.75;let hit=null;
-    const test=(g,x,z,e,ex=0,who=g)=>{const r=rr+ex,dx=me.x-x,dz=me.z-z,d=Math.hypot(dx,dz);if(d<r&&d>.001){me.x+=dx/d*(r-d);me.z+=dz/d*(r-d);hit=who;if(e)e.pause=Math.max(e.pause||0,.25)}};
+    const now=performance.now(),test=(g,x,z,e,ex=0,who=g)=>{if(g.userData.nob>now)return;const r=Math.max(rr+ex,e&&e.cum?2.95:0),dx=me.x-x,dz=me.z-z,d=Math.hypot(dx,dz);if(d<r+.2&&d>.001){if(d<r){me.x+=dx/d*(r-d);me.z+=dz/d*(r-d)}hit=who;hitB=g;if(e)e.pause=Math.max(e.pause||0,.3)}};let hitB=null;
     for(const e of AMB.w)if(e.g.visible)test(e.g,e.x,e.z,e);
     for(const q of peds)if(q.g.visible)test(q.g,q.g.position.x,q.g.position.z,q);
     for(const n of LIFE.npcs)if(n.g.visible&&n.g.parent===scene)test(n.g,n.g.position.x,n.g.position.z);
     for(const e of AMB.r)if(e.g.visible)test(e.g,e.x,e.z,e,.7,e.g.userData.c);
     for(const e of AMB.b)if(e.g.visible)test(e.g,e.x,e.z,e,.35,e.g.userData.c);
     for(const t of trucks)if(t.g.visible!==false)test(t.g,t.x,t.z,t,.7,t.g);
-    if(hit){AMB.bump+=dt;AMB.bumpG=hit}else AMB.bump=Math.max(0,AMB.bump-dt*2);
+    if(hit){AMB.bump+=dt;AMB.bumpG=hit;AMB.bumpB=hitB}else AMB.bump=Math.max(0,AMB.bump-dt*.8);
     if(AMB.bump>.5&&AMB.qcd<=0){AMB.qcd=7;AMB.bump=0;const t=pick(['¡Quítate','¡Hazte a un lao','¡Apártate'])+', '+pick(['ashushao','agalambao','zorimbo','anaguao'])+'!';
-      say(raf,t,2.3);speakLine(t,{fem:store.look.g===1},1,'prio');const g=AMB.bumpG;
+      say(raf,t,2.3);speakLine(t,{fem:store.look.g===1},1,'prio');const g=AMB.bumpG,gb=AMB.bumpB;
       const veh=g&&g.parent&&g.parent!==scene?'mon':trucks.some(t=>t.g===g)?'car':'pie';
-      setTimeout(()=>{if(g&&g.visible&&(!g.parent||g.parent.visible))say(g,pick(veh==='car'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, déjeme pasar!','¡Ihscaréco, ni que fuera tuya la calle!']:veh==='mon'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, qué prisa!','¡Ihscaréco, ni que fuera tuyo el camino!','¡Ay, perdón, mi rey!']:['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ihscaréco, ni que fuera tuya la banqueta!','¡Ay mojo, qué prisa!']),veh==='car'?3.2:2.3,'queue')},1800)}}
+      setTimeout(()=>{if(gb)gb.userData.nob=performance.now()+3500;if(g&&g.visible&&(!g.parent||g.parent.visible))say(g,pick(veh==='car'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, déjeme pasar!','¡Ihscaréco, ni que fuera tuya la calle!']:veh==='mon'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, qué prisa!','¡Ihscaréco, ni que fuera tuyo el camino!','¡Ay, perdón, mi rey!']:['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ihscaréco, ni que fuera tuya la banqueta!','¡Ay mojo, qué prisa!']),veh==='car'?3.2:2.3,'queue')},1800)}}
   const far=e=>Math.hypot(e.x-a.x,e.z-a.z)>165;
   for(const e of AMB.w){if(!out){e.g.visible=false;continue}if(night&&!e.night){e.g.visible=false;e.on=false;continue}
     if(!e.on||far(e)){if(!ambPlace(e,a,50,125)){e.g.visible=false;continue}}
