@@ -862,11 +862,14 @@ function buildPalacio(th){
   g.add(mesh(mergeParts(bal),VCM,0,0,0));bakeGroup(g)
 }
 // --- Camionetas de redila ganaderas (con 1 a 3 vacas o caballos) y el caos del crucero sin semáforo
-function makeRedila(color,cargo){const g=makeTruck(color),wood=M(0x8a6a44),wood2=M(0x6f5232),P=[];
-  // estacas y tablas de la redila sobre la caja (de z -2.45 a -0.2)
-  for(const x of[-1.02,1.02])for(let k=0;k<6;k++){const z=-2.4+k*.44;g.add(mesh(new THREE.BoxGeometry(.08,1.9,.08),k%2?wood:wood2,x,2.02,z))}
-  for(let k=0;k<5;k++){const x=-.95+k*.475;g.add(mesh(new THREE.BoxGeometry(.08,1.9,.08),wood2,x,2.02,-2.47));g.add(mesh(new THREE.BoxGeometry(.08,1.9,.08),wood2,x,2.02,-.15))}
-  for(const y of[1.55,1.95,2.35,2.72,2.92]){for(const x of[-1.03,1.03])g.add(mesh(new THREE.BoxGeometry(.05,.13,2.3),wood,x,y,-1.3,false));g.add(mesh(new THREE.BoxGeometry(2.1,.13,.05),wood,0,y,-2.48,false));g.add(mesh(new THREE.BoxGeometry(2.1,.13,.05),wood,0,y,-.15,false))}
+function makeRedila(color,cargo){const g=makeTruck(color),fe=M(Math.random()<.5?0x1b1d22:0x1d2a4a),P=[];
+  // redila de fierro (tubo negro o azul marino) sobre la caja (de z -2.45 a -0.15), más alta que el toldo
+  for(const x of[-1.02,1.02])for(let k=0;k<6;k++){const z=-2.4+k*.45;g.add(mesh(new THREE.BoxGeometry(.06,1.9,.06),fe,x,2.02,z))}
+  for(let k=0;k<5;k++){const x=-.96+k*.48;g.add(mesh(new THREE.BoxGeometry(.06,1.9,.06),fe,x,2.02,-2.47));g.add(mesh(new THREE.BoxGeometry(.06,1.9,.06),fe,x,2.02,-.15))}
+  for(const y of[1.5,1.85,2.2,2.55,2.95]){const r=y===2.95?.04:.025;for(const x of[-1.02,1.02])g.add(mesh(new THREE.CylinderGeometry(r,r,2.32,6).rotateX(Math.PI/2),fe,x,y,-1.3,false));
+    for(const z of[-2.47,-.15])g.add(mesh(new THREE.CylinderGeometry(r,r,2.08,6).rotateZ(Math.PI/2),fe,0,y,z,false))}
+  // barrotes delgados entre los postes
+  for(const x of[-1.02,1.02])for(let k=0;k<5;k++)g.add(mesh(new THREE.CylinderGeometry(.015,.015,1.45,5),fe,x,2.22,-2.18+k*.45,false));
   // carga: 1 a 3 animales mirando hacia adelante
   const n=cargo.length,sc=n===1?.82:n===2?.68:.56,xs=n===1?[0]:n===2?[-.45,.45]:[-.6,0,.6];
   cargo.forEach((k,i)=>{let a;if(k.t==='horse'){a=makeHorse(k.c,false,null,true);a.scale.setScalar(sc*.95)}else{a=makeCow(k.c);a.scale.setScalar(sc)}
