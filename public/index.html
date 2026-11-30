@@ -1070,7 +1070,7 @@ function input(){let x=joy.x,y=joy.y;
   if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;if(keys.KeyW||keys.ArrowUp)y-=1;if(keys.KeyS||keys.ArrowDown)y+=1;
   const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y,run:P.run||keys.ShiftLeft||keys.ShiftRight}}
 let toastT=0,TALK=null;const TALKf=()=>{TALK={fem:true}},TALKm=()=>{TALK={fem:false}};
-const LOCALRX=/adi[uú]|ay juela|iche|atarantao|chibol|la l[ií]a|patr[oó]n|chuculum|titipuchal|ligerito|corriendito|aguajal|bocho|guashul|chilla|chas chas|zorimbo|ish careca|julepe|soyenco|dilat|pozol|chanchamito|turulete|culeca|noveler|portillo|peje|juil|chucumite|ushe/i;
+const LOCALRX=/adi[uú]|ay juela|iche|atarantao|chibol|la l[ií]a|patr[oó]n|chuculum|titipuchal|ligerito|corriendito|aguajal|bocho|guashul|chilla|chas chas|zorimbo|ish careca|ihscar[eé]co|julepe|soyenco|dilat|pozol|chanchamito|turulete|culeca|noveler|portillo|peje|juil|chucumite|ushe/i;
 function toast(t,s='',quiet){if(TALK&&typeof t==='string'){const who=TALK;TALK=null;if(typeof speakLine==='function')speakLine(t+(s?' '+s:''),who,2)}
   else if(!quiet&&typeof t==='string'&&typeof speakLine==='function'&&LOCALRX.test(t+' '+s))speakLine(t+(s?'. '+s:''),NARR,2,'queue');const el=$('toast');el.innerHTML='';el.append(t);if(s){const sm=document.createElement('small');sm.textContent=s;el.append(sm)}el.style.opacity=1;toastT=4}
 function callHorse(){if(INSIDE)return toast('Estás adentro','Sal para llamar a tu caballo.');if(P.mode==='horse'||P.mode==='bull')return;const a=P.mode==='truck'?T.pos:P.pos;H.pos.set(a.x-Math.sin(camYaw)*5,0,a.z-Math.cos(camYaw)*5);resolve(H.pos,1);H.h=camYaw;toast('¡Fiuuu!','Tu caballo viene en camino.')}
@@ -1468,7 +1468,7 @@ function mDist(m){const a=actor();if(m.room){const r=ROOMS[m.room];if(INSIDE===r
 
 // ---------- vida del pueblo: gente, animales y sucesos inesperados
 const LIFE={npcs:[],dogs:[],hens:[],pigs:[],egrets:[],vult:[],acts:[],ev:null,evT:75,bub:[],t:0};
-const SAYS=['¡Buenas!','¿Cómo está usted?','¡Adiú!','¡Adiú, pues!','¡Uy, qué bocho!','¿Ya tomó su pozol?','Saludos a la juamilia','¿Va a caer un burro aguacero?','¿Qué dice el patrón?','No se me dilate, ¿eh?','¡Ay mojo, qué sombrerote!','¡Corriendito, que ya empieza la toreada!','¡Ay misho, qué caballo tan chulo!','¿Ya vio el titipuchal de vacas en la Ganadera?','Ahí andan los chombos volando','¡Ish careca, cuánto jején!','Cuidado con las mandingas, pican feo','Voy a la tienda por un chanchamito','No sea novelero, ¿eh?','Ando bien atarantao con este bocho','¡Ándele pues, adiú!'];
+const SAYS=['¡Buenas!','¿Cómo está usted?','¡Adiú!','¡Adiú, pues!','¡Uy, qué bocho!','¿Ya tomó su pozol?','Saludos a la juamilia','¿Va a caer un burro aguacero?','¿Qué dice el patrón?','No se me dilate, ¿eh?','¡Ay mojo, qué sombrerote!','¡Corriendito, que ya empieza la toreada!','¡Ay misho, qué caballo tan chulo!','¿Ya vio el titipuchal de vacas en la Ganadera?','Ahí andan los chombos volando','¡Ihscaréco, cuánto jején!','Cuidado con las mandingas, pican feo','Voy a la tienda por un chanchamito','No sea novelero, ¿eh?','Ando bien atarantao con este bocho','¡Ándele pues, adiú!'];
 function saludo(g){const fem=g&&g.userData&&g.userData.fem,p=dayP(),hora=nightF>.6?'Buenas noches':hourOf(p)<12?'Buenos días':'Buenas tardes';
   if(fem&&Math.random()<.6)return pick(['¡Adiós!','¡Adióoos!','¡Adiú!','¡Adiú, guashul!','¡Adiós, pues!','¡Adiú, no te dilates!','¡Ay juela, qué bocho!']);if(Math.random()<.22)return pick([hora,'¡'+hora+'!',hora+', ¿cómo está usted?']);return pick(SAYS)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1571,7 +1571,7 @@ function lifeFrame(dt){if(!LIFE.bub.length)return;LIFE.t+=dt;const a=actor(),T2=
     else if(n.kind==='chat'){n.ph+=dt;const u=g.userData,gest=Math.max(0,Math.sin(n.ph*.9+n.x))*.7;u.aR.rotation.x=-gest*Math.abs(Math.sin(n.ph*3));u.aL.rotation.x=Math.sin(T2*1.5+n.z)*.04;u.body.position.y=Math.sin(T2*1.6+n.x)*.004;
       if(d<5&&n.cd<=0){n.cd=25;g.rotation.y=ang2(a.x-n.x,a.z-n.z);say(g,saludo(g))}}
     else if(n.kind==='sweep'){n.ph+=dt*2.2;const u=g.userData,s=Math.sin(n.ph);u.aR.rotation.set(-.75,0,.12+s*.12);u.aL.rotation.set(-.85,0,-.3+s*.12);u.broom.rotation.z=s*.35;g.rotation.y=n.h0+Math.sin(n.ph*.15)*.9;u.body.rotation.y=s*.1;
-      if(d<5&&n.cd<=0){n.cd=25;say(g,pick(['¡Adiós!','¡Adióoos!','¡Adiú!','Cuidado, que hay aguajal','¡Qué tarantín dejaron!','¡Ish careca, cuánta basura!',nightF>.6?'Buenas noches':hourOf(dayP())<12?'Buenos días':'Buenas tardes']))}}
+      if(d<5&&n.cd<=0){n.cd=25;say(g,pick(['¡Adiós!','¡Adióoos!','¡Adiú!','Cuidado, que hay aguajal','¡Qué tarantín dejaron!','¡Ihscaréco, cuánta basura!',nightF>.6?'Buenas noches':hourOf(dayP())<12?'Buenos días':'Buenas tardes']))}}
     else if(n.kind==='sit'){g.userData.body.position.y=Math.sin(T2*1.4+n.x)*.006;if(d<5&&n.cd<=0){n.cd=30;say(g,saludo(g),1.9)}}
     else if(n.kind==='vendor'){g.userData.aR.rotation.x=-.3+Math.sin(T2*2)*.05;if(d<8&&n.cd<=0){n.cd=25;say(g,pick(['¡Elotes, esquites!','¡Pishcao calientito!','¡Al chas chas, marchante!','¡Elotes con chile, pásele!']))}}}
   // perros: pasean, se echan, persiguen al caballo ladrando o te siguen un rato
@@ -1729,7 +1729,7 @@ function ambFrame(dt){if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t
     if(AMB.bump>.5&&AMB.qcd<=0){AMB.qcd=7;AMB.bump=0;const t=pick(['¡Quítate','¡Hazte a un lao','¡Apártate'])+', '+pick(['ashushao','agalambao','zorimbo','anaguao'])+'!';
       say(raf,t,2.3);speakLine(t,{fem:store.look.g===1},1,'prio');const g=AMB.bumpG;
       const veh=g&&g.parent&&g.parent!==scene?'mon':trucks.some(t=>t.g===g)?'car':'pie';
-      setTimeout(()=>{if(g&&g.visible&&(!g.parent||g.parent.visible))say(g,pick(veh==='car'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, déjeme pasar!','¡Ish, ni que fuera tuya la calle!']:veh==='mon'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, qué prisa!','¡Ish, ni que fuera tuyo el camino!','¡Ay, perdón, mi rey!']:['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ish, ni que fuera tuya la banqueta!','¡Ay mojo, qué prisa!']),veh==='car'?3.2:2.3,'queue')},1800)}}
+      setTimeout(()=>{if(g&&g.visible&&(!g.parent||g.parent.visible))say(g,pick(veh==='car'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, déjeme pasar!','¡Ihscaréco, ni que fuera tuya la calle!']:veh==='mon'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, qué prisa!','¡Ihscaréco, ni que fuera tuyo el camino!','¡Ay, perdón, mi rey!']:['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ihscaréco, ni que fuera tuya la banqueta!','¡Ay mojo, qué prisa!']),veh==='car'?3.2:2.3,'queue')},1800)}}
   const far=e=>Math.hypot(e.x-a.x,e.z-a.z)>165;
   for(const e of AMB.w){if(!out){e.g.visible=false;continue}if(night&&!e.night){e.g.visible=false;e.on=false;continue}
     if(!e.on||far(e)){if(!ambPlace(e,a,50,125)){e.g.visible=false;continue}}
