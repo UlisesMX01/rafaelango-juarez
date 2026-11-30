@@ -869,7 +869,7 @@ function buildPalacio(th){
       const cols=['#e94b3c','#f2c12e','#3aa0d8','#ffffff','#f28b30'];for(let k=0;k<6;k++){c.fillStyle=cols[k%5];c.fillRect(20+(k%3)*42,40+Math.floor(k/3)*90,34,70)}c.fillStyle='#ffffff';c.fillRect(410,60,70,90);c.fillStyle='#2b2b2b';c.fillRect(420,70,50,70)});
     sh.add(mesh(new THREE.PlaneGeometry(W2-.4,2.75),new THREE.MeshLambertMaterial({map:fr}),0,1.4,D2/2+.02,false));
     bb(.5,.9,.5,0x3a3f44,1.3,0,D2/2+.5);// bote de basura
-    const sx=g.position.x+Math.cos(g.rotation.y)*cxs+Math.sin(g.rotation.y)*cz2,sz=g.position.z-Math.sin(g.rotation.y)*cxs+Math.cos(g.rotation.y)*cz2;addRect(sx,sz,g.rotation.y,W2,D2,5)}
+    {const lx=cxs-W2/2,lz=zf;PALQ.storeEnd=[g.position.x+Math.cos(g.rotation.y)*lx+Math.sin(g.rotation.y)*lz,g.position.z-Math.sin(g.rotation.y)*lx+Math.cos(g.rotation.y)*lz]}const sx=g.position.x+Math.cos(g.rotation.y)*cxs+Math.sin(g.rotation.y)*cz2,sz=g.position.z-Math.sin(g.rotation.y)*cxs+Math.cos(g.rotation.y)*cz2;addRect(sx,sz,g.rotation.y,W2,D2,5)}
   // paso central: escalones hacia la puerta con marco
   for(let k=0;k<3;k++)B(GAP*2-.2,.18*(k+1),.5,0xe6e0cf,0,0,TD-.25-k*.5,false);
   B(GAP*2+.6,.4,.5,WH,0,3.6,.25);B(.4,3.6,.5,WH,-GAP-.1,0,.25);B(.4,3.6,.5,WH,GAP+.1,0,.25);
@@ -1038,27 +1038,117 @@ function buildParque(){const{R,Y}=PARQ,g=new THREE.Group();scene.add(g);
   edges(R[0],(a,b)=>{for(const t of[.3,.7]){const x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;g.add(mesh(new THREE.CylinderGeometry(.08,.1,1.6,6),M(0x2b2b2b),x,1.8,z));g.add(mesh(new THREE.SphereGeometry(.24,10,8),NL.bulb,x,2.72,z,false))}});
   bakeGroup(g)}
 // --- Sitio de taxis frente al Palacio: blancos con franja roja, número en la puerta, "JUAREZ" abajo y "TAXI" en la puerta trasera
-function taxiSideTex(num,frontRight){return ctex(512,96,(c,w,h)=>{c.fillStyle='#f4f4f1';c.fillRect(0,0,w,h);c.fillStyle='#d7262b';c.fillRect(0,30,w,26);
+function taxiSideTex(num,frontRight,stripe='#d7262b'){return ctex(512,96,(c,w,h)=>{c.fillStyle='#f4f4f1';c.fillRect(0,0,w,h);c.fillStyle=stripe;c.fillRect(0,30,w,26);
   const fx=frontRight?w*.62:w*.38,rx=frontRight?w*.3:w*.7;c.strokeStyle='rgba(0,0,0,.25)';c.lineWidth=2;for(const x of[w*.5,frontRight?w*.74:w*.26])c.strokeRect(x-1,4,2,h-10);
   c.fillStyle='#ffffff';c.font='800 24px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(num,fx,44);c.fillText('TAXI',rx,44);
   c.fillStyle='#1a1a1a';c.font='800 13px Arial';c.fillText('JUAREZ',fx,72)})}
-function makeTaxi(num){const g=new THREE.Group(),wh=M(0xf4f4f1),gl=M(0x26323a),dk=M(0x1d1f22);
+function makeTaxi(num,stripe='#d7262b'){const g=new THREE.Group(),wh=M(0xf4f4f1),gl=M(0x26323a),dk=M(0x1d1f22);
   g.add(mesh(new THREE.BoxGeometry(1.7,.62,4.3),wh,0,.66,0),mesh(new THREE.BoxGeometry(1.56,.5,2.1),wh,0,1.22,-.15),mesh(new THREE.BoxGeometry(1.58,.4,1.9),gl,0,1.22,-.15,false),
-    mesh(new THREE.BoxGeometry(1.72,.06,4.32),M(0xd7262b),0,.84,0,false),mesh(new THREE.BoxGeometry(1.74,.16,.12),M(0xb8b8b8),0,.48,2.17),mesh(new THREE.BoxGeometry(1.74,.16,.12),M(0xb8b8b8),0,.48,-2.17),
+    mesh(new THREE.BoxGeometry(1.72,.06,4.32),M(parseInt(stripe.slice(1),16)),0,.84,0,false),mesh(new THREE.BoxGeometry(1.74,.16,.12),M(0xb8b8b8),0,.48,2.17),mesh(new THREE.BoxGeometry(1.74,.16,.12),M(0xb8b8b8),0,.48,-2.17),
     mesh(new THREE.BoxGeometry(.3,.15,.05),HEADMAT,-.6,.78,2.16,false),mesh(new THREE.BoxGeometry(.3,.15,.05),HEADMAT,.6,.78,2.16,false),mesh(new THREE.BoxGeometry(.3,.14,.05),TAILMAT,-.62,.8,-2.16,false),mesh(new THREE.BoxGeometry(.3,.14,.05),TAILMAT,.62,.8,-2.16,false));
-  const top=ctex(128,48,(c,w,h)=>{c.fillStyle='#f4f4f1';c.fillRect(0,0,w,h);c.fillStyle='#d7262b';c.font='900 30px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('TAXI',w/2,h/2+2)});
+  const top=ctex(128,48,(c,w,h)=>{c.fillStyle='#f4f4f1';c.fillRect(0,0,w,h);c.fillStyle=stripe;c.font='900 30px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('TAXI',w/2,h/2+2)});
   const tl=mesh(new THREE.BoxGeometry(.6,.2,.22),[M(0xf4f4f1),M(0xf4f4f1),M(0xf4f4f1),M(0xf4f4f1),new THREE.MeshLambertMaterial({map:top}),new THREE.MeshLambertMaterial({map:top})],0,1.57,-.1,false);g.add(tl);
-  for(const sd of[1,-1]){const p=mesh(new THREE.PlaneGeometry(4.25,.62),new THREE.MeshLambertMaterial({map:taxiSideTex(num,sd>0)}),sd*.861,.66,0,false);p.rotation.y=sd*Math.PI/2;g.add(p)}
+  for(const sd of[1,-1]){const p=mesh(new THREE.PlaneGeometry(4.25,.62),new THREE.MeshLambertMaterial({map:taxiSideTex(num,sd>0,stripe)}),sd*.861,.66,0,false);p.rotation.y=sd*Math.PI/2;g.add(p)}
   const wg=new THREE.CylinderGeometry(.32,.32,.24,12);wg.rotateZ(Math.PI/2);for(const[x,z]of[[-.8,1.35],[.8,1.35],[-.8,-1.35],[.8,-1.35]]){g.add(mesh(wg,dk,x,.32,z));g.add(mesh(new THREE.CylinderGeometry(.15,.15,.25,8).rotateZ(Math.PI/2),M(0xd9d9d9),x*1.01,.32,z,false))}
   return g}
-function buildTaxis(){if(!window.PALQ)return;const d=PALQ.door,q=nearestRoadPt(d[0],d[1]);if(!q||!q.s)return;const ux=q.dx,uz=q.dz,w=q.s.w||7;let nx=-uz,nz=ux;if((d[0]-q.x)*nx+(d[1]-q.z)*nz<0){nx=-nx;nz=-nz}
+function buildTaxis(){if(!window.PALQ)return;const d=PALQ.door,q=nearestRoadPt(d[0],d[1]);if(!q||!q.s)return;const ux=q.dx,uz=q.dz,w=q.s.w||7;let nx=-uz,nz=ux;if((d[0]-q.x)*nx+(d[1]-q.z)*nz>0){nx=-nx;nz=-nz}// del lado de enfrente del palacio, junto a los portales
   const off=w/2-1.15,nums=['02','04','08','12','15','09'];
-  const TT=[];for(let t=-22;t<=22&&TT.length<6;t+=5.1){const x=q.x+ux*t+nx*off,z=q.z+uz*t+nz*off;if(!markers.some(m=>Math.hypot(m.x-x,m.z-z)<6.5))TT.push(t)}// sin tapar los círculos de misión
+  const TT=[];for(let t=-1;t<=40&&TT.length<6;t+=5.1){const x=q.x+ux*t+nx*off,z=q.z+uz*t+nz*off;if(!markers.some(m=>Math.hypot(m.x-x,m.z-z)<6.5))TT.push(t)}// sin tapar los círculos de misión
   nums.forEach((n,k)=>{const t=TT[k],x=q.x+ux*t+nx*off,z=q.z+uz*t+nz*off,g=makeTaxi(n);g.position.set(x,0,z);g.rotation.y=Math.atan2(ux,uz)+(k%2?.04:-.03);scene.add(g);addRect(x,z,g.rotation.y,1.8,4.4,1.8)});
   // un par de taxistas platicando junto al sitio
-  for(let k=0;k<2;k++){const v=randVillager('man'),tb=(TT[2]+TT[3])/2||0,x=q.x+ux*(tb+(k?.4:-.4))+nx*(off+1.7),z=q.z+uz*(tb+(k?.4:-.4))+nz*(off+1.7);v.position.set(x,0,z);v.rotation.y=Math.atan2(ux*(k?-1:1),uz*(k?-1:1));lifeAdd({g:v,kind:'chat',x,z,ph:Math.random()*6,cd:0})}
+  for(let k=0;k<2;k++){const v=randVillager('man'),tb=TT[0]-3.5,x=q.x+ux*(tb+(k?.4:-.4))+nx*(off+1.7),z=q.z+uz*(tb+(k?.4:-.4))+nz*(off+1.7);v.position.set(x,0,z);v.rotation.y=Math.atan2(ux*(k?-1:1),uz*(k?-1:1));lifeAdd({g:v,kind:'chat',x,z,ph:Math.random()*6,cd:0})}
   addLabel('Sitio de taxis',q.x+nx*off,4,q.z+nz*off,'place',60)}
-function build(){carnClearHouses();parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]])))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
+// --- Calle Benito Juárez cuesta abajo desde el Palacio: portales de arcos con locales en ambas aceras, sitio de taxis de franja azul a media cuadra y el Mercado Municipal al final
+const PORT={road:185,carS:[0,0],mkt:null};
+function portGeom(){const P=pairs(D.roads[PORT.road].p),segs=[];let cum=0;for(let i=1;i<P.length;i++){const[a,b]=[P[i-1],P[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,L,ux:(b[0]-a[0])/L,uz:(b[1]-a[1])/L,s0:cum});cum+=L}PORT.segs=segs;PORT.w=7;
+  const s3=segs[segs.length-1];PORT.mkt={seg:s3,s:Math.max(2,s3.L-29),len:27,deep:19};return segs}
+// casas a quitar donde van los portales y el mercado
+function portClear(){portGeom();const h=D.houses,out=[];for(let i=0;i<h.length;i+=8){const x=h[i],z=h[i+1];let kill=false;
+    for(const s of PORT.segs){const t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz),dd=Math.abs((x-s.a[0])*(-s.uz)+(z-s.a[1])*s.ux);if(t>-4&&t<s.L+4&&dd<17)kill=true}
+    {const s=PORT.segs[PORT.segs.length-1],M0=PORT.mkt,t=((x-s.a[0])*s.ux+(z-s.a[1])*s.uz),sd=(x-s.a[0])*(-s.uz)+(z-s.a[1])*s.ux;if(t>M0.s-3&&t<M0.s+M0.len+3&&sd<0&&sd>-30)kill=true}
+    if(kill&&Math.hypot(x+24,z+45)<16)kill=false;// nunca el palacio
+    if(!kill)for(let k=0;k<8;k++)out.push(h[i+k])}D.houses=out}
+function portTex(){const arch=ctex(256,352,(c,w,h)=>{c.fillStyle='#df8a3e';c.fillRect(0,0,w,h);c.fillStyle='rgba(120,60,20,.12)';for(let k=0;k<40;k++)c.fillRect(Math.random()*w,Math.random()*h,8+Math.random()*30,3+Math.random()*10);
+      const L=30,R=w-30,top=h*.36,cx=w/2,r=(R-L)/2;c.fillStyle='#a8532e';c.beginPath();c.moveTo(L-12,h);c.lineTo(L-12,top+r*.0);c.arc(cx,top+2,r+12,Math.PI,0);c.lineTo(R+12,h);c.closePath();c.fill();
+      c.strokeStyle='rgba(255,220,190,.5)';c.lineWidth=1.5;for(let a=Math.PI;a<=2*Math.PI;a+=Math.PI/14){c.beginPath();c.moveTo(cx+Math.cos(a)*r,top+2+Math.sin(a)*r);c.lineTo(cx+Math.cos(a)*(r+12),top+2+Math.sin(a)*(r+12));c.stroke()}
+      c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.moveTo(L,h);c.lineTo(L,top);c.arc(cx,top+2,r,Math.PI,0);c.lineTo(R,h);c.closePath();c.fill();c.restore();
+      c.fillStyle='#a8532e';c.fillRect(0,0,w,14);c.fillStyle='#f3e9dc';c.fillRect(0,14,w,5)});
+  const shopsK=[];const SH=[['RECARGAS','#2b6fb8','#f2c12e'],['ABARROTES','#2e7d4f','#f6e7c1'],['CELULARES','#1d4f9a','#9fd0f0'],['FRUTAS','#c0392b','#f7d35e'],['ROPA','#8e44ad','#f1d0f0'],['FARMACIA','#1f8a70','#e8f6f1'],['ZAPATERÍA','#6b3d1f','#f0e0c8'],['NOVEDADES','#d35400','#fde3c8'],['TORTILLERÍA','#b5651d','#fff1d0'],['PALETERÍA','#e84a8a','#ffe6f0']];
+  for(let v=0;v<4;v++)shopsK.push(ctex(512,256,(c,w,h)=>{for(let s=0;s<2;s++){const[nm,c1,c2]=v===3&&s===0?SH[9]:SH[(v*2+s*3+1)%9],x0=s*256;
+      c.fillStyle='#efe6d6';c.fillRect(x0,0,256,h);c.fillStyle=c1;c.fillRect(x0+18,10,220,44);c.fillStyle=c2;c.font='800 30px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(nm,x0+128,33,206);
+      c.fillStyle='#3a2e26';c.fillRect(x0+26,64,204,h-64);
+      if(nm==='PALETERÍA'){for(let k=0;k<3;k++){c.fillStyle=['#ffffff','#ffd1e3','#ffffff'][k];c.fillRect(x0+36+k*64,h-86,56,70);c.fillStyle=['#f06292','#ffeb3b','#4fc3f7','#81c784'][k];for(let j=0;j<5;j++)c.fillRect(x0+40+k*64+j*10,h-80,7,22)}}
+      else for(let r=0;r<3;r++)for(let k=0;k<8;k++){c.fillStyle=['#e94b3c','#f2c12e','#3aa0d8','#7fbf5a','#ffffff','#f28b30','#9b59b6'][(k+r*3+v)%7];c.fillRect(x0+34+k*24,76+r*48,18,36)}
+      c.fillStyle='#8a8a8a';for(let k=0;k<6;k++)c.fillRect(x0+26,62+k*3,204,1)}}));
+  return{arch,shopsK}}
+function buildPortales(){const{arch,shopsK}=portTex(),segs=PORT.segs,hw=PORT.w/2,SW=2.0,AD=3.0,BD=7.5,H=4.4,AH=3.3,AW=3.2;
+  const st=window.PALQ&&PALQ.storeEnd;
+  // en qué tramos va cada acera: izquierda (frente al palacio) y derecha (lado del palacio, después de la tienda, hasta el mercado)
+  const pieces=[];segs.forEach((s,i)=>{const m0=i?3:4,m1=i<segs.length-1?3:2;for(const side of[1,-1]){let a=m0,b=s.L-m1;
+      if(side<0&&st){const t=(st[0]-s.a[0])*s.ux+(st[1]-s.a[1])*s.uz;a=Math.max(a,t+1.5)}if(side>0&&i===segs.length-1)b=Math.min(b,PORT.mkt.s-1.5)
+      if(side>0&&i===1){const mid=s.L/2;PORT.carS=[i,mid];if(mid-8>a)pieces.push({s,side,a,b:mid-8});a=mid+8}
+      if(b-a>=AW*2)pieces.push({s,side,a,b})}});
+  for(const p of pieces){const{s,side}=p,n=Math.floor((p.b-p.a)/AW),L=n*AW,start=p.a+((p.b-p.a)-L)/2;
+    // marco local: x a lo largo de la calle, z alejándose de la calle
+    const ax=side>0?s.uz:-s.uz,az=side>0?-s.ux:s.ux;// normal hacia la acera de ese lado
+    let ox=s.a[0]+s.ux*start+ax*(hw+SW),oz=s.a[1]+s.uz*start+az*(hw+SW),dx=s.ux,dz=s.uz;
+    // queremos que la z local apunte "hacia adentro" (ax,az): z local = (sinθ,cosθ), x local=(cosθ,-sinθ)
+    let th=Math.atan2(ax,az),xl=[Math.cos(th),-Math.sin(th)];let flip=(xl[0]*dx+xl[1]*dz)<0;
+    if(flip){ox+=dx*L;oz+=dz*L}
+    const g=new THREE.Group();g.position.set(ox,0,oz);g.rotation.y=th;scene.add(g);
+    const tA=arch.clone();tA.needsUpdate=true;tA.wrapS=THREE.RepeatWrapping;tA.repeat.set(n,1);
+    const front=mesh(new THREE.PlaneGeometry(L,H),new THREE.MeshLambertMaterial({map:tA,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),L/2,H/2,0,true);g.add(front);
+    const tS=shopsK[(pieces.indexOf(p)+(side>0?0:2))%4].clone();tS.needsUpdate=true;tS.wrapS=THREE.RepeatWrapping;tS.repeat.set(L/6.4,1);
+    g.add(mesh(new THREE.PlaneGeometry(L,AH),new THREE.MeshLambertMaterial({map:tS}),L/2,AH/2+.2,AD-.02,false));
+    const P2=[];
+    for(let k=0;k<=n;k++)P2.push([GG.cyl,0xa8532e,k*AW,1.6,0,0,0,0,.3,3.2,.3]);// pilares de ladrillo (redondeados por fuera)
+    P2.push([new THREE.BoxGeometry(1,1,1),0xcfc3ad,L/2,.1,AD/2,0,0,0,L,.2,AD+.2]);// piso del portal
+    P2.push([new THREE.BoxGeometry(1,1,1),0xe7ddc9,L/2,AH+.05,AD/2,0,0,0,L,.1,AD]);// plafón
+    P2.push([new THREE.BoxGeometry(1,1,1),0xdf8a3e,L/2,H/2,AD+BD/2,0,0,0,L,H,BD]);// los locales
+    P2.push([new THREE.BoxGeometry(1,1,1),0x9a4a2a,L/2,H+.12,AD/2+BD/2,0,0,0,L+.2,.25,AD+BD+.1]);// remate de ladrillo
+    for(let k=0;k<n;k++)P2.push([new THREE.BoxGeometry(1,1,1),0x2b2b2b,k*AW+AW/2,AH-.2,.25,0,0,0,.18,.28,.12]);// lámparas
+    g.add(mesh(mergeParts(P2),VCM,0,0,0));
+    const wc=[ox+Math.cos(th)*L/2+Math.sin(th)*(AD+BD/2),oz-Math.sin(th)*L/2+Math.cos(th)*(AD+BD/2)];addRect(wc[0],wc[1],th,L,BD,H+1);
+    for(let k=0;k<=n;k++){const px=ox+Math.cos(th)*k*AW,pz=oz-Math.sin(th)*k*AW;addCircle(px,pz,.35,3)}}
+  // sitio de taxis de franja azul a media cuadra (techado con postes azules)
+  {const s=segs[PORT.carS[0]],m=PORT.carS[1],ax=s.uz,az=-s.ux,cx=s.a[0]+s.ux*m+ax*(hw+SW+3.2),cz=s.a[1]+s.uz*m+az*(hw+SW+3.2),th=Math.atan2(ax,az),g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=th;scene.add(g);
+    const P3=[];for(const x of[-6,-2,2,6])for(const z of[-2.6,2.6])P3.push([GG.cyl,0x2f6fb5,x,1.6,z,0,0,0,.09,3.2,.09]);
+    P3.push([new THREE.BoxGeometry(1,1,1),0xb9b9b4,0,3.25,0,0,0,.04,13.4,.1,6.2],[new THREE.BoxGeometry(1,1,1),0x9a4a2a,0,3.33,0,0,0,.04,13.6,.06,6.4]);
+    for(const y of[.5,1.0])P3.push([GG.cyl,0x2f6fb5,0,y,3.3,0,0,Math.PI/2,.04,14,.04]);
+    P3.push([new THREE.BoxGeometry(1,1,1),0xbfb9ad,0,.04,0,0,0,0,14,.08,6.6]);
+    g.add(mesh(mergeParts(P3),VCM,0,0,0));
+    // mural en la barda de junto
+    const mu=ctex(512,192,(c,w,h)=>{c.fillStyle='#f4f1ea';c.fillRect(0,0,w,h);const cols=['#e94b3c','#f2c12e','#2e9d5a','#3aa0d8','#e86fa2'];for(let k=0;k<7;k++){c.fillStyle=cols[k%5];c.beginPath();c.moveTo(90,150);c.arc(90,150,70,Math.PI+k*Math.PI/7,Math.PI+(k+1)*Math.PI/7);c.fill()}
+      c.fillStyle='#f2c12e';c.beginPath();c.arc(90,150,34,Math.PI,0);c.fill();c.fillStyle='#8a2a20';c.font='800 30px Arial';c.textAlign='left';c.fillText('JUÁREZ, CHIAPAS',180,80);c.font='600 22px Arial';c.fillText('Sitio de taxis',180,118)});
+    const wall=mesh(new THREE.BoxGeometry(5,2.6,.25),[M(0xeeeeea),M(0xeeeeea),M(0xeeeeea),M(0xeeeeea),new THREE.MeshLambertMaterial({map:mu}),M(0xeeeeea)],-9.6,1.3,0);wall.rotation.y=Math.PI/2*0;g.add(wall);
+    [['11',-4.8],['18',-1.6],['25',1.6],['07',4.8]].forEach(([n,x])=>{const t=makeTaxi(n,'#2f78c9');t.position.set(x,0,-.2);t.rotation.y=Math.PI+(Math.random()-.5)*.08;g.add(t)});
+    addRect(cx,cz,th,13.6,6.4,1.8);addLabel('Sitio de taxis (franja azul)',cx,4.5,cz,'place',60)}
+  // Mercado Municipal al final de la calle
+  {const M0=PORT.mkt,s=M0.seg,ax=s.uz,az=-s.ux,hw2=hw+3.2,L=M0.len,Dp=M0.deep,cx=s.a[0]+s.ux*(M0.s+L/2)+ax*(hw2+Dp/2),cz=s.a[1]+s.uz*(M0.s+L/2)+az*(hw2+Dp/2),th=Math.atan2(-ax,-az),g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=th;scene.add(g);// local +z mira a la calle
+    const brick=ctex(128,64,(c,w,h)=>{c.fillStyle='#c4683d';c.fillRect(0,0,w,h);c.strokeStyle='rgba(90,40,20,.55)';c.lineWidth=1.5;for(let y=0;y<h;y+=8){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();for(let x=(y/8%2)*8;x<w;x+=16){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+8);c.stroke()}}});brick.wrapS=brick.wrapT=THREE.RepeatWrapping;
+    const bm=(rx,ry)=>{const t=brick.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);return new THREE.MeshLambertMaterial({map:t})};
+    g.add(mesh(new THREE.BoxGeometry(L,4.6,Dp),bm(L/2.5,2),0,2.3+2.2,0));g.add(mesh(new THREE.BoxGeometry(L,2.2,Dp),M(0x5a5d62),0,1.1,0));
+    const S=[];for(let x=-L/2;x<=L/2+.01;x+=L/6)for(const z of[Dp/2+.05,-Dp/2-.05])S.push([new THREE.BoxGeometry(1,1,1),0x3c4248,x,4.9,z,0,0,0,.4,9.8,.4]);
+    for(const z of[Dp/2+.1])for(const y of[2.2,6.8])S.push([new THREE.BoxGeometry(1,1,1),0x3c4248,0,y,z,0,0,0,L+.4,.35,.35]);
+    for(const[x0,w2,y0]of[[-L/4,L/2+1,9.8],[L/4,L/2+1,8.8]]){S.push([new THREE.BoxGeometry(1,1,1),0x6d7378,x0,y0,0,.12,0,0,w2,.15,Dp+3]);for(let k=0;k<6;k++)S.push([new THREE.BoxGeometry(1,1,1),0x3c4248,x0-w2/2+k*w2/5,y0-.6,Dp/2+1.2,0,0,(k%2?.7:-.7),.08,1.4,.08])}
+    for(let k=0;k<4;k++)S.push([new THREE.BoxGeometry(1,1,1),0xeeeeee,-L/2+3+k*6.5,2.6,Dp/2+.6,-.35,0,0,2.6,.06,1.3]);// toldos
+    S.push([new THREE.BoxGeometry(1,1,1),0x2d2d2d,-L/2+1.2,3.9,Dp/2+.9,0,0,0,2.2,.08,2.2],[new THREE.BoxGeometry(1,1,1),0x2d2d2d,-L/2+1.2,4.4,Dp/2+1.95,0,0,0,2.2,.9,.05]);// balcón
+    S.push([new THREE.BoxGeometry(1,1,1),0xbfb9ad,0,.05,Dp/2+5,0,0,0,L+2,.1,10]);// explanada
+    g.add(mesh(mergeParts(S),VCM,0,0,0));
+    const sg=ctex(256,192,(c,w,h)=>{c.fillStyle='#c4683d';c.fillRect(0,0,w,h);c.fillStyle='#f6efe6';c.font='800 34px Arial';c.textAlign='center';c.fillText('MERCADO',w/2,52);c.fillText('MUNICIPAL',w/2,92);c.fillText('JUÁREZ',w/2,132);c.fillText('CHIAPAS',w/2,172)});
+    g.add(mesh(new THREE.PlaneGeometry(3.2,2.4),new THREE.MeshLambertMaterial({map:sg}),-L/2+3.4,5.3,Dp/2+.06,false));
+    // entradas y puestos al frente
+    for(let k=0;k<3;k++)g.add(mesh(new THREE.PlaneGeometry(3,2),M(0x2a211b),-L/4+k*L/4,1.0,Dp/2+.03,false));
+    const lamina=ctex(64,32,(c,w,h)=>{c.fillStyle='#b7432f';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=6){c.fillStyle='rgba(0,0,0,.18)';c.fillRect(x,0,2,h)}});
+    const pz=mesh(new THREE.BoxGeometry(5,.08,3.2),new THREE.MeshLambertMaterial({map:lamina}),-L/2-1,2.7,Dp/2+1.6);pz.rotation.x=.1;g.add(pz);
+    // motos estacionadas
+    const mp=[];for(let k=0;k<7;k++){const x=-L/2+2+k*1.1,z=Dp/2+3.5,c=[0xc0392b,0x1d1d1d,0x2f6fb5,0xc0392b,0x1d1d1d,0xf2c12e,0x2f6fb5][k];mp.push([new THREE.BoxGeometry(1,1,1),c,x,.75,z,0,0,0,.28,.35,1.2],[GG.cyl,0x1a1a1a,x,.32,z+.6,0,0,Math.PI/2,.32,.12,.32],[GG.cyl,0x1a1a1a,x,.32,z-.6,0,0,Math.PI/2,.32,.12,.32],[GG.cyl,0x888888,x,1.05,z+.55,0,0,Math.PI/2,.03,.6,.03])}
+    g.add(mesh(mergeParts(mp),VCM,0,0,0));
+    addRect(cx,cz,th,L,Dp,10);addLabel('Mercado Municipal',cx,11,cz,'place',150);
+    // taxis de franja azul en la orilla frente al mercado
+    ['18','22','05','31'].forEach((n,k)=>{const t=makeTaxi(n,'#2f78c9'),ss=M0.s+3+k*5.2,x=s.a[0]+s.ux*ss+ax*(hw-1.15),z=s.a[1]+s.uz*ss+az*(hw-1.15);t.position.set(x,0,z);t.rotation.y=Math.atan2(s.ux,s.uz);scene.add(t);addRect(x,z,t.rotation.y,1.8,4.4,1.8)})}
+}
+function build(){carnClearHouses();portClear();parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]])))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
   const grass=ctex(128,128,(g,w,h)=>{g.fillStyle='#5d8740';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle=`rgba(${rnd()<.5?'25,50,15':'170,200,110'},${rnd()*.22})`;g.fillRect(rnd()*w,rnd()*h,2,2)}},700);
@@ -1957,7 +2047,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildTaxis();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildTaxis();buildPortales();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
