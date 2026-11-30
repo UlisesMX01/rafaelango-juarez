@@ -1726,11 +1726,16 @@ function ambFrame(dt){if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t
     for(const e of AMB.r)if(e.g.visible)test(e.g,e.x,e.z,e,.7,e.g.userData.c);
     for(const e of AMB.b)if(e.g.visible)test(e.g,e.x,e.z,e,.35,e.g.userData.c);
     for(const t of trucks)if(t.g.visible!==false)test(t.g,t.x,t.z,t,.7,t.g);
+    // jinetes de la cabalgata: no se pueden detener (van sincronizados con todos), pero sí te estorban y te contestan
+    if(crowd&&crowd.N){const CP=AMB.cabP||(AMB.cabP=(()=>{const o=new THREE.Object3D();o.userData={mon:true,nob:0};scene.add(o);AMB.cabNob=new Float64Array(crowd.N);return o})()),r=rr+.55;
+      for(let i=0;i<crowd.N;i++){if(AMB.cabNob[i]>now)continue;const dx=me.x-crowd.xs[i],dz=me.z-crowd.zs[i],d=Math.hypot(dx,dz);
+        if(d<r+.2&&d>.001){if(d<r){me.x+=dx/d*(r-d);me.z+=dz/d*(r-d)}hit=CP;hitB=null;AMB.cabI=i}}}
+    if(AMB.cabP&&AMB.cabI>=0&&crowd.xs[AMB.cabI]!==undefined)AMB.cabP.position.set(crowd.xs[AMB.cabI],1.15,crowd.zs[AMB.cabI]);
     if(hit){AMB.bump+=dt;AMB.bumpG=hit;AMB.bumpB=hitB}else AMB.bump=Math.max(0,AMB.bump-dt*.8);
-    if(AMB.bump>.5&&AMB.qcd<=0){AMB.qcd=7;AMB.bump=0;const t=pick(['¡Quítate','¡Hazte a un lao','¡Apártate'])+', '+pick(['ashushao','agalambao','zorimbo','anaguao'])+'!';
+    if(AMB.bump>.5&&AMB.qcd<=0){AMB.qcd=AMB.bumpG===AMB.cabP?10:7;AMB.bump=0;const t=pick(['¡Quítate','¡Hazte a un lao','¡Apártate'])+', '+pick(['ashushao','agalambao','zorimbo','anaguao'])+'!';
       say(raf,t,2.3);speakLine(t,{fem:store.look.g===1},1,'prio');const g=AMB.bumpG,gb=AMB.bumpB;
-      const veh=g&&g.parent&&g.parent!==scene?'mon':trucks.some(t=>t.g===g)?'car':'pie';
-      setTimeout(()=>{if(gb)gb.userData.nob=performance.now()+3500;if(g&&g.visible&&(!g.parent||g.parent.visible))say(g,pick(veh==='car'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, déjeme pasar!','¡Ihscaréco, ni que fuera tuya la calle!']:veh==='mon'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, qué prisa!','¡Ihscaréco, ni que fuera tuyo el camino!','¡Ay, perdón, mi rey!','¡Ay mojo, ni que fuera hacienda tuya!']:['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ihscaréco, ni que fuera tuya la encarpa!','¡Ay mojo, qué prisa!','¡Ya, ya, no me julepees!','¡Ay, qué rascuache!','¡Quedé tembeleque del empujón!']),veh==='car'?3.2:2.3,'queue')},1800)}}
+      const ci=AMB.cabI;if(g===AMB.cabP)AMB.cabNob[ci]=performance.now()+5500;const veh=g&&(g.userData.mon||g.parent&&g.parent!==scene)?'mon':trucks.some(t=>t.g===g)?'car':'pie';
+      setTimeout(()=>{if(gb)gb.userData.nob=performance.now()+3500;if(g===AMB.cabP)AMB.cabI=ci;if(g&&g.visible&&(!g.parent||g.parent.visible))say(g,pick(veh==='car'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, déjeme pasar!','¡Ihscaréco, ni que fuera tuya la calle!']:veh==='mon'?['¡Ya voy, ya voy!','¡Uy, qué genio!','¡Ay mojo, qué prisa!','¡Ihscaréco, ni que fuera tuyo el camino!','¡Ay, perdón, mi rey!','¡Ay mojo, ni que fuera hacienda tuya!']:['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ihscaréco, ni que fuera tuya la encarpa!','¡Ay mojo, qué prisa!','¡Ya, ya, no me julepees!','¡Ay, qué rascuache!','¡Quedé tembeleque del empujón!']),veh==='car'?3.2:2.3,'queue')},1800)}}
   const far=e=>Math.hypot(e.x-a.x,e.z-a.z)>165;
   for(const e of AMB.w){if(!out){e.g.visible=false;continue}if(night&&!e.night){e.g.visible=false;e.on=false;continue}
     if(!e.on||far(e)){if(!ambPlace(e,a,50,125)){e.g.visible=false;continue}}
