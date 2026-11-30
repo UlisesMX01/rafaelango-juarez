@@ -1070,7 +1070,7 @@ function input(){let x=joy.x,y=joy.y;
   if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;if(keys.KeyW||keys.ArrowUp)y-=1;if(keys.KeyS||keys.ArrowDown)y+=1;
   const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y,run:P.run||keys.ShiftLeft||keys.ShiftRight}}
 let toastT=0,TALK=null;const TALKf=()=>{TALK={fem:true}},TALKm=()=>{TALK={fem:false}};
-const LOCALRX=/adi[uú]|ay juela|iche|atarantao|chibol|la l[ií]a|tastoc[oó]n|chuculum|titipuchal|ligerito|corriendito|aguajal|bocho|guashul|chilla|chas chas|zorimbo|ish careca|julepe|soyenco|dilat|pozol|chanchamito|turulete|culeca|noveler|portillo|peje|juil|chucumite|ushe/i;
+const LOCALRX=/adi[uú]|ay juela|iche|atarantao|chibol|la l[ií]a|patr[oó]n|chuculum|titipuchal|ligerito|corriendito|aguajal|bocho|guashul|chilla|chas chas|zorimbo|ish careca|julepe|soyenco|dilat|pozol|chanchamito|turulete|culeca|noveler|portillo|peje|juil|chucumite|ushe/i;
 function toast(t,s='',quiet){if(TALK&&typeof t==='string'){const who=TALK;TALK=null;if(typeof speakLine==='function')speakLine(t+(s?' '+s:''),who,2)}
   else if(!quiet&&typeof t==='string'&&typeof speakLine==='function'&&LOCALRX.test(t+' '+s))speakLine(t+(s?'. '+s:''),NARR,2,'queue');const el=$('toast');el.innerHTML='';el.append(t);if(s){const sm=document.createElement('small');sm.textContent=s;el.append(sm)}el.style.opacity=1;toastT=4}
 function callHorse(){if(INSIDE)return toast('Estás adentro','Sal para llamar a tu caballo.');if(P.mode==='horse'||P.mode==='bull')return;const a=P.mode==='truck'?T.pos:P.pos;H.pos.set(a.x-Math.sin(camYaw)*5,0,a.z-Math.cos(camYaw)*5);resolve(H.pos,1);H.h=camYaw;toast('¡Fiuuu!','Tu caballo viene en camino.')}
