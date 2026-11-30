@@ -628,7 +628,111 @@ function cent(pts){let x=0,z=0;for(const p of pts){x+=p[0];z+=p[1]}return[x/pts.
 function prism(){const s=new THREE.Shape([new THREE.Vector2(-.5,0),new THREE.Vector2(.5,0),new THREE.Vector2(0,1)]);const g=new THREE.ExtrudeGeometry(s,{depth:1,bevelEnabled:false});g.translate(0,0,-.5);g.rotateY(Math.PI/2);return g}
 function inst(geo,mat,n,cast=true){const m=new THREE.InstancedMesh(geo,mat.clone(),n);m.castShadow=cast;m.receiveShadow=true;m.frustumCulled=false;scene.add(m);return m}
 
-function build(){
+// --- Carnicerías de cerdo en el cruce de la vía (Reforma - Estación Juárez)
+// Yendo hacia el centro (al sur): "El As de Oro" antes de cruzar la vía y "La Santa Fe" justo al cruzarla, ambas a mano derecha.
+const CARN=(()=>{const X=[55.2,24.0],f=[-8/21.1,-19.5/21.1],R=[-f[1],f[0]],F=[-R[0],-R[1]],th=Math.atan2(F[0],F[1]);
+  const at=(a,b)=>[X[0]+f[0]*a+R[0]*b,X[1]+f[1]*a+R[1]*b];
+  return{th,shops:[{id:'asdeoro',c:at(-9.6,8.8),W:11,D:6.4},{id:'santafe',c:at(8.6,8.6),W:10,D:6}]}})();
+function carnClearHouses(){const h=D.houses,out=[];for(let i=0;i<h.length;i+=8){let ok=true;for(const s of CARN.shops)if(Math.hypot(h[i]-s.c[0],h[i+1]-s.c[1])<Math.max(s.W,s.D)/2+6.5)ok=false;if(ok)for(let k=0;k<8;k++)out.push(h[i+k])}D.houses=out}
+function buildCarnicerias(){
+  const corr=(c1,c2)=>ctex(64,64,(g,w,h)=>{for(let x=0;x<w;x+=8){const gr=g.createLinearGradient(x,0,x+8,0);gr.addColorStop(0,c1);gr.addColorStop(.5,c2);gr.addColorStop(1,c1);g.fillStyle=gr;g.fillRect(x,0,8,h)}
+      g.fillStyle='rgba(120,60,20,.25)';for(let k=0;k<10;k++)g.fillRect(Math.random()*w,Math.random()*h,3+Math.random()*8,2+Math.random()*10)});
+  const tCorrD=corr('#4d4a44','#7a766c'),tCorrB=corr('#6b5a46','#9a8a70'),tCorrG=corr('#8f8f88','#c9c9c0');
+  for(const t of[tCorrD,tCorrB,tCorrG]){t.wrapS=t.wrapT=THREE.RepeatWrapping}
+  const tile=ctex(64,64,(g,w,h)=>{g.fillStyle='#f2f2ee';g.fillRect(0,0,w,h);g.strokeStyle='#c8c8c0';g.lineWidth=2;for(let k=0;k<=64;k+=16){g.beginPath();g.moveTo(k,0);g.lineTo(k,64);g.stroke();g.beginPath();g.moveTo(0,k);g.lineTo(64,k);g.stroke()}});tile.wrapS=tile.wrapT=THREE.RepeatWrapping;
+  const dirty=ctex(128,128,(g,w,h)=>{g.fillStyle='#ecebe4';g.fillRect(0,0,w,h);for(let k=0;k<60;k++){g.fillStyle=`rgba(${90+Math.random()*60|0},${80+Math.random()*40|0},60,${.05+Math.random()*.12})`;g.fillRect(Math.random()*w,Math.random()*h*.6+h*.4,4+Math.random()*20,2+Math.random()*24)}});
+  const MT=(map,rx=1,ry=1,o)=>{const m=map.clone();m.needsUpdate=true;m.wrapS=m.wrapT=THREE.RepeatWrapping;m.repeat.set(rx,ry);return new THREE.MeshLambertMaterial(Object.assign({map:m},o||{}))};
+  const box=(g,w,h,d,mat,x,y,z,ry=0)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),mat,x,y+h/2,z);m.rotation.y=ry;g.add(m);return m};
+  const post=(g,x,z,h,col,r=.07)=>g.add(mesh(new THREE.CylinderGeometry(r,r,h,8),M(col),x,h/2,z));
+  const roof=(g,w,d,x,y,z,tex,tilt=.1)=>{const m=mesh(new THREE.BoxGeometry(w,.05,d),MT(tex,w/1.2,1,{side:THREE.DoubleSide}),x,y,z);m.rotation.x=tilt;g.add(m);return m};
+  const plane=(g,w,h,mat,x,y,z,ry=0)=>{const m=mesh(new THREE.PlaneGeometry(w,h),mat,x,y,z,false);m.rotation.y=ry;g.add(m);return m};
+  const txt=(lines,o)=>ctex(o.w||512,o.h||256,(g,w,h)=>{if(o.bg){if(o.bg==='sky'){const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#4f8fd8');gr.addColorStop(1,'#bfe0f7');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='rgba(255,255,255,.8)';for(let k=0;k<7;k++){g.beginPath();g.ellipse(Math.random()*w,h*.3+Math.random()*h*.6,30+Math.random()*40,10+Math.random()*12,0,0,7);g.fill()}}else{g.fillStyle=o.bg;g.fillRect(0,0,w,h)}}
+      if(o.border){g.strokeStyle=o.border;g.lineWidth=10;g.strokeRect(5,5,w-10,h-10)}g.textAlign='center';g.textBaseline='middle';
+      for(const[t,font,col,y,stroke]of lines){g.font=font;if(stroke){g.strokeStyle=stroke;g.lineWidth=8;g.strokeText(t,w/2,y*h,w-30)}g.fillStyle=col;g.fillText(t,w/2,y*h,w-30)}});
+  // longaniza: cadena de eslabones colgando en "U" de una lía
+  const sausage=(parts,x0,y0,z0,x1,n,sag)=>{for(let k=0;k<n;k++){const t=(k+.5)/n,x=x0+(x1-x0)*t,y=y0-Math.sin(t*Math.PI)*sag,dx=(x1-x0)/n,dy=-Math.cos(t*Math.PI)*Math.PI*sag/n,a=Math.atan2(dy,dx);
+      parts.push([GG.sphL,k%2?0x8e2f1d:0x9c3622,x,y,z0,0,0,a,Math.hypot(dx,dy)*.64,.095,.095])}};
+  const lia=(g,x0,x1,y,z,strands)=>{const rope=mesh(new THREE.CylinderGeometry(.012,.012,x1-x0,5),M(0xcaa86a),(x0+x1)/2,y,z,false);rope.rotation.z=Math.PI/2;g.add(rope);
+      const parts=[];const sp=(x1-x0)/strands;for(let s=0;s<strands;s++){const a=x0+s*sp+.05,b=a+sp*.85;sausage(parts,a,y-.02,z,b,7,.32+(s%3)*.08);
+        // una tira que cuelga derecho
+        for(let k=0;k<4;k++)parts.push([GG.sphL,0x8e2f1d,b+.02,y-.13-k*.17,z+.03,0,0,Math.PI/2,.095,.09,.09])}
+      g.add(mesh(mergeParts(parts),VCM,0,0,0,false))};
+  const shops={};
+  for(const s of CARN.shops){const g=new THREE.Group();g.position.set(s.c[0],0,s.c[1]);g.rotation.y=CARN.th;scene.add(g);shops[s.id]=g;
+    const W=s.W,Dp=s.D,hw=W/2,hd=Dp/2;
+    // piso de cemento
+    g.add(mesh(new THREE.BoxGeometry(W+.6,.18,Dp+.6),M(0x9c9a92),0,.09,0,false));
+    if(s.id==='asdeoro'){
+      // cuartito de azulejo con chimenea de ladrillo (lado de la vía = -x)
+      const wallM=[MT(dirty),MT(dirty),MT(dirty),MT(dirty),MT(tile,2,1.2),MT(dirty)];
+      const room=mesh(new THREE.BoxGeometry(3.4,2.6,3.6),wallM,-hw+1.9,1.48,-hd+2);g.add(room);
+      box(g,3.42,1.1,3.62,MT(tile,3,1),-hw+1.9,.18,-hd+2);
+      plane(g,1.3,1,M(0x2a1d16),-hw+1.9,1.55,-hd+3.83);// ventana con reja
+      for(let k=0;k<6;k++)g.add(mesh(new THREE.BoxGeometry(.03,1,.03),M(0x333333),-hw+1.35+k*.22,1.55,-hd+3.86,false));
+      box(g,.6,1.4,.6,M(0x9a4a32),-hw+1.4,2.78,-hd+1.2);box(g,.75,.15,.75,M(0x7a3a26),-hw+1.4,4.18,-hd+1.2);
+      lia(g,-hw+1.35,-hw+2.45,2.0,-hd+3.7,2);
+      // mostrador de azulejo y área techada
+      box(g,3.2,1.0,.8,MT(tile,3,1),.4,.18,-hd+1.2);box(g,3.3,.06,.9,M(0xd9d9d3),.4,1.18,-hd+1.2);
+      box(g,.9,1.2,.5,M(0xbfbfbf),-.4,1.24,-hd+1.1);// báscula/vitrina
+      lia(g,-.9,1.7,2.55,-hd+.8,4);
+      // fachada de lámina café y reja verde con amarillo (lado +x)
+      const fas=mesh(new THREE.BoxGeometry(3.4,1.3,.06),MT(tCorrB,3,1),hw-1.9,2.95,hd-.2);g.add(fas);
+      for(const x of[hw-3.6,hw-2.4,hw-1.2,hw-.1])post(g,x,hd-.1,2.3,0xe0c23a,.06);
+      for(let k=0;k<5;k++)g.add(mesh(new THREE.BoxGeometry(3.5,.08,.06),M(0x56c24a),hw-1.85,.45+k*.42,hd-.08,false));
+      plane(g,3.5,2,new THREE.MeshLambertMaterial({color:0x777777,transparent:true,opacity:.35,side:THREE.DoubleSide}),hw-1.85,1.2,hd-.14);
+      // postes: uno pintado rojo/amarillo/blanco
+      for(const x of[-hw+3.8,hw-3.6])post(g,x,hd+.1,3.1,0x3a3a3a,.06);
+      const pp=mesh(new THREE.CylinderGeometry(.11,.11,3,10),[M(0xd8d8d0)],-hw+3.3,1.6,hd+.05);g.add(pp);
+      for(const[y,c]of[[.6,0xc0392b],[1.6,0xe0b020],[2.4,0xc0392b]])g.add(mesh(new THREE.CylinderGeometry(.115,.115,.5,10),M(c),-hw+3.3,y,hd+.05,false));
+      // techo de lámina (un agua, cae hacia el frente)
+      roof(g,W+.4,Dp+1.4,0,3.05,.3,tCorrD,-.09);
+      // letrero de arco "Carnicería de Cerdo · El As de Oro" en dos palos
+      const sg=new THREE.Group();sg.position.set(-hw-.4,0,hd+.9);sg.rotation.y=-.35;g.add(sg);
+      for(const x of[-1.2,1.2])sg.add(mesh(new THREE.BoxGeometry(.1,3.1,.1),M(0x4a3a2a),x,1.55,0));
+            const arcT=ctex(512,256,(g2,w,h)=>{g2.clearRect(0,0,w,h);g2.beginPath();g2.moveTo(8,h-8);g2.lineTo(8,h*.42);g2.quadraticCurveTo(w/2,-h*.18,w-8,h*.42);g2.lineTo(w-8,h-8);g2.closePath();g2.fillStyle='#c46a2a';g2.fill();g2.lineWidth=10;g2.strokeStyle='#7a3a14';g2.stroke();
+        g2.fillStyle='#fff6dc';g2.textAlign='center';g2.textBaseline='middle';g2.font='700 40px Georgia, serif';g2.fillText('CARNICERÍA de CERDO',w/2,h*.5,w-110);g2.font='700 46px Georgia, serif';g2.fillText('EL AS',w*.27,h*.78);g2.fillText('DE ORO',w*.74,h*.78);
+        g2.beginPath();g2.arc(w/2,h*.78,30,0,7);g2.fillStyle='#f3e3b0';g2.fill();g2.fillStyle='#7a3a14';g2.font='700 34px Georgia';g2.fillText('A',w/2,h*.79)});
+      const am=mesh(new THREE.PlaneGeometry(2.8,1.4),new THREE.MeshLambertMaterial({map:arcT,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),0,2.6,.06,false);sg.add(am);
+      // cruz de San Andrés del ferrocarril "CON ALTO"
+      const cx=new THREE.Group();cx.position.set(-hw-.2,0,hd+.3);g.add(cx);cx.add(mesh(new THREE.CylinderGeometry(.05,.05,2.6,6),M(0x6d6d6d),0,1.3,0));
+      const xb=txt([['CON ALTO','700 60px Arial','#111',.5]],{w:400,h:80,bg:'#f2e6a6',border:'#111'});
+      for(const a of[.6,-.6]){const p=mesh(new THREE.PlaneGeometry(1.2,.24),new THREE.MeshLambertMaterial({map:xb,side:THREE.DoubleSide}),0,2.25,.06,false);p.rotation.z=a;cx.add(p)}
+      // letrero viejo de madera en la reja
+      plane(g,1.3,1,M(0xb8b2a2),hw-.9,2.1,hd+.02);
+      addRect(s.c[0]+Math.cos(CARN.th)*(-hw+1.9)+Math.sin(CARN.th)*(-hd+2),s.c[1]-Math.sin(CARN.th)*(-hw+1.9)+Math.cos(CARN.th)*(-hd+2),CARN.th,3.4,3.6,3)
+    }else{
+      // La Santa Fe: cuarto blanco con letras rojas, techo de lámina, manta "LA SANTA FE", mostrador y longanizas
+      const wl=txt([['Carnicería de Cerdo','italic 400 46px Georgia, serif','#c0262b',.24],['“La Santa Fe”','italic 400 54px Georgia, serif','#c0262b',.46],['Lunes a Sábado','26px Georgia','#6a2a2a',.7],['de 6 a 2 pm','26px Georgia','#6a2a2a',.82]],{w:512,h:400,bg:'#f1efe8'});
+      box(g,.25,2.5,Dp-.6,MT(dirty),-hw+.15,.18,-.2);plane(g,Dp-.8,2.1,new THREE.MeshLambertMaterial({map:wl}),-hw+.29,1.45,-.2,Math.PI/2);
+      box(g,W-.4,2.5,.25,MT(dirty),0,.18,-hd+.2);// pared del fondo
+      box(g,2.2,2.5,1.6,MT(dirty),-hw+1.3,.18,-hd+1);// cuartito
+      // manta grande
+      const ban=txt([['CARNICERÍA DE CERDO','700 30px Arial','#c0262b',.13],['LA SANTA','900 120px Arial Black, Arial','#d6262b',.5,'#ffffff'],['FE','900 54px Arial Black, Arial','#d6262b',.86,'#ffffff']],{w:640,h:300,bg:'sky',border:'#c0262b'});
+      plane(g,3.6,1.6,new THREE.MeshLambertMaterial({map:ban}),-.6,2.15,hd-.35);
+      // mostrador blanco y mesa
+      box(g,2.6,.95,.8,MT(tile,3,1),-.6,.18,hd-1.4);box(g,2.8,.07,1,M(0xe9e9e4),-.6,1.13,hd-1.4);
+      // postes y techo
+      for(const x of[-hw+.3,-2.4,1.3,hw-.4])post(g,x,hd-.25,3.1,0xd9d9d9,.06);
+      roof(g,W+.6,Dp+1.2,0,3.15,.4,tCorrG,-.08);
+      // lía con longanizas en exhibición al frente
+      post(g,1.9,hd+.15,2.6,0x6b4a2a,.05);post(g,hw-.3,hd+.15,2.6,0x6b4a2a,.05);
+      lia(g,1.9,hw-.3,2.5,hd+.15,6);
+      lia(g,-1.9,.6,2.62,hd-1.0,3);
+      // muro-letrero blanco a un lado y láminas recargadas, reja hacia la vía (+x)
+      const sl=txt([['Carnicería de Cerdo','italic 400 40px Georgia, serif','#c0262b',.15],['“La Santa Fe”','italic 400 48px Georgia, serif','#c0262b',.33],['Lunes a Sábado','24px Georgia','#7a2a2a',.55],['de 6:30 a 2 pm','24px Georgia','#7a2a2a',.65],['Domingo 6:30 a 1 pm','24px Georgia','#7a2a2a',.75]],{w:256,h:512,bg:'#f3f1ea'});
+      const slab=mesh(new THREE.BoxGeometry(1.1,2.6,.3),[M(0xeeeeea),M(0xeeeeea),M(0xeeeeea),M(0xeeeeea),new THREE.MeshLambertMaterial({map:sl}),M(0xeeeeea)],hw-1.3,1.48,hd+.3);g.add(slab);
+      for(let k=0;k<3;k++){const p=mesh(new THREE.BoxGeometry(.75,2,.03),MT(tCorrG,1,1),hw-.4+k*.05,1.15,hd-.2-k*.5);p.rotation.y=Math.PI/2+.15*(k-1);p.rotation.z=.08;g.add(p)}
+      for(const z of[-hd,0,hd-.3])post(g,hw+.35,z,1.8,0x6b6b6b,.04);
+      plane(g,Dp,1.6,new THREE.MeshLambertMaterial({color:0x888888,transparent:true,opacity:.3,side:THREE.DoubleSide}),hw+.35,1,-.15,Math.PI/2);
+      addRect(s.c[0]+Math.sin(CARN.th)*(-hd+.2),s.c[1]+Math.cos(CARN.th)*(-hd+.2),CARN.th,W-.4,.6,3)
+    }
+    // carnicero(a) atendiendo
+    const v=makeVillager({shirt:0xf0f0f0,pants:0x2b3550,fem:s.id==='santafe'});v.position.set(s.id==='asdeoro'?.4:-.6,.18,s.id==='asdeoro'?-hd+.35:hd-2.25);v.rotation.y=0;g.add(v);
+    const ap=mesh(new THREE.BoxGeometry(.42,.55,.04),M(0xf7f7f2),0,.95,.2,false);v.add(ap)
+  }
+  const[a,b]=CARN.shops;addLabel('Carnicería El As de Oro',a.c[0],6,a.c[1],'place',60);addLabel('Carnicería La Santa Fe',b.c[0],6,b.c[1],'place',60);
+  return shops}
+function build(){carnClearHouses();
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
   const grass=ctex(128,128,(g,w,h)=>{g.fillStyle='#5d8740';g.fillRect(0,0,w,h);for(let i=0;i<2600;i++){g.fillStyle=`rgba(${rnd()<.5?'25,50,15':'170,200,110'},${rnd()*.22})`;g.fillRect(rnd()*w,rnd()*h,2,2)}},700);
@@ -688,6 +792,7 @@ function build(){
       if(i%5<3){const lx=w/2-1.1,lz=-d/2+1.1;dummy.position.set(x+lx*cs+lz*sn,h+.35,z-lx*sn+lz*cs);dummy.scale.set(1,1.1,1);dummy.updateMatrix();tin.setMatrixAt(it++,dummy.matrix)}}
     else{dummy.position.set(x,h,z);dummy.scale.set(w+.6,1.3,d+.6);dummy.updateMatrix();gab.setMatrixAt(ig,dummy.matrix);c.setHSL(.57,.08,.5+(i%4)*.05);gab.setColorAt(ig++,c)}
     addRect(x,z,rot,w,d,h+1.5)}
+  buildCarnicerias();
   // trees
   const T3=D.trees,nb=T3.filter((v,i)=>i%3===2&&v===0).length,np=T3.length/3-nb;
   const trunk=inst(new THREE.CylinderGeometry(.18,.28,1,6).translate(0,.5,0),M(0x6b4a2f),nb+np),
