@@ -33,8 +33,8 @@
 <p><small>El botón café es como suena ahora en el juego. Dime el número de la opción que te guste.</small></p>
 </div>
 <script>
-const FR=[['Frase completa','¡Quítate, ashushao!'],['Agradecer','¡Gracias, guashul!'],['Arrear','¡Ushe, ushe!'],['Palabra sola','ashushao']];
-const VAR=[['Como está ahora',s=>s],['1 · con x',s=>s.replace(/sh/gi,'x')],['2 · con ch',s=>s.replace(/sh/gi,'ch')],['3 · con shh',s=>s.replace(/sh/gi,'shh')],['4 · con sch',s=>s.replace(/sh/gi,'sch')],['5 · con tsh',s=>s.replace(/sh/gi,'tsh')]];
+const FR=[['Nueva','¡Gracias, guashul!'],['Frase completa','¡Quítate, ashushao!'],['Agradecer','¡Gracias, guashul!'],['Arrear','¡Ushe, ushe!'],['Palabra sola','ashushao']];
+const VAR=[['Como está ahora',s=>s],['1 · con x',s=>s.replace(/sh/gi,'x')],['2 · con ch',s=>s.replace(/sh/gi,'ch')],['3 · con shh',s=>s.replace(/sh/gi,'shh')],['4 · con sch',s=>s.replace(/sh/gi,'sch')],['5 · con tsh',s=>s.replace(/sh/gi,'tsh')],['6 · con xh',s=>s.replace(/gua/gi,'wa').replace(/sh/gi,'xh')]];
 let fem=false,voices=[],pick=null;
 const F=/paulina|m[oó]nica|helena|laura|sabina|marisol|paloma|luc[ií]a|elvira|dalia|camila|female|mujer|esperanza|ximena|valeria|ang[eé]lica|isabela/i,MM=/juan|jorge|diego|carlos|pablo|ra[uú]l|enrique|[aá]lvaro|\bmale|hombre|andr[eé]s|gerardo|miguel|eddy|reed|rocko|grandpa/i;
 function load(){const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)&&!/es[-_]ES/i.test(v.lang)&&!/spain|españa|espana|castellano/i.test(v.name));
@@ -48,7 +48,7 @@ function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(
   const same=fem?voices.some(v=>F.test(v.name)):voices.some(v=>MM.test(v.name));u.pitch=fem?(same?1.12:1.4):(same?.95:.62);u.rate=1.1;speechSynthesis.speak(u)}
 const L=document.getElementById('list');
 for(const[tt,fr]of FR){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>'+tt+': '+fr+'</h2>';const g=document.createElement('div');g.className='opts';
-  VAR.forEach(([n,f],i)=>{const b=document.createElement('button');if(!i)b.className='act';const t=f(fr);b.innerHTML='<b>'+n+'</b>'+t;b.onclick=()=>speak(t);g.append(b)});c.append(g);L.append(c)}
+  (tt==='Nueva'?[['6 · como la pediste',()=>'¡Gracias, waxhul!'],['Como está ahora',s=>s]]:VAR).forEach(([n,f],i)=>{const b=document.createElement('button');if(n==='Como está ahora')b.className='act';const t=f(fr);b.innerHTML='<b>'+n+'</b>'+t;b.onclick=()=>speak(t);g.append(b)});c.append(g);L.append(c)}
 const tg=f=>{fem=f;document.getElementById('gm').classList.toggle('on',!f);document.getElementById('gf').classList.toggle('on',f);load()};
 document.getElementById('gm').onclick=()=>tg(false);document.getElementById('gf').onclick=()=>tg(true);
 if('speechSynthesis' in window){load();speechSynthesis.onvoiceschanged=load}else document.getElementById('info').textContent='Este navegador no tiene voz.';
