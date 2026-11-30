@@ -1478,17 +1478,27 @@ const VOZ={f:null,m:null,any:null,last:0};
 function vozInit(){if(!('speechSynthesis' in window))return;const load=()=>{const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)),rank=v=>(/-(CU|DO|PR|VE|PA|CO)/i.test(v.lang)?4:/MX/i.test(v.lang)?3:/US|419/i.test(v.lang)?2:1)+(v.localService?.5:0);vs.sort((a,b)=>rank(b)-rank(a));
   const F=/paulina|m[oó]nica|helena|laura|sabina|marisol|paloma|luc[ií]a|elvira|dalia|camila|female|mujer|esperanza|ximena|valeria|ang[eé]lica|isabela/i,MM=/juan|jorge|diego|carlos|pablo|ra[uú]l|enrique|[aá]lvaro|\bmale|hombre|andr[eé]s|gerardo|miguel|eddy|reed|rocko|grandpa/i;
   const lat=vs.filter(v=>!/es[-_]ES/i.test(v.lang)&&!/spain|españa|espana|castellano/i.test(v.name));VOZ.langOnly=!lat.length&&vs.length>0;
-  VOZ.f=lat.find(v=>F.test(v.name))||null;VOZ.m=lat.find(v=>MM.test(v.name)&&!F.test(v.name))||null;VOZ.any=lat[0]||null};load();try{speechSynthesis.addEventListener('voiceschanged',load)}catch(e){speechSynthesis.onvoiceschanged=load}}
+  VOZ.f=lat.find(v=>F.test(v.name))||null;VOZ.m=lat.find(v=>MM.test(v.name)&&!F.test(v.name))||null;VOZ.any=lat[0]||null};VOZ.reload=load;load();try{speechSynthesis.addEventListener('voiceschanged',load)}catch(e){speechSynthesis.onvoiceschanged=load}}
 // tonada costeña (Tabasco / sur de Veracruz): s aspirada, se comen la d y las terminaciones, habla más ligerito
 const COSTA=[[/guashul/gi,'waxhul'],[/\badiós\b/gi,'adióh'],[/\badi[oó]o+s\b/gi,'adióooh'],[/\bpara el\b/gi,'pal'],[/\bpara\b/gi,'pa'],[/\bpues\b/gi,'pueh'],[/\bnada\b/gi,'na'],[/\busted\b/gi,'ujté'],[/\bustedes\b/gi,'ujtede'],[/\bverdad\b/gi,'verdá'],[/\btodo\b/gi,'to'],[/\bseñor\b/gi,'seño'],[/\bmuy\b/gi,'mu'],
   [/ado\b/gi,'ao'],[/ada\b/gi,'á'],[/ido\b/gi,'ío'],[/([aeiouáéíóú])d([aeo])\b/gi,'$1$2'],
-  [/s(?=[bcdfgjklmnpqtvz])/gi,'j'],[/s(?=[\s,;:!?.…]|$)/gi,'j'],[/([aeiou])d\b/gi,'$1']];
+  [/s(?=[bcdfgjklmnpqtvz])/gi,'j'],[/s(?=[\s,;:!?.…]|$)/gi,'j'],[/([aeiou])d(?![a-záéíóúñü])/gi,'$1']];
 function costeno(t){let r=' '+t+' ';for(const[a,b]of COSTA)r=r.replace(a,b);return r.trim()}
-function speakLine(text,o={},d=3,mode){if(!AU.on||!window.speechSynthesis||(!VOZ.any&&!VOZ.langOnly))return;const now=performance.now();
-  if(mode==='prio'){try{speechSynthesis.cancel()}catch(e){}}else if(mode!=='queue'&&(speechSynthesis.speaking||now-VOZ.last<1400))return;VOZ.last=now;text=String(text).replace(/\+?\$(\d+)/g,'$1 pesos');
+function speakLine(text,o={},d=3,mode){if(!AU.on||!window.speechSynthesis)return;const SS=speechSynthesis,now=performance.now();
+  if(!VOZ.any&&!VOZ.langOnly&&VOZ.reload)VOZ.reload();
+  // Android a veces deja la voz "atorada" (pausada o hablando para siempre): la destrabamos
+  try{if(SS.paused)SS.resume()}catch(e){}
+  const stuck=SS.speaking&&VOZ.t0&&now-VOZ.t0>9000;if(stuck){try{SS.cancel()}catch(e){}VOZ.t0=0}
+  const busy=SS.speaking&&!stuck;
+  if(mode==='prio'){if(busy||SS.pending)try{SS.cancel()}catch(e){}}else if(mode!=='queue'&&(busy||now-VOZ.last<1400))return;VOZ.last=now;text=String(text).replace(/\+?\$(\d+)/g,'$1 pesos');
   const u=new SpeechSynthesisUtterance(costeno(String(text).replace(/[“”"…]/g,'').replace(/·/g,',')));const fem=!!o.fem,kid=!!o.kid,old=!!o.old,v=(fem?VOZ.f:VOZ.m)||VOZ.any,same=fem?!!VOZ.f:!!VOZ.m;
   if(v){u.voice=v;u.lang=v.lang}else u.lang='es-MX';let pitch=fem?(same?1.12:1.4):(same?.95:.62);if(kid)pitch=Math.min(2,pitch+.55);if(old)pitch=Math.max(.1,pitch-.15);
-  u.pitch=pitch+(Math.random()-.5)*.08;u.rate=kid?1.2:old?.95:1.1;u.volume=Math.max(.3,1-d/12);try{speechSynthesis.speak(u)}catch(e){}}
+  u.pitch=pitch+(Math.random()-.5)*.08;u.rate=kid?1.2:old?.95:1.1;u.volume=Math.max(.3,1-d/12);
+  // guardamos la frase para que el teléfono no la tire a la basura antes de decirla
+  VOZ.keep=(VOZ.keep||[]).filter(x=>!x.done).slice(-6);VOZ.keep.push(u);u.onstart=()=>{VOZ.t0=performance.now()};u.onend=u.onerror=()=>{u.done=true;VOZ.t0=0};
+  const go=()=>{try{SS.resume()}catch(e){}try{SS.speak(u)}catch(e){}};
+  // en Chrome de Android, hablar justo después de cancelar a veces no suena: esperamos un instante
+  if(mode==='prio'&&busy)setTimeout(go,120);else go()}
 const NARR={fem:false};
 function anuncio(t,s='',mode='prio'){toast(t,s,true);speakLine(t+(s?'. '+s:''),NARR,2,mode)}
 function bubbleInit(){vozInit();for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=512;c.height=128;const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(2.6,.65,1);s.visible=false;scene.add(s);LIFE.bub.push({s,c,t,tg:null,ttl:0,h:2.3})}}
