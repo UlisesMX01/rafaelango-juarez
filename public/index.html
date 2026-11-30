@@ -1487,10 +1487,10 @@ function speakLine(text,o={},d=3,mode){if(!AU.on||!window.speechSynthesis||(!VOZ
 const NARR={fem:false};
 function anuncio(t,s='',mode='prio'){toast(t,s,true);speakLine(t+(s?'. '+s:''),NARR,2,mode)}
 function bubbleInit(){vozInit();for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=512;c.height=128;const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(2.6,.65,1);s.visible=false;scene.add(s);LIFE.bub.push({s,c,t,tg:null,ttl:0,h:2.3})}}
-function say(obj,text,h=2.3){if(!obj)return;let b=LIFE.bub.find(x=>x.tg===obj)||LIFE.bub.reduce((m,x)=>x.ttl<m.ttl?x:m);const g=b.c.getContext('2d');g.clearRect(0,0,512,128);g.font='600 46px "Work Sans", sans-serif';
+function say(obj,text,h=2.3,mode){if(!obj)return;let b=LIFE.bub.find(x=>x.tg===obj)||LIFE.bub.reduce((m,x)=>x.ttl<m.ttl?x:m);const g=b.c.getContext('2d');g.clearRect(0,0,512,128);g.font='600 46px "Work Sans", sans-serif';
   const w=Math.min(500,g.measureText(text).width+56);g.fillStyle='rgba(251,243,226,.96)';g.beginPath();const x0=256-w/2;g.moveTo(x0+24,8);g.arcTo(x0+w,8,x0+w,98,24);g.arcTo(x0+w,98,x0,98,24);g.lineTo(276,98);g.lineTo(256,124);g.lineTo(244,98);g.arcTo(x0,98,x0,8,24);g.arcTo(x0,8,x0+w,8,24);g.fill();
   g.fillStyle='#2a1a05';g.textAlign='center';g.textBaseline='middle';g.fillText(text,256,54,w-30);b.t.needsUpdate=true;b.tg=obj;b.ttl=3.2;b.h=h;b.s.visible=true;
-  if(obj!==raf){const ud=obj.userData||{},a=actor(),wp=obj.getWorldPosition(new THREE.Vector3()),d=Math.hypot(wp.x-a.x,wp.z-a.z);if(d<12||ud.old)speakLine(text,{fem:!!ud.fem,kid:obj.scale.x<.8,old:!!ud.old},Math.min(d,6),ud.old?'queue':undefined)}}
+  if(obj!==raf){const ud=obj.userData||{},a=actor(),wp=obj.getWorldPosition(new THREE.Vector3()),d=Math.hypot(wp.x-a.x,wp.z-a.z);if(d<12||ud.old)speakLine(text,{fem:!!ud.fem,kid:obj.scale.x<.8,old:!!ud.old},Math.min(d,6),mode||(ud.old?'queue':undefined))}}
 const _bw=new THREE.Vector3();
 function bubbleFrame(dt){for(const b of LIFE.bub){if(b.ttl<=0)continue;b.ttl-=dt;const o=b.tg;if(!o||b.ttl<=0||!(o.parent&&o.parent!==scene?o.parent.visible&&o.visible:o.visible)&&o!==raf){b.s.visible=false;b.ttl=0;b.tg=null;continue}o.getWorldPosition(_bw);const sc=o.scale.x;b.s.position.set(_bw.x,_bw.y+b.h*sc+.45,_bw.z);b.s.material.opacity=Math.min(1,b.ttl*3)}}
 const townC=()=>D.parkc;
@@ -1720,7 +1720,7 @@ function ambFrame(dt){if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t
     if(hit){AMB.bump+=dt;AMB.bumpG=hit}else AMB.bump=Math.max(0,AMB.bump-dt*2);
     if(AMB.bump>.5&&AMB.qcd<=0){AMB.qcd=7;AMB.bump=0;const t=pick(['¡Quítate','¡Hazte a un lao','¡Apártate'])+', '+pick(['ashushao','agalambao','zorimbo','anaguao'])+'!';
       say(raf,t,2.3);speakLine(t,{fem:store.look.g===1},1,'prio');const g=AMB.bumpG;
-      setTimeout(()=>{if(g&&g.visible)say(g,pick(['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ish, ni que fuera tuya la banqueta!','¡Ay mojo, qué prisa!']))},1800)}}
+      setTimeout(()=>{if(g&&g.visible)say(g,pick(['¡Ay, perdón!','¡Uy, qué genio!','¡Ya voy, ya voy!','¡Ish, ni que fuera tuya la banqueta!','¡Ay mojo, qué prisa!']),2.3,'queue')},1800)}}
   const far=e=>Math.hypot(e.x-a.x,e.z-a.z)>165;
   for(const e of AMB.w){if(!out){e.g.visible=false;continue}if(night&&!e.night){e.g.visible=false;e.on=false;continue}
     if(!e.on||far(e)){if(!ambPlace(e,a,50,125)){e.g.visible=false;continue}}
