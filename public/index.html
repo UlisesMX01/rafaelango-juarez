@@ -1484,7 +1484,7 @@ function vozInit(){if(!('speechSynthesis' in window))return;const load=()=>{cons
 // tonada costeña (Tabasco / sur de Veracruz): s aspirada, se comen la d y las terminaciones, habla más ligerito
 const COSTA=[[/guashul/gi,'waxhul'],[/\badiós\b/gi,'adióh'],[/\badi[oó]o+s\b/gi,'adióooh'],[/\bpara el\b/gi,'pal'],[/\bpara\b/gi,'pa'],[/\bpues\b/gi,'pueh'],[/\bnada\b/gi,'na'],[/\busted\b/gi,'ujté'],[/\bustedes\b/gi,'ujtede'],[/\bverdad\b/gi,'verdá'],[/\btodo\b/gi,'to'],[/\bseñor\b/gi,'seño'],[/\bmuy\b/gi,'mu'],
   [/ado\b/gi,'ao'],[/ada\b/gi,'á'],[/ido\b/gi,'ío'],[/([aeiouáéíóú])d([aeo])\b/gi,'$1$2'],
-  [/s(?=[bcdfgjklmnpqtvz])/gi,'j'],[/s(?=[\s,;:!?.…]|$)/gi,'j'],[/([aeiou])d(?![a-záéíóúñü])/gi,'$1']];
+  [/s(?=[ctkq])/gi,'j'],[/s(?=[bdfgjlmnpvz])/gi,'h'],[/s(?=[\s,;:!?.…]|$)/gi,'j'],[/([aeiou])d(?![a-záéíóúñü])/gi,'$1']];
 function costeno(t){let r=' '+t+' ';for(const[a,b]of COSTA)r=r.replace(a,b);return r.trim()}
 function speakLine(text,o={},d=3,mode){if(!AU.on||!window.speechSynthesis)return;const SS=speechSynthesis,now=performance.now();
   if(!VOZ.any&&!VOZ.langOnly&&VOZ.reload)VOZ.reload();
