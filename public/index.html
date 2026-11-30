@@ -1468,7 +1468,7 @@ function mDist(m){const a=actor();if(m.room){const r=ROOMS[m.room];if(INSIDE===r
 
 // ---------- vida del pueblo: gente, animales y sucesos inesperados
 const LIFE={npcs:[],dogs:[],hens:[],pigs:[],egrets:[],vult:[],acts:[],ev:null,evT:75,bub:[],t:0};
-const SAYS=['¡Buenas!','¿Cómo está usted?','¡Adiú!','¡Adiú, pues!','¡Uy, qué bocho!','¿Ya tomó su pozol?','Saludos a la juamilia','¿Va a caer un burro aguacero?','¿Qué dice el tastocón?','No se me dilate, ¿eh?','¡Ay mojo, qué sombrerote!','¡Corriendito, que ya empieza la toreada!','¡Ay misho, qué caballo tan chulo!','¿Ya vio el titipuchal de vacas en la Ganadera?','Ahí andan los chombos volando','¡Ish careca, cuánto jején!','Cuidado con las mandingas, pican feo','Voy a la tienda por un chanchamito','No sea novelero, ¿eh?','Ando bien atarantao con este bocho','¡Ándele pues, adiú!'];
+const SAYS=['¡Buenas!','¿Cómo está usted?','¡Adiú!','¡Adiú, pues!','¡Uy, qué bocho!','¿Ya tomó su pozol?','Saludos a la juamilia','¿Va a caer un burro aguacero?','¿Qué dice el patrón?','No se me dilate, ¿eh?','¡Ay mojo, qué sombrerote!','¡Corriendito, que ya empieza la toreada!','¡Ay misho, qué caballo tan chulo!','¿Ya vio el titipuchal de vacas en la Ganadera?','Ahí andan los chombos volando','¡Ish careca, cuánto jején!','Cuidado con las mandingas, pican feo','Voy a la tienda por un chanchamito','No sea novelero, ¿eh?','Ando bien atarantao con este bocho','¡Ándele pues, adiú!'];
 function saludo(g){const fem=g&&g.userData&&g.userData.fem,p=dayP(),hora=nightF>.6?'Buenas noches':hourOf(p)<12?'Buenos días':'Buenas tardes';
   if(fem&&Math.random()<.6)return pick(['¡Adiós!','¡Adióoos!','¡Adiú!','¡Adiú, guashul!','¡Adiós, pues!','¡Adiú, no te dilates!','¡Ay juela, qué bocho!']);if(Math.random()<.22)return pick([hora,'¡'+hora+'!',hora+', ¿cómo está usted?']);return pick(SAYS)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1838,7 +1838,7 @@ XM.tareas={pts(){const R=active.R;return[R.W(10,-13),R.W(-17,-5.5),R.W(20,0),R.W
  doAct(){const A=active;if(A.step===0||A.step===3){A.prog+=1/6;sfx(A.step?'dig':'splash',.3);if(A.prog>=1){A.prog=0;A.step++;toast(A.step===1?'¡Cubeta llena de leche!':'¡Cerca reparada!',A.step===1?'Ahora toma pacas de pastura.':'');XM.tareas.goal()}}
   else if(A.step===1){carry=true;A.step=2;toast('Llevas las pacas','Déjalas en el comedero del corral.');XM.tareas.goal()}
   else if(A.step===2){carry=null;A.step=3;sfx('moo',.4);toast('¡El ganado ya comió!','Falta tapar el portillo del seto del potrero.');XM.tareas.goal()}},
- update(dt,a){if(active.step>=4)return endMission(true,'¡Tareas terminadas!','El tastocón del rancho te paga el día · +$150',150)},
+ update(dt,a){if(active.step>=4)return endMission(true,'¡Tareas terminadas!','El patrón del rancho te paga el día · +$150',150)},
  hud(){const A=active,nm=['Ordeñar la vaca','Darle de comer al ganado','Darle de comer al ganado','Reparar la cerca'];return`<h3>Tareas del rancho</h3>Tarea ${Math.min(4,A.step+1)} de 4: <b>${nm[Math.min(3,A.step)]}</b>${A.step===0||A.step===3?`<div class="bar"><i style="width:${A.prog*100}%"></i></div>`:''}`}};
 
 // --- Pesca
@@ -1912,7 +1912,7 @@ XM.vencidas={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta');retu
   else if(A.st==='go'){A.bar-=VSTR[A.round]*dt*(1+Math.sin(A.t*3)*.3);
     if(A.bar>=1){A.round++;A.st='ready';A.rt=2;sfx('cheer',.4);if(A.round<3)toast('¡Ganaste!','Sigue el siguiente rival…')}
     else if(A.bar<=-1){sfx('thud',.4);return endMission(false,'¡Ay juela! Perdiste las vencidas',`Te ganó ${VNAMES[A.round]}. Tómate tu pozol y ve a entrenar.`)}}
-  if(A.round>=3)return endMission(true,'¡Eres el tastocón de las vencidas!','Nadie en la cantina te gana · +$120',120)},
+  if(A.round>=3)return endMission(true,'¡Eres el patrón de las vencidas!','Nadie en la cantina te gana · +$120',120)},
  hud(){const A=active;return`<h3>Vencidas</h3>Rival ${Math.min(3,A.round+1)} de 3: <b>${VNAMES[Math.min(2,A.round)]}</b>${A.st==='go'?`<div class="bal"><i style="left:${clamp(50+A.bar*48,2,98)}%"></i></div>`:'<br>Prepárate…'}`}};
 
 // --- Carrera de caballos (compartida en la sala)
@@ -1955,7 +1955,7 @@ XM.duelo={start(m){if(!store.guns)return false;if(P.mode==='truck'){toast('Bája
   toast('Duelo en el ruedo','Cuando aparezca “¡FUEGO!”, dispara lo más rápido que puedas. Si disparas antes, pierdes la ronda. Gana 2 de 3.')},
  onShoot(){const A=active;if(A.st==='wait'){A.losses++;sfx('thud',.3);toast('¡Te adelantaste!','Pierdes la ronda.');XM.duelo.after()}
   else if(A.st==='fire'){A.wins++;A.st='hat';A.ht=0;A.hatOf=A.op;sfx('cheer',.4);toast('¡Le volaste el sombrero!',`Reacción: ${Math.round((A.t-A.ft0)*1000)} ms`)}},
- after(){const A=active;if(A.wins>=2)return endMission(true,'¡Ganaste el duelo!','Eres el tastocón más ligerito de Juárez · +$200',200);if(A.losses>=2)return endMission(false,'Perdiste el duelo','“Otra vez será, zorimbo.”');
+ after(){const A=active;if(A.wins>=2)return endMission(true,'¡Ganaste el duelo!','Eres el patrón más ligerito de Juárez · +$200',200);if(A.losses>=2)return endMission(false,'Perdiste el duelo','“Otra vez será, zorimbo.”');
   A.round++;A.st='wait';A.wt=2+Math.random()*2.5;for(const g of[A.op,raf]){const h=g.userData.hat;h.position.set(0,1.76,0);h.rotation.set(-.08,0,0)};toast(`Ronda ${A.round+1}`,'Listos…')},
  update(dt,a){const A=active;P.pos.set(ARENA.x-7,0,ARENA.z);P.h=Math.PI/2;const rt=[.75,.6,.48][Math.min(2,A.round)];
   A.op.userData.aR.rotation.set(A.st==='wait'?0:-1.5,0,0);
