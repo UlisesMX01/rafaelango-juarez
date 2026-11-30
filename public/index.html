@@ -916,7 +916,7 @@ function bakeGroup(g,skip){g.updateMatrixWorld(true);const inv=new THREE.Matrix4
   if(!pos.length)return null;for(const o of rm)o.parent.remove(o);const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   const m=new THREE.Mesh(bg,VCM2);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
 // --- Glorieta de la entrada del pueblo (Pichucalco - Estación Suspiro): estatua de cuerpo completo de Benito Juárez con hombrecitos labrándola
-const ENT={c:[971.8,667.4],face:[965.0,707.0]};
+const ENT={c:[971.8,667.4],face:[1027.1,666.1]};// de frente a quien llega por el boulevard (Reforma) desde el oriente
 function buildEntrada(){const[cx,cz]=ENT.c,th=Math.atan2(ENT.face[0]-cx,ENT.face[1]-cz),g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=th;scene.add(g);
   const BR=0x6b5236,BR2=0x5a432c;
   // isla: guarnición amarilla, piso de ladrillo rojo y botones en el pavimento
