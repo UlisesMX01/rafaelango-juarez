@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>window.THREE||document.write('<script src="lib/three.min.js"><\/script>')</script>
 <style>
 /* VOICE: western tropical de pueblo chiapaneco, cálido, con polvo y lluvia
    IDEA: letrero pintado a mano de feria de pueblo
@@ -1285,6 +1286,7 @@ function drawBigMap(){const c=$('bigmap'),s=Math.min((innerWidth-28)/mapC.width,
   const pill=(x,y,txt,bg)=>{g.save();g.translate(x,y);g.scale(k*.8,k*.8);g.translate(-x,-y);g.font='800 18px "Work Sans",sans-serif';const w=g.measureText(txt).width+18;g.fillStyle=bg;g.beginPath();g.moveTo(x-w/2+9,y-34);g.arcTo(x+w/2,y-34,x+w/2,y-10,9);g.arcTo(x+w/2,y-10,x-w/2,y-10,9);g.lineTo(x+6,y-10);g.lineTo(x,y-3);g.lineTo(x-6,y-10);g.arcTo(x-w/2,y-10,x-w/2,y-34,9);g.arcTo(x-w/2,y-34,x+w/2,y-34,9);g.fill();
     g.strokeStyle='#fff';g.lineWidth=2;g.stroke();g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,x,y-22);g.textAlign='left';g.textBaseline='alphabetic';g.restore()};
   const pin=(x,y,h,col)=>{g.save();g.translate(x,y);g.scale(k*1.1,k*1.1);g.rotate(h);g.beginPath();g.moveTo(0,15);g.lineTo(9,-8);g.lineTo(0,-3);g.lineTo(-9,-8);g.closePath();g.fillStyle=col;g.fill();g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.restore();g.beginPath();g.arc(x,y,14*k,0,7);g.strokeStyle=col;g.lineWidth=3;g.globalAlpha=.6;g.stroke();g.globalAlpha=1};
+  if(crowd&&crowd.running){for(let i=0;i<crowd.N;i+=3){const[cx,cy]=tp(crowd.xs[i],crowd.zs[i]);dot(g,cx,cy,3.2*k,'#2e7d4f','#fff')}const[cx,cy]=tp(crowd.xs[0],crowd.zs[0]);pill(cx,cy-6*k,'Cabalgata','#2e7d4f')}
   const a=actor(),[x,y]=tp(a.x,a.z);pin(x,y,-(P.mode==='horse'?H.h:P.mode==='truck'?T.h:P.h)+Math.PI,'#f2a516');pill(x,y-11*k,myName+' (tú)','#a8650a');
   let nOn=0;for(const e of MP.peers.values()){if(!e.vis||!e.seen)continue;nOn++;const inR=e.x>2900&&e.z<-3000;const q=inR?null:tp(e.x,e.z);if(!q)continue;pin(q[0],q[1],-e.h+Math.PI,'#e8338a');pill(q[0],q[1]-11*k,e.name||'Vaquero','#b0105e')}
   g.font=`700 ${Math.round(12*k)}px "Work Sans",sans-serif`;const LY=c.height-12*k;const leg=[['#a8650a','Tú'],['#e8338a','Otros jugadores'+(MP.others?` (${MP.others})`:'')],['#f2a516','Misiones'],['#5fd3e8','Destino']];let lx=14;
@@ -1488,17 +1490,17 @@ function speakLine(text,o={},d=3,mode){if(!AU.on||!window.speechSynthesis)return
   if(!VOZ.any&&!VOZ.langOnly&&VOZ.reload)VOZ.reload();
   // Android a veces deja la voz "atorada" (pausada o hablando para siempre): la destrabamos
   try{if(SS.paused)SS.resume()}catch(e){}
-  const stuck=SS.speaking&&VOZ.t0&&now-VOZ.t0>9000;if(stuck){try{SS.cancel()}catch(e){}VOZ.t0=0}
+  const stuck=(SS.speaking||SS.pending)&&(VOZ.t0?now-VOZ.t0>9000:VOZ.sent&&now-VOZ.sent>3500);if(stuck){VOZ.fail=(VOZ.fail||0)+(VOZ.t0?0:1)}if(stuck){try{SS.cancel()}catch(e){}VOZ.t0=0;VOZ.sent=0}
   const busy=SS.speaking&&!stuck;
   if(mode==='prio'){if(busy||SS.pending)try{SS.cancel()}catch(e){}}else if(mode!=='queue'&&(busy||now-VOZ.last<1400))return;VOZ.last=now;text=String(text).replace(/\+?\$(\d+)/g,'$1 pesos');
   const u=new SpeechSynthesisUtterance(costeno(String(text).replace(/[“”"…]/g,'').replace(/·/g,',')));const fem=!!o.fem,kid=!!o.kid,old=!!o.old,v=(fem?VOZ.f:VOZ.m)||VOZ.any,same=fem?!!VOZ.f:!!VOZ.m;
-  if(v){u.voice=v;u.lang=v.lang}else u.lang='es-MX';let pitch=fem?(same?1.12:1.4):(same?.95:.62);if(kid)pitch=Math.min(2,pitch+.55);if(old)pitch=Math.max(.1,pitch-.15);
+  if(v&&!(VOZ.fail>=2)){u.voice=v;u.lang=v.lang}else u.lang=v&&VOZ.fail>=2&&VOZ.fail<4?'es-US':'es-MX';let pitch=fem?(same?1.12:1.4):(same?.95:.62);if(kid)pitch=Math.min(2,pitch+.55);if(old)pitch=Math.max(.1,pitch-.15);
   u.pitch=pitch+(Math.random()-.5)*.08;u.rate=kid?1.2:old?.95:1.1;u.volume=Math.max(.3,1-d/12);
   // guardamos la frase para que el teléfono no la tire a la basura antes de decirla
-  VOZ.keep=(VOZ.keep||[]).filter(x=>!x.done).slice(-6);VOZ.keep.push(u);u.onstart=()=>{VOZ.t0=performance.now()};u.onend=u.onerror=()=>{u.done=true;VOZ.t0=0};
-  const go=()=>{try{SS.resume()}catch(e){}try{SS.speak(u)}catch(e){}};
+  VOZ.keep=(VOZ.keep||[]).filter(x=>!x.done).slice(-6);VOZ.keep.push(u);u.onstart=()=>{VOZ.t0=performance.now();VOZ.sent=0;VOZ.fail=0};u.onend=u.onerror=()=>{u.done=true;VOZ.t0=0};
+  const go=()=>{try{if(SS.paused)SS.resume()}catch(e){}VOZ.sent=VOZ.sent||performance.now();try{SS.speak(u)}catch(e){}};
   // en Chrome de Android, hablar justo después de cancelar a veces no suena: esperamos un instante
-  if(mode==='prio'&&busy)setTimeout(go,120);else go()}
+  if((mode==='prio'&&busy)||stuck)setTimeout(go,250);else go()}
 const NARR={fem:false};
 function anuncio(t,s='',mode='prio'){toast(t,s,true);speakLine(t+(s?'. '+s:''),NARR,2,mode)}
 function bubbleInit(){vozInit();for(let i=0;i<4;i++){const c=document.createElement('canvas');c.width=512;c.height=128;const t=new THREE.CanvasTexture(c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false}));s.scale.set(2.6,.65,1);s.visible=false;scene.add(s);LIFE.bub.push({s,c,t,tg:null,ttl:0,h:2.3})}}
@@ -1726,7 +1728,7 @@ function ambInit(){AMB.hs=housesBetween(0,2000);const T2=new Set(['s','u','r']);
   for(let f=0;f<3;f++)for(let j=0;j<5;j++){const g=makeHen(j,j===0);scene.add(g);LIFE.hens.push({g,x:0,z:0,hx:0,hz:0,h:0,vx:0,vz:0,t:0,peck:0,ph:0,amb:true,flock:f})}
   AMB.ready=true}
 // diagnóstico (solo lectura) para revisar fallas desde la consola
-window.JUAR_DIAG=()=>({AU:AU.on,ctx:AU.ctx&&AU.ctx.state,vozAny:VOZ.any&&VOZ.any.name,vozM:VOZ.m&&VOZ.m.name,vozF:VOZ.f&&VOZ.f.name,langOnly:VOZ.langOnly,t0:VOZ.t0,last:Math.round(performance.now()-VOZ.last),ss:{speaking:speechSynthesis.speaking,pending:speechSynthesis.pending,paused:speechSynthesis.paused},
+window.JUAR_DIAG=()=>({AU:AU.on,ctx:AU.ctx&&AU.ctx.state,vozAny:VOZ.any&&VOZ.any.name,vozM:VOZ.m&&VOZ.m.name,vozF:VOZ.f&&VOZ.f.name,langOnly:VOZ.langOnly,t0:VOZ.t0,sent:VOZ.sent,fail:VOZ.fail,last:Math.round(performance.now()-VOZ.last),ss:{speaking:speechSynthesis.speaking,pending:speechSynthesis.pending,paused:speechSynthesis.paused},
   mode:P.mode,inside:!!INSIDE,playing,night:+nightF.toFixed(2),crowd:crowd&&{N:crowd.N,running:crowd.running,moving:crowd.moving,wait:crowd.wait,s0:+crowd.s0.toFixed(1),x0:+crowd.xs[0].toFixed(1),z0:+crowd.zs[0].toFixed(1),dist:Math.round(Math.hypot(actor().x-crowd.xs[0],actor().z-crowd.zs[0])),vis:crowd.parts[0].m.visible},
   amb:{w:AMB.w.filter(e=>e.g.visible).length,r:AMB.r.filter(e=>e.g.visible).length,bump:+AMB.bump.toFixed(2),qcd:+AMB.qcd.toFixed(1)},mp:{status:MP.status,cab:MP.cab,peers:MP.peers.size}});
 window.JUAR_VOZ=(t)=>speakLine(t||'¡Quítate, zorimbo!',{},1,'prio');
