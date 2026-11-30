@@ -864,9 +864,9 @@ function buildPalacio(th){
 // --- Camionetas de redila ganaderas (con 1 a 3 vacas o caballos) y el caos del crucero sin semáforo
 function makeRedila(color,cargo){const g=makeTruck(color),wood=M(0x8a6a44),wood2=M(0x6f5232),P=[];
   // estacas y tablas de la redila sobre la caja (de z -2.45 a -0.2)
-  for(const x of[-1.02,1.02])for(let k=0;k<6;k++){const z=-2.4+k*.44;g.add(mesh(new THREE.BoxGeometry(.08,1.35,.08),k%2?wood:wood2,x,1.75,z))}
-  for(let k=0;k<5;k++){const x=-.95+k*.475;g.add(mesh(new THREE.BoxGeometry(.08,1.35,.08),wood2,x,1.75,-2.47))}
-  for(const y of[1.55,1.95,2.35]){for(const x of[-1.03,1.03])g.add(mesh(new THREE.BoxGeometry(.05,.13,2.3),wood,x,y,-1.3,false));g.add(mesh(new THREE.BoxGeometry(2.1,.13,.05),wood,0,y,-2.48,false));g.add(mesh(new THREE.BoxGeometry(2.1,.13,.05),wood,0,y,-.15,false))}
+  for(const x of[-1.02,1.02])for(let k=0;k<6;k++){const z=-2.4+k*.44;g.add(mesh(new THREE.BoxGeometry(.08,1.9,.08),k%2?wood:wood2,x,2.02,z))}
+  for(let k=0;k<5;k++){const x=-.95+k*.475;g.add(mesh(new THREE.BoxGeometry(.08,1.9,.08),wood2,x,2.02,-2.47));g.add(mesh(new THREE.BoxGeometry(.08,1.9,.08),wood2,x,2.02,-.15))}
+  for(const y of[1.55,1.95,2.35,2.72,2.92]){for(const x of[-1.03,1.03])g.add(mesh(new THREE.BoxGeometry(.05,.13,2.3),wood,x,y,-1.3,false));g.add(mesh(new THREE.BoxGeometry(2.1,.13,.05),wood,0,y,-2.48,false));g.add(mesh(new THREE.BoxGeometry(2.1,.13,.05),wood,0,y,-.15,false))}
   // carga: 1 a 3 animales mirando hacia adelante
   const n=cargo.length,sc=n===1?.82:n===2?.68:.56,xs=n===1?[0]:n===2?[-.45,.45]:[-.6,0,.6];
   cargo.forEach((k,i)=>{let a;if(k.t==='horse'){a=makeHorse(k.c,false,null,true);a.scale.setScalar(sc*.95)}else{a=makeCow(k.c);a.scale.setScalar(sc)}
@@ -911,6 +911,33 @@ function bakeGroup(g,skip){g.updateMatrixWorld(true);const inv=new THREE.Matrix4
       if(useVC)col.push(C.getX(i),C.getY(i),C.getZ(i));else{c.copy(mt.color);col.push(c.r,c.g,c.b)}}rm.push(o)});
   if(!pos.length)return null;for(const o of rm)o.parent.remove(o);const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));bg.setAttribute('color',new THREE.Float32BufferAttribute(col,3));
   const m=new THREE.Mesh(bg,VCM2);m.castShadow=true;m.receiveShadow=true;g.add(m);return m}
+// --- Glorieta de la entrada del pueblo (Pichucalco - Estación Suspiro): estatua de cuerpo completo de Benito Juárez con hombrecitos labrándola
+const ENT={c:[971.8,667.4],face:[965.0,707.0]};
+function buildEntrada(){const[cx,cz]=ENT.c,th=Math.atan2(ENT.face[0]-cx,ENT.face[1]-cz),g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=th;scene.add(g);
+  const BR=0x6b5236,BR2=0x5a432c;
+  // isla: guarnición amarilla, piso de ladrillo rojo y botones en el pavimento
+  g.add(mesh(new THREE.CylinderGeometry(3.9,4,.24,36),M(0xe3b92a),0,.12,0));g.add(mesh(new THREE.CylinderGeometry(3.6,3.6,.06,36),M(0xb5523f),0,.26,0,false));
+  for(let k=0;k<26;k++){const a=k/26*Math.PI*2;g.add(mesh(new THREE.SphereGeometry(.14,8,5,0,Math.PI*2,0,Math.PI/2),M(0xc9b48a),Math.cos(a)*4.7,.0,Math.sin(a)*4.7,false))}
+  // fuente blanca redonda y base de piedra
+  g.add(mesh(new THREE.CylinderGeometry(2.1,2.2,.6,28),M(0xe9e9e4),0,.55,-.4));g.add(mesh(new THREE.CylinderGeometry(1.9,1.9,.05,28),new THREE.MeshLambertMaterial({color:0x6aa0b0,emissive:0x12303a}),0,.84,-.4,false));
+  g.add(mesh(new THREE.CylinderGeometry(.9,1.25,1.1,9),M(0x8c7a64),0,1.35,-.4));
+  for(let k=0;k<9;k++){const a=k/9*Math.PI*2;g.add(mesh(new THREE.SphereGeometry(.32,8,6),M(k%2?0x7ea83a:0x5f8f32),Math.cos(a)*1.55,.95,-.4+Math.sin(a)*1.55,false));if(k%2)g.add(mesh(new THREE.SphereGeometry(.12,6,5),M(0xf2c81e),Math.cos(a)*1.55,1.22,-.4+Math.sin(a)*1.55,false))}
+  // Benito Juárez de bronce, de cuerpo completo, con levita
+  const j=makeVillager({skin:BR,shirt:BR2,pants:BR2,hair:0x3a2c1e});j.scale.setScalar(2.05);j.position.set(0,1.9,-.4);g.add(j);
+  const coat=mesh(new THREE.CylinderGeometry(.24,.36,.95,14),M(BR2),0,.98,0);j.add(coat);// levita larga hasta la rodilla
+  j.add(mesh(new THREE.BoxGeometry(.06,.3,.03),M(0x3a2c1e),0,1.32,.19,false));// moño
+  j.userData.aL.rotation.x=-.25;j.userData.aR.rotation.x=.15;j.userData.aR.rotation.z=.25;
+  // hombrecitos labrando la estatua con marro y cincel
+  const hs=[[-1.25,.35,.7,-2.1],[1.2,.3,-.8,-1.7],[.15,1.15,3.1,-1.95]];
+  for(const[x,z,ry,ax]of hs){const h=makeVillager({skin:BR,shirt:BR,pants:BR2,hair:0x3a2c1e});h.scale.setScalar(.72);h.position.set(x,.86,-.4+z);h.rotation.y=Math.atan2(-x,-z)+ry*0;g.add(h);
+    h.userData.aR.rotation.x=ax;h.userData.aL.rotation.x=-1.2;h.userData.body.rotation.x=.18;h.userData.lL.rotation.x=-.5;h.userData.lR.rotation.x=.35;
+    const mar=new THREE.Group();mar.position.set(0,-.6,.06);h.userData.aR.add(mar);mar.add(mesh(new THREE.CylinderGeometry(.025,.025,.42,6),M(BR2),0,0,.12,false).rotateX(Math.PI/2));mar.add(mesh(new THREE.BoxGeometry(.16,.1,.1),M(BR2),0,0,.32,false));
+    h.userData.aL.add(mesh(new THREE.CylinderGeometry(.02,.02,.26,6),M(BR2),0,-.66,.08,false))}
+  // letras JUÁREZ plateadas al frente
+  const L='JUÁREZ'.split('');L.forEach((ch,i)=>{const tex=ctex(256,320,(c,w,h)=>{c.clearRect(0,0,w,h);c.font='900 300px Arial Black, Arial, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ffffff';c.fillText(ch,w/2,h-14)});
+    const a=(i-2.5)*.27,r=3.05,x=Math.sin(a)*r,z=Math.cos(a)*r;
+    for(let k=0;k<5;k++){const m=new THREE.MeshLambertMaterial({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide,color:k===4?0xffffff:0xaeb3ba,emissive:k===4?0x3a3a3a:0});const p=mesh(new THREE.PlaneGeometry(1.05,1.35),m,x-Math.sin(a)*k*.05,.95,z-Math.cos(a)*k*.05,k===4);p.rotation.y=a;g.add(p)}});
+  bakeGroup(g);addRect(cx,cz,th,5.6,5.6,4);addLabel('Estatua de Benito Juárez',cx,8.5,cz,'place',90)}
 function build(){carnClearHouses();
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -971,7 +998,7 @@ function build(){carnClearHouses();
       if(i%5<3){const lx=w/2-1.1,lz=-d/2+1.1;dummy.position.set(x+lx*cs+lz*sn,h+.35,z-lx*sn+lz*cs);dummy.scale.set(1,1.1,1);dummy.updateMatrix();tin.setMatrixAt(it++,dummy.matrix)}}
     else{dummy.position.set(x,h,z);dummy.scale.set(w+.6,1.3,d+.6);dummy.updateMatrix();gab.setMatrixAt(ig,dummy.matrix);c.setHSL(.57,.08,.5+(i%4)*.05);gab.setColorAt(ig++,c)}
     addRect(x,z,rot,w,d,h+1.5)}
-  buildCarnicerias();buildGlorieta();
+  buildCarnicerias();buildGlorieta();buildEntrada();
   // trees
   const T3=D.trees,nb=T3.filter((v,i)=>i%3===2&&v===0).length,np=T3.length/3-nb;
   const trunk=inst(new THREE.CylinderGeometry(.18,.28,1,6).translate(0,.5,0),M(0x6b4a2f),nb+np),
