@@ -1537,7 +1537,7 @@ function lifeInit(){bubbleInit();const[cx,cz]=townC();
   for(const R of RANCHES){const g=randVillager('man');g.userData.body&&0;const[a1,b1]=R.W(0,24),[a2,b2]=R.W(40,44);lifeAdd({g,kind:'walker',p:[[a1,b1],[a2,b2]],t:Math.random(),dir:1,ph:0,cd:0,sp:.8,x:a1,z:b1})}
   // perros del pueblo
   for(let k=0;k<10&&town.length;k++){const s=town[Math.floor(Math.random()*town.length)],t=Math.random(),x=s.ax+(s.bx-s.ax)*t,z=s.az+(s.bz-s.az)*t,g=makeDog(k);scene.add(g);
-    LIFE.dogs.push({g,x,z,hx:x,hz:z,h:Math.random()*6,vx:0,vz:0,st:'wander',t:0,ph:0,cd:5+Math.random()*20,bark:0})}
+    LIFE.dogs.push({g,x,z,hx:x,hz:z,h:Math.random()*6,vx:0,vz:0,st:'wander',t:0,ph:0,cd:5+Math.random()*20,bark:0,voz:k%3,yap:5+Math.random()*25})}
   // gallinas frente a algunas casas
   const hs2=housesBetween(120,520).sort(()=>Math.random()-.5);
   for(let k=0;k<7&&k<hs2.length;k++){const f=houseFront(hs2[k],3);for(let j=0;j<5;j++){const g=makeHen(j,j===0);scene.add(g);const x=f.x+(Math.random()-.5)*4,z=f.z+(Math.random()-.5)*4;LIFE.hens.push({g,x,z,hx:f.x,hz:f.z,h:Math.random()*6,vx:0,vz:0,t:Math.random()*2,peck:0,ph:0})}}
@@ -1573,11 +1573,12 @@ function lifeFrame(dt){if(!LIFE.bub.length)return;LIFE.t+=dt;const a=actor(),T2=
   // perros: pasean, se echan, persiguen al caballo ladrando o te siguen un rato
   for(const g2 of LIFE.dogs){const dx=a.x-g2.x,dz=a.z-g2.z,d=Math.hypot(dx,dz);g2.g.visible=vis(g2.x,g2.z);if(d>220)continue;g2.cd-=dt;g2.t-=dt;let tx=0,tz=0;
     const fast=P.mode==='horse'?H.speed>4:P.mode==='truck'?Math.abs(T.speed)>4:false;
-    if(g2.st==='wander'||g2.st==='rest'){if(fast&&d<16&&g2.cd<=0&&!INSIDE){g2.st='chase';g2.t=4+Math.random()*2}else if(P.mode==='foot'&&d<4&&g2.cd<=0&&Math.random()<.5&&!INSIDE){g2.st='follow';g2.t=25;g2.cd=60;say(raf,'¡Un perrito te sigue!',2.2)}
+    if(g2.st==='wander'||g2.st==='rest'){g2.yap=(g2.yap??20)-dt;if(g2.yap<=0){g2.yap=18+Math.random()*30;if(g2.g.visible&&d<35&&!INSIDE)bark(.4*Math.max(.15,1-d/35),g2.voz??0)}
+      if(fast&&d<16&&g2.cd<=0&&!INSIDE){g2.st='chase';g2.t=4+Math.random()*2}else if(P.mode==='foot'&&d<4&&g2.cd<=0&&Math.random()<.5&&!INSIDE){g2.st='follow';g2.t=25;g2.cd=60;bark(.5,1);say(raf,'¡Un perrito te sigue!',2.2)}
       else if(g2.t<=0){g2.t=3+Math.random()*6;g2.st=Math.random()<.35?'rest':'wander';g2.wa=Math.random()*6.28}
       if(g2.st==='wander'){tx=Math.sin(g2.wa)*1.1;tz=Math.cos(g2.wa)*1.1;const hx=g2.x-g2.hx,hz=g2.z-g2.hz,hd=Math.hypot(hx,hz);if(hd>22){tx=-hx/hd*1.4;tz=-hz/hd*1.4}}}
     else if(g2.st==='chase'){if(g2.t<=0||d>40){g2.st='wander';g2.cd=25;g2.t=2}else{const sp=Math.min(8,d>3?8:0),ox=-dz/(d||1)*2.5,oz=dx/(d||1)*2.5;const qx=dx+ox,qz=dz+oz,qd=Math.hypot(qx,qz)||1;tx=qx/qd*sp;tz=qz/qd*sp;
-        g2.bark-=dt;if(g2.bark<0){g2.bark=.6+Math.random()*.5;sfx('bark',.35*Math.max(.2,1-d/40))}}}
+        g2.bark-=dt;if(g2.bark<0){const du=bark(.55*Math.max(.15,1-d/40),g2.voz===1?0:g2.voz);g2.bark=(du||.6)+.25+Math.random()*.6}}}
     else if(g2.st==='follow'){if(g2.t<=0||P.mode!=='foot'||INSIDE){g2.st='wander';g2.t=2}else if(d>2.2){const sp=Math.min(6,d*1.6);tx=dx/d*sp;tz=dz/d*sp}}
     g2.vx+=(tx-g2.vx)*Math.min(1,4*dt);g2.vz+=(tz-g2.vz)*Math.min(1,4*dt);g2.x+=g2.vx*dt;g2.z+=g2.vz*dt;resolve(g2,.3);const sp=Math.hypot(g2.vx,g2.vz);
     if(sp>.15)g2.h=lerpAng(g2.h,ang2(g2.vx,g2.vz),1-Math.exp(-7*dt));else if(g2.st==='follow'||d<6)g2.h=lerpAng(g2.h,ang2(dx,dz),1-Math.exp(-3*dt));
@@ -1706,7 +1707,7 @@ function ambInit(){AMB.hs=housesBetween(0,2000);const T2=new Set(['s','u','r']);
   for(let i=0;i<3;i++){const g=new THREE.Group(),bk=makeBike(),c=randVillager(i===1?'kid':'man');c.position.set(0,.42,-.12);seatVillager(c);c.userData.lL.rotation.x=-1.1;c.userData.lR.rotation.x=-1.1;c.userData.aL.rotation.x=-1.1;c.userData.aR.rotation.x=-1.1;g.add(bk,c);g.userData={c};scene.add(g);g.visible=false;AMB.b.push({g,sp:4+Math.random(),road:true,ph:0,cd:0,on:false})}
   for(let i=0;i<8;i++){const g=new THREE.Group(),ch=chairMesh(),p=randVillager(i%4===3?'kid':'man');seatVillager(p);p.position.set(0,-.47,.12);g.add(ch,p);g.userData={p};scene.add(g);g.visible=false;AMB.s.push({g,on:false,cd:0,ph:Math.random()*6})}
   // perros y gallinas que también te acompañan por donde vayas
-  for(let k=0;k<6;k++){const g=makeDog(k+3);scene.add(g);LIFE.dogs.push({g,x:0,z:0,hx:0,hz:0,h:0,vx:0,vz:0,st:'wander',t:0,ph:0,cd:10,bark:0,amb:true,on:false})}
+  for(let k=0;k<6;k++){const g=makeDog(k+3);scene.add(g);LIFE.dogs.push({g,x:0,z:0,hx:0,hz:0,h:0,vx:0,vz:0,st:'wander',t:0,ph:0,cd:10,bark:0,voz:k%3,yap:8+Math.random()*25,amb:true,on:false})}
   for(let f=0;f<3;f++)for(let j=0;j<5;j++){const g=makeHen(j,j===0);scene.add(g);LIFE.hens.push({g,x:0,z:0,hx:0,hz:0,h:0,vx:0,vz:0,t:0,peck:0,ph:0,amb:true,flock:f})}
   AMB.ready=true}
 function ambFrame(dt){if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
@@ -2059,7 +2060,7 @@ function audioInit(){if(AU.ctx)return;const C=window.AudioContext||window.webkit
   const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;AU.noise=b;
   AU.engG=c.createGain();AU.engG.gain.value=0;const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=650;lp.Q.value=.3;AU.e1=c.createOscillator();AU.e1.type='triangle';AU.e2=c.createOscillator();AU.e2.type='sine';
   AU.e1.frequency.value=90;AU.e2.frequency.value=180;
-  fetch('sonidos/vacas.mp3').then(r=>r.arrayBuffer()).then(ab=>c.decodeAudioData(ab,buf=>{AU.mooBuf=buf},()=>{})).catch(()=>{});AU.e1.connect(lp);AU.e2.connect(lp);lp.connect(AU.engG);AU.engG.connect(AU.master);AU.e1.start();AU.e2.start();
+  fetch('sonidos/perros.mp3').then(r=>r.arrayBuffer()).then(ab=>c.decodeAudioData(ab,buf=>{AU.dogBuf=buf},()=>{})).catch(()=>{});fetch('sonidos/vacas.mp3').then(r=>r.arrayBuffer()).then(ab=>c.decodeAudioData(ab,buf=>{AU.mooBuf=buf},()=>{})).catch(()=>{});AU.e1.connect(lp);AU.e2.connect(lp);lp.connect(AU.engG);AU.engG.connect(AU.master);AU.e1.start();AU.e2.start();
   AU.rainG=c.createGain();AU.rainG.gain.value=0;const rs=c.createBufferSource();rs.buffer=b;rs.loop=true;const bp=c.createBiquadFilter();bp.type='highpass';bp.frequency.value=900;rs.connect(bp).connect(AU.rainG).connect(AU.master);rs.start();
   AU.mar=c.createGain();AU.mar.gain.value=0;AU.mar.connect(AU.master);AU.mNext=c.currentTime+.1}
 function setSnd(on){AU.on=on;if(!on&&window.speechSynthesis)try{speechSynthesis.cancel()}catch(e){}store.snd=on;save();if(AU.master)AU.master.gain.setTargetAtTime(on?.85:0,AU.ctx.currentTime,.05);$('bSnd').classList.toggle('off',!on);$('bSnd').setAttribute('aria-label',on?'Silenciar':'Activar sonido')}
@@ -2073,12 +2074,16 @@ function step(v){if(!AU.ctx||v<.005)return;nz(AU.ctx.currentTime,.035,'bandpass'
 function mnote(m,t,v,dest){const c=AU.ctx,f=440*Math.pow(2,(m-69)/12),g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+(m<56?.9:.5));g.connect(dest||AU.mar);
   const o=c.createOscillator();o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+1);
   const o2=c.createOscillator();o2.frequency.value=f*3.93;const g2=c.createGain();g2.gain.setValueAtTime(v*.3,t);g2.gain.exponentialRampToValueAtTime(.0008,t+.07);o2.connect(g2).connect(dest||AU.mar);o2.start(t);o2.stop(t+.12)}
+// ladridos reales: 0 agudo/alerta, 1 amistoso, 2 profundo/firme
+const DOG_SEG=[[[.18,1.19],[1.44,2.05],[2.79,3.28],[3.4,4.05],[4.08,4.73],[4.87,6.15]],[[6.85,7.54],[8.06,8.51],[9.15,9.56],[11.33,12.11],[12.52,12.89]],[[13.71,14.14],[14.68,15.13],[15.44,15.89]]];
+function bark(v,voz=0){if(!AU.ctx||!AU.dogBuf||v<.01)return 0;const c=AU.ctx,t=c.currentTime,[st,en]=pick(DOG_SEG[voz%3]),du=en-st,src=c.createBufferSource(),g=c.createGain();src.buffer=AU.dogBuf;src.playbackRate.value=.94+Math.random()*.12;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.015);g.gain.setValueAtTime(v,t+du-.06);g.gain.linearRampToValueAtTime(0,t+du);src.connect(g).connect(AU.master);src.start(t,st,du+.02);return du}
 const MOO_SEG=[[0,2.5],[3.6,3],[7.6,1.6],[10,2.8],[14,3.1]];
 function sfx(k,v=.5,pan=0){if(!AU.ctx)return;const t=AU.ctx.currentTime;
   if(k==='moo'&&AU.mooBuf){const c=AU.ctx,[st,du]=pick(MOO_SEG),src=c.createBufferSource(),g=c.createGain();src.buffer=AU.mooBuf;src.playbackRate.value=.92+Math.random()*.16;
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*1.1,t+.06);g.gain.setValueAtTime(v*1.1,t+du-.25);g.gain.linearRampToValueAtTime(0,t+du);src.connect(g);
     if(c.createStereoPanner&&pan){const pn=c.createStereoPanner();pn.pan.value=clamp(pan,-1,1)*.8;g.connect(pn).connect(AU.master)}else g.connect(AU.master);src.start(t,st,du+.05);return}
-  else if(k==='bark'){for(const d of[0,.16]){tone(t+d,640+Math.random()*80,420,.09,v*.45,'sawtooth');nz(t+d,.07,'bandpass',1400,1.4,v*.5)}}
+  else if(k==='bark'){bark(v*1.6,Math.floor(Math.random()*3))}
   else if(k==='cluck'){for(const d of[0,.11,.19])tone(t+d,950,720,.045,v*.25,'square')}
   else if(k==='bang'){nz(t,.6,'lowpass',1100,.7,v);for(let i=0;i<12;i++)nz(t+.2+Math.random()*.7,.03,'highpass',3500,.7,v*.35)}
   else if(k==='moo'){const c=AU.ctx,D=2.9,o=c.createOscillator(),o2=c.createOscillator();o.type=o2.type='sawtooth';
