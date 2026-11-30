@@ -1037,13 +1037,13 @@ function updateMissions(dt){
     const ok=P.mode==='horse'&&nd<24;active.near=ok;
     if(crowd.wait<=0&&crowd.running){active.rt+=dt;if(ok){active.inT+=dt;active.out=0}else active.out+=dt}
     if(active.out>15)return endMission(false,'Te quedaste atrás','La cabalgata siguió sin ti. Alcánzala a caballo para volver a unirte.');
-    if(active.t>3&&!crowd.running&&crowd.wait<=0){if(active.rt<3)return endMission(false,'¡Ay juela! La cabalgata ya terminó');const ratio=Math.min(1,active.inT/active.rt),rew=Math.round(60+160*ratio);return endMission(true,'¡Cabalgata completa!',`Cabalgaste ${Math.round(ratio*100)}% del recorrido con el grupo · +$${rew}`,rew)}}
+    if(active.t>3&&!crowd.running&&crowd.wait<=0){if(active.rt<3)return endMission(false,'¡Ahjíjuela! La cabalgata ya terminó');const ratio=Math.min(1,active.inT/active.rt),rew=Math.round(60+160*ratio);return endMission(true,'¡Cabalgata completa!',`Cabalgaste ${Math.round(ratio*100)}% del recorrido con el grupo · +$${rew}`,rew)}}
   else if(m.to){if(Math.hypot(a.x-m.to[0],a.z-m.to[1])<6){const bonus=Math.max(0,Math.round((active.limit-active.t)));return endMission(true,'¡Entregado!',`+$${m.reward} y $${bonus} de propina por llegar rápido`,m.reward+bonus)}
     if(active.t>active.limit)return endMission(false,'Se te hizo tarde','Te dilataste y el encargo no llegó a tiempo.')}
   else if(m.id==='jaripeo'){if(active.phase==='ride'&&active.t>=8){sfx('cheer',.7);return endMission(true,'¡Aguantaste los 8 segundos!','El público te aplaude · +$180',180)}
     if(active.phase==='fall'&&active.ft>1.3)return endMission(false,'¡Al suelo! Te va a salir un chibol',`Aguantaste ${active.ride.toFixed(1)} s. ¡Inténtalo otra vez!`)}
   else if(m.id==='lazo'){if(active.n>=3&&!(active.calf&&active.calf.roped)){const rew=180+Math.max(0,Math.round(100-active.t))*2;return endMission(true,'¡Tres terneras lazadas!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}
-    if(active.t>100)return endMission(false,'¡Ay juela! Se acabó el tiempo',`Lazaste ${active.n} de 3.`,0)}
+    if(active.t>100)return endMission(false,'¡Ahjíjuela! Se acabó el tiempo',`Lazaste ${active.n} de 3.`,0)}
   else if(m.id==='becerros'){const n=active.calves.filter(c=>c.st==='pen').length;active.n=n;if(n===active.calves.length){const rew=Math.max(250,450-Math.round(active.t/2));return endMission(true,'¡Todos los becerros en el corral!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}}
   else if(XM[m.id])XM[m.id].update(dt,a);
   else if(m.id==='arreo'){const n=cows.filter(c=>c.main&&c.penned).length;active.n=n;if(n===cows.filter(c=>c.main).length){const rew=Math.max(120,260-Math.round(active.t));return endMission(true,'¡Todo el ganado en el corral!',`Tiempo ${fmt(active.t)} · +$${rew}`,rew)}}}
@@ -1070,7 +1070,7 @@ function input(){let x=joy.x,y=joy.y;
   if(keys.KeyA||keys.ArrowLeft)x-=1;if(keys.KeyD||keys.ArrowRight)x+=1;if(keys.KeyW||keys.ArrowUp)y-=1;if(keys.KeyS||keys.ArrowDown)y+=1;
   const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}return{x,y,run:P.run||keys.ShiftLeft||keys.ShiftRight}}
 let toastT=0,TALK=null;const TALKf=()=>{TALK={fem:true}},TALKm=()=>{TALK={fem:false}};
-const LOCALRX=/adi[uú]|ay juela|iche|atarantao|chibol|la l[ií]a|patr[oó]n|chuculum|titipuchal|ligerito|corriendito|aguajal|bocho|guashul|chilla|chas chas|zorimbo|ish careca|ihscar[eé]co|julepe|soyenco|dilat|pozol|chanchamito|turulete|culeca|noveler|portillo|peje|juil|chucumite|ushe/i;
+const LOCALRX=/adi[uú]|ay juela|ahj[ií]juela|iche|atarantao|chibol|la l[ií]a|patr[oó]n|chuculum|titipuchal|ligerito|corriendito|aguajal|bocho|guashul|chilla|chas chas|zorimbo|ish careca|ihscar[eé]co|julepe|soyenco|dilat|pozol|chanchamito|turulete|culeca|noveler|portillo|peje|juil|chucumite|ushe/i;
 function toast(t,s='',quiet){if(TALK&&typeof t==='string'){const who=TALK;TALK=null;if(typeof speakLine==='function')speakLine(t+(s?' '+s:''),who,2)}
   else if(!quiet&&typeof t==='string'&&typeof speakLine==='function'&&LOCALRX.test(t+' '+s))speakLine(t+(s?'. '+s:''),NARR,2,'queue');const el=$('toast');el.innerHTML='';el.append(t);if(s){const sm=document.createElement('small');sm.textContent=s;el.append(sm)}el.style.opacity=1;toastT=4}
 function callHorse(){if(INSIDE)return toast('Estás adentro','Sal para llamar a tu caballo.');if(P.mode==='horse'||P.mode==='bull')return;const a=P.mode==='truck'?T.pos:P.pos;H.pos.set(a.x-Math.sin(camYaw)*5,0,a.z-Math.cos(camYaw)*5);resolve(H.pos,1);H.h=camYaw;toast('¡Fiuuu!','Tu caballo viene en camino.')}
@@ -1470,7 +1470,7 @@ function mDist(m){const a=actor();if(m.room){const r=ROOMS[m.room];if(INSIDE===r
 const LIFE={npcs:[],dogs:[],hens:[],pigs:[],egrets:[],vult:[],acts:[],ev:null,evT:75,bub:[],t:0};
 const SAYS=['¡Buenas!','¿Cómo está usted?','¡Adiú!','¡Adiú, pues!','¡Uy, qué bocho!','¿Ya tomó su pozol?','Saludos a la juamilia','¿Va a caer un burro aguacero?','¿Qué dice el patrón?','No se me dilate, ¿eh?','¡Ay mojo, qué sombrerote!','¡Corriendito, que ya empieza la toreada!','¡Ay misho, qué caballo tan chulo!','¿Ya vio el titipuchal de vacas en la Ganadera?','Ahí andan los chombos volando','¡Ihscaréco, cuánto jején!','Cuidado con las mandingas, pican feo','Voy a la tienda por un chanchamito','No sea novelero, ¿eh?','Ando bien atarantao con este bocho','¡Ándele pues, adiú!'];
 function saludo(g){const fem=g&&g.userData&&g.userData.fem,p=dayP(),hora=nightF>.6?'Buenas noches':hourOf(p)<12?'Buenos días':'Buenas tardes';
-  if(fem&&Math.random()<.6)return pick(['¡Adiós!','¡Adióoos!','¡Adiú!','¡Adiú, guashul!','¡Adiós, pues!','¡Adiú, no te dilates!','¡Ay juela, qué bocho!']);if(Math.random()<.22)return pick([hora,'¡'+hora+'!',hora+', ¿cómo está usted?']);return pick(SAYS)}
+  if(fem&&Math.random()<.6)return pick(['¡Adiós!','¡Adióoos!','¡Adiú!','¡Adiú, guashul!','¡Adiós, pues!','¡Adiú, no te dilates!','¡Ahjíjuela, qué bocho!']);if(Math.random()<.22)return pick([hora,'¡'+hora+'!',hora+', ¿cómo está usted?']);return pick(SAYS)}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 // voces: usa la voz en español del teléfono; tono según si es mujer, hombre, niño o persona mayor
 const VOZ={f:null,m:null,any:null,last:0};
@@ -1628,13 +1628,13 @@ const EVENTS={
         E.x+=vx*sp*dt;E.z+=vz*sp*dt;const ox=E.x,oz=E.z;resolve(E,1);if(Math.hypot(E.x-ox,E.z-oz)>.01)E.wa+=Math.PI*.6;E.h=lerpAng(E.h,ang2(vx,vz),1-Math.exp(-4*dt));E.ph+=dt*sp*1.4;
         g.position.set(E.x,0,E.z);g.rotation.y=E.h;animLegs(g,E.ph,.55);E.hitCD-=dt;
         if(P.mode==='foot'&&d<2.2&&E.hitCD<=0){E.hitCD=3;P.pos.x-=dx/d*3.5;P.pos.z-=dz/d*3.5;resolve(P.pos,.4);sfx('thud',.4);anuncio('¡Te revolcó el toro!','Quedaste atarantao. Mejor súbete a tu caballo.')}
-        if(E.t<=0)evEnd('¡Ay juela! El toro se fue al monte','Los vaqueros lo buscarán mañana.')},
+        if(E.t<=0)evEnd('¡Ahjíjuela! El toro se fue al monte','Los vaqueros lo buscarán mañana.')},
       act(a){return P.mode==='horse'&&near(a,E.x,E.z,4.5)?['Lazar al toro','lv',{fn:()=>{sfx('whoosh',.5);evEnd('¡Lazaste al toro!','Los de la Ganadera te pagan por regresarlo.',90)}}]:null}};return E},
   caballo(a){const p=evPoint(a,50),g=makeHorse(pick(COATS));scene.add(g);const E={name:'¡Caballo desbocado!',hint:'Alcánzalo y cálmalo antes de que se pierda.',x:p.x,z:p.z,h:0,wa:Math.random()*6,t:100,ph:0,wt:0,c:'#f2a516',
       clean(){scene.remove(g)},
       frame(dt,a){E.t-=dt;E.wt-=dt;if(E.wt<0){E.wt=1.5+Math.random()*2.5;E.wa+=(Math.random()-.5)*1.6}const tired=E.t<60,sp=tired?3:11;const ox=E.x,oz=E.z;E.x+=Math.sin(E.wa)*sp*dt;E.z+=Math.cos(E.wa)*sp*dt;resolve(E,.9);
         if(Math.hypot(E.x-ox-Math.sin(E.wa)*sp*dt,E.z-oz-Math.cos(E.wa)*sp*dt)>.01)E.wa+=Math.PI*.7;E.h=lerpAng(E.h,E.wa,1-Math.exp(-5*dt));E.ph+=dt*sp*1.15;g.position.set(E.x,0,E.z);g.rotation.y=E.h;animHorse(g,E.ph,Math.min(.8,sp*.07));
-        if(E.t<=0)evEnd('¡Ay juela! El caballo se perdió en el monte','Ya regresará solito.')},
+        if(E.t<=0)evEnd('¡Ahjíjuela! El caballo se perdió en el monte','Ya regresará solito.')},
       act(a){return near(a,E.x,E.z,P.mode==='horse'?4:3)?['Calmar al caballo','lv',{fn:()=>evEnd('¡Calmaste al caballo!','Don Ramiro te da las gracias y una propina.',60)}]:null}};return E},
   gallina(a){const p=evPoint(a,30),g=makeHen(1,false),dona=randVillager('fem');dona.userData.old=true;const f=nearestRoadPt(p.x+12,p.z+8);dona.position.set(f.x,0,f.z);scene.add(g,dona);
     const E={name:'¡Se escapó la gallina culeca de Doña Lupe!',hint:'Atrápala a pie y llévasela.',x:p.x,z:p.z,h:0,wa:0,t:120,ph:0,have:false,c:'#fbf3e2',dx:f.x,dz:f.z,
@@ -1855,7 +1855,7 @@ XM.pesca={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta');return 
     A.n++;A.fish.push(`${f[0]} ${kg} kg`);A.st='idle';XP.bob.visible=false;sfx('splash',.5);toast(`¡Pescaste ${f[0]==='Tilapia'||f[0]==='Mojarra'?'una':'un'} ${f[0].toLowerCase()}!`,`${kg} kg · ${A.n} de 3`)}},
  update(dt,a){const A=active;
   if(A.st==='wait'){A.wt-=dt;XP.bob.position.y=.12+Math.sin(A.t*3)*.03;if(A.wt<=0){A.st='bite';A.bt=1.1;sfx('splash',.4);toast('¡Pica!','¡Jala ligerito!')}}
-  else if(A.st==='bite'){A.bt-=dt;XP.bob.position.y=.05+Math.sin(A.t*25)*.06;if(A.bt<=0){A.st='idle';XP.bob.visible=false;toast('¡Ay juela, se escapó el peje!','Lanza otra vez.')}}
+  else if(A.st==='bite'){A.bt-=dt;XP.bob.position.y=.05+Math.sin(A.t*25)*.06;if(A.bt<=0){A.st='idle';XP.bob.visible=false;toast('¡Ahjíjuela, se escapó el peje!','Lanza otra vez.')}}
   if(A.n>=3)return endMission(true,'¡Qué titipuchal de pescado!',A.fish.join(' · ')+' · +$120',120)},
  hud(){const A=active;return`<h3>Pesca en el jagüey</h3>Peces: <b>${A.n} de 3</b><br>${A.st==='wait'?'Esperando que pique…':A.st==='bite'?'<b>¡Pica! ¡Jala!</b>':'Párate en la orilla y lanza el anzuelo'}`}};
 
@@ -1880,7 +1880,7 @@ XM.tren={start(m){if(P.mode!=='horse'&&P.mode!=='truck'){toast('Necesitas tu cab
   toast('Escolta del tren','El tren lleva la paga de los ganaderos. Cabalga a su lado y espanta a los bandidos.'+(store.guns?' También puedes dispararles.':''))},
  update(dt,a){const A=active,L=XP.railLen,v=A.t<4?0:Math.min(8.5,(A.t-4)*1.5);A.s=Math.min(L,A.s+v*dt);placeTrain(A.train,A.s);
   const loco=railAt(A.s);if(Math.hypot(a.x-loco.x,a.z-loco.z)>45)A.out+=dt;else A.out=0;
-  if(A.out>12)return endMission(false,'¡Ay juela! Te alejaste del tren','Los bandidos aprovecharon.');
+  if(A.out>12)return endMission(false,'¡Ahjíjuela! Te alejaste del tren','Los bandidos aprovecharon.');
   const prog=A.s/L;if((prog>.3&&A.spawned===0)||(prog>.62&&A.spawned===1)){A.spawned++;const side=Math.random()<.5?1:-1;
     for(let k=0;k<2;k++){const p=railAt(A.s+50+k*14),g=mkRider({h:2,s:7,c:2,g:0},COATS[2]),o={g,x:p.x-p.dz*side*90,z:p.z+p.dx*side*90,h:0,st:'come'};g.userData.onHit=()=>{if(o.st!=='gone'&&o.st!=='flee'){o.st='flee';o.ft=8;toast('¡Huyó un bandido!')}};A.bandits.push(o)}
     toast('¡Iche, bandidos!','Vienen por el tren. ¡Espántalos acercándote!');sfx('whistle',.5)}
@@ -1915,7 +1915,7 @@ XM.vencidas={start(m){if(P.mode==='truck'){toast('Bájate de la camioneta');retu
   if(A.st==='ready'){A.rt-=dt;if(A.rt<=0){A.st='go';A.bar=0;sfx('bell',.4);toast(`Contra ${VNAMES[A.round]}`,'¡Ya!')}}
   else if(A.st==='go'){A.bar-=VSTR[A.round]*dt*(1+Math.sin(A.t*3)*.3);
     if(A.bar>=1){A.round++;A.st='ready';A.rt=2;sfx('cheer',.4);if(A.round<3)toast('¡Ganaste!','Sigue el siguiente rival…')}
-    else if(A.bar<=-1){sfx('thud',.4);return endMission(false,'¡Ay juela! Perdiste las vencidas',`Te ganó ${VNAMES[A.round]}. Tómate tu pozol y ve a entrenar.`)}}
+    else if(A.bar<=-1){sfx('thud',.4);return endMission(false,'¡Ahjíjuela! Perdiste las vencidas',`Te ganó ${VNAMES[A.round]}. Tómate tu pozol y ve a entrenar.`)}}
   if(A.round>=3)return endMission(true,'¡Eres el patrón de las vencidas!','Nadie en la cantina te gana · +$120',120)},
  hud(){const A=active;return`<h3>Vencidas</h3>Rival ${Math.min(3,A.round+1)} de 3: <b>${VNAMES[Math.min(2,A.round)]}</b>${A.st==='go'?`<div class="bal"><i style="left:${clamp(50+A.bar*48,2,98)}%"></i></div>`:'<br>Prepárate…'}`}};
 
@@ -1940,7 +1940,7 @@ XM.carrera={start(m){if(P.mode!=='horse'){toast('Necesitas tu caballo','Llama a 
   if(A.cp>=A.cps.length&&!A.done){A.done=true;sendNet({t:'fin',ms:Math.round(e*1000)});const me=myName+' (tú)';
     const times=A.npcs.map(n=>[n.name,raceT(n.V)]).concat([[me,e]],XR.list.map(r=>[r.n,r.ms/1000]));times.sort((x,y)=>x[1]-y[1]);const place=times.findIndex(r=>r[0]===me)+1,rew=[0,220,140,90][place]||50;if(!(store.stats&&store.stats.race<=e))stat('race',e);
     return endMission(true,place===1?'¡Ganaste la carrera!':`Llegaste en ${place}° lugar`,times.slice(0,5).map((r,i)=>`${i+1}. ${r[0]} ${fmt(r[1])}`).join(' · ')+` · +$${rew}`,rew)}
-  if(e>raceT(RACE_V[0])+60)return endMission(false,'¡Ay juela! Se acabó la carrera','Te dilataste mucho y llegaste tarde.')},
+  if(e>raceT(RACE_V[0])+60)return endMission(false,'¡Ahjíjuela! Se acabó la carrera','Te dilataste mucho y llegaste tarde.')},
  hud(){const A=active;if(A.e===undefined||A.e<0)return`<h3>Carrera de caballos</h3><b>Sale en ${Math.max(0,Math.ceil(-(A.e||0)))} s</b> · ponte en la salida`;
   const my=A.cp/A.cps.length*routeLen;let place=1;for(const n of A.npcs)if(raceS(A.e,n.V)>my+80)place++;
   return`<h3>Carrera de caballos</h3>Lugar aprox.: <b>${place}°</b> · control ${A.cp} de ${A.cps.length}<br><span class="t">${fmt(A.e)}</span><div class="bar"><i style="width:${A.cp/A.cps.length*100}%"></i></div>`}};
@@ -1948,7 +1948,7 @@ XM.carrera={start(m){if(P.mode!=='horse'){toast('Necesitas tu caballo','Llama a 
 // --- Tiro al blanco (pistolas)
 XM.tiro={start(m){if(!store.guns)return false;if(P.mode==='truck'){toast('Bájate de la camioneta');return false}autoDismount();for(const b of XP.bottles){b.visible=true;b.userData.hit=false}
   active={m,t:0,n:0,targets:XP.bottles,cleanup(){for(const b of XP.bottles)b.visible=false}};toast('Tiro al blanco','Apunta con la mira a las botellas de la cerca y dispara (botón Disparar o F). Tienes 40 segundos.')},
- update(dt,a){const A=active;if(A.n>=10||A.t>40){const rew=A.n*12+(A.n>=10?Math.max(0,Math.round(40-A.t))*3:0);return endMission(A.n>0,A.n>=10?'¡Todas las botellas!':'¡Ay juela! Se acabó el tiempo',`Tumbaste ${A.n} de 10 · +$${rew}`,rew)}},
+ update(dt,a){const A=active;if(A.n>=10||A.t>40){const rew=A.n*12+(A.n>=10?Math.max(0,Math.round(40-A.t))*3:0);return endMission(A.n>0,A.n>=10?'¡Todas las botellas!':'¡Ahjíjuela! Se acabó el tiempo',`Tumbaste ${A.n} de 10 · +$${rew}`,rew)}},
  hud(){const A=active;return`<h3>Tiro al blanco</h3>Botellas: <b>${A.n} de 10</b> · <span class="t">${fmt(40-A.t)}</span>`}};
 
 // --- Duelo (pistolas): nadie sale herido, al perdedor le vuelan el sombrero
