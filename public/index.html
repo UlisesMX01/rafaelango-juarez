@@ -1479,7 +1479,7 @@ function vozInit(){if(!('speechSynthesis' in window))return;const load=()=>{cons
   const lat=vs.filter(v=>!/es[-_]ES/i.test(v.lang)&&!/spain|españa|espana|castellano/i.test(v.name));VOZ.langOnly=!lat.length&&vs.length>0;
   VOZ.f=lat.find(v=>F.test(v.name))||null;VOZ.m=lat.find(v=>MM.test(v.name)&&!F.test(v.name))||null;VOZ.any=lat[0]||null};load();try{speechSynthesis.addEventListener('voiceschanged',load)}catch(e){speechSynthesis.onvoiceschanged=load}}
 // tonada costeña (Tabasco / sur de Veracruz): s aspirada, se comen la d y las terminaciones, habla más ligerito
-const COSTA=[[/\bpara el\b/gi,'pal'],[/\bpara\b/gi,'pa'],[/\bpues\b/gi,'puej'],[/\bnada\b/gi,'na'],[/\busted\b/gi,'ujté'],[/\bustedes\b/gi,'ujtede'],[/\bverdad\b/gi,'verdá'],[/\btodo\b/gi,'to'],[/\bseñor\b/gi,'seño'],[/\bmuy\b/gi,'mu'],
+const COSTA=[[/guashul/gi,'waxhul'],[/\bpara el\b/gi,'pal'],[/\bpara\b/gi,'pa'],[/\bpues\b/gi,'puej'],[/\bnada\b/gi,'na'],[/\busted\b/gi,'ujté'],[/\bustedes\b/gi,'ujtede'],[/\bverdad\b/gi,'verdá'],[/\btodo\b/gi,'to'],[/\bseñor\b/gi,'seño'],[/\bmuy\b/gi,'mu'],
   [/ado\b/gi,'ao'],[/ada\b/gi,'á'],[/ido\b/gi,'ío'],[/([aeiouáéíóú])d([aeo])\b/gi,'$1$2'],
   [/s(?=[bcdfgjklmnpqtvz])/gi,'j'],[/s(?=[\s,;:!?.…]|$)/gi,'j'],[/([aeiou])d\b/gi,'$1']];
 function costeno(t){let r=' '+t+' ';for(const[a,b]of COSTA)r=r.replace(a,b);return r.trim()}
