@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prueba de voz · "sh"</title>
+<style>
+  body{margin:0;font-family:system-ui,sans-serif;background:#f6ecd6;color:#2a1a05}
+  .w{max-width:560px;margin:0 auto;padding:18px 14px 40px}
+  h1{font-size:22px;margin:4px 0 6px}
+  p{font-size:15px;line-height:1.4;margin:6px 0}
+  .card{background:#fffaf0;border:1px solid #d9c7a8;border-radius:14px;padding:12px;margin:12px 0}
+  .card h2{font-size:17px;margin:0 0 8px}
+  .opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  button{font:inherit;font-size:15px;padding:12px 8px;border-radius:12px;border:0;background:#2e7d4f;color:#fff;text-align:left;line-height:1.2}
+  button b{display:block;font-size:12px;opacity:.85;font-weight:600;margin-bottom:2px}
+  button.act{background:#7a4a2a}
+  .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  select,.tg button{font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid #b59a6e;background:#fff;color:#2a1a05}
+  .tg button.on{background:#2e7d4f;color:#fff;border-color:#2e7d4f}
+  small{color:#6b5a3e}
+</style>
+</head>
+<body><div class="w">
+<h1>Prueba del sonido "sh"</h1>
+<p>Toca cada botón y escucha cuál suena más a <b>"sh"</b> (como la x de <i>Xcaret</i>). Es la misma voz que usa el juego en este teléfono.</p>
+<div class="card">
+  <div class="row tg"><span>Voz:</span><button id="gm" class="on">Hombre</button><button id="gf">Mujer</button></div>
+  <div class="row" style="margin-top:8px"><select id="vs" style="flex:1"></select></div>
+  <small id="info"></small>
+</div>
+<div id="list"></div>
+<p><small>El botón café es como suena ahora en el juego. Dime el número de la opción que te guste.</small></p>
+</div>
+<script>
+const FR=[['Frase completa','¡Quítate, ashushao!'],['Agradecer','¡Gracias, guashul!'],['Arrear','¡Ushe, ushe!'],['Palabra sola','ashushao']];
+const VAR=[['Como está ahora',s=>s],['1 · con x',s=>s.replace(/sh/gi,'x')],['2 · con ch',s=>s.replace(/sh/gi,'ch')],['3 · con shh',s=>s.replace(/sh/gi,'shh')],['4 · con sch',s=>s.replace(/sh/gi,'sch')],['5 · con tsh',s=>s.replace(/sh/gi,'tsh')]];
+let fem=false,voices=[],pick=null;
+const F=/paulina|m[oó]nica|helena|laura|sabina|marisol|paloma|luc[ií]a|elvira|dalia|camila|female|mujer|esperanza|ximena|valeria|ang[eé]lica|isabela/i,MM=/juan|jorge|diego|carlos|pablo|ra[uú]l|enrique|[aá]lvaro|\bmale|hombre|andr[eé]s|gerardo|miguel|eddy|reed|rocko|grandpa/i;
+function load(){const vs=speechSynthesis.getVoices().filter(v=>/^es/i.test(v.lang)&&!/es[-_]ES/i.test(v.lang)&&!/spain|españa|espana|castellano/i.test(v.name));
+  const rank=v=>(/-(CU|DO|PR|VE|PA|CO)/i.test(v.lang)?4:/MX/i.test(v.lang)?3:/US|419/i.test(v.lang)?2:1)+(v.localService?.5:0);vs.sort((a,b)=>rank(b)-rank(a));voices=vs;
+  const sel=document.getElementById('vs');sel.innerHTML='';const def=(fem?vs.find(v=>F.test(v.name)):vs.find(v=>MM.test(v.name)&&!F.test(v.name)))||vs[0];
+  const o0=document.createElement('option');o0.value='';o0.textContent='La del juego'+(def?' ('+def.name+')':' (español México)');sel.append(o0);
+  vs.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name+' · '+v.lang;sel.append(o)});
+  document.getElementById('info').textContent=vs.length?vs.length+' voces latinas en este teléfono':'Este teléfono no reporta voces latinas; se usará español de México.'}
+function voice(){const s=document.getElementById('vs').value;if(s!=='')return voices[+s];return(fem?voices.find(v=>F.test(v.name)):voices.find(v=>MM.test(v.name)&&!F.test(v.name)))||voices[0]||null}
+function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=voice();if(v){u.voice=v;u.lang=v.lang}else u.lang='es-MX';
+  const same=fem?voices.some(v=>F.test(v.name)):voices.some(v=>MM.test(v.name));u.pitch=fem?(same?1.12:1.4):(same?.95:.62);u.rate=1.1;speechSynthesis.speak(u)}
+const L=document.getElementById('list');
+for(const[tt,fr]of FR){const c=document.createElement('div');c.className='card';c.innerHTML='<h2>'+tt+': '+fr+'</h2>';const g=document.createElement('div');g.className='opts';
+  VAR.forEach(([n,f],i)=>{const b=document.createElement('button');if(!i)b.className='act';const t=f(fr);b.innerHTML='<b>'+n+'</b>'+t;b.onclick=()=>speak(t);g.append(b)});c.append(g);L.append(c)}
+const tg=f=>{fem=f;document.getElementById('gm').classList.toggle('on',!f);document.getElementById('gf').classList.toggle('on',f);load()};
+document.getElementById('gm').onclick=()=>tg(false);document.getElementById('gf').onclick=()=>tg(true);
+if('speechSynthesis' in window){load();speechSynthesis.onvoiceschanged=load}else document.getElementById('info').textContent='Este navegador no tiene voz.';
+</script>
+</body>
+</html>
