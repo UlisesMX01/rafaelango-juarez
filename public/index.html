@@ -1772,7 +1772,7 @@ function buildGas2(){const{W,Dp}=GS2,g=new THREE.Group();g.position.set(GS2.C[0]
 function gs2Frame(dt){if(!GS2.att.length)return;const a=actor(),T2=performance.now()/1000;for(const t of GS2.att){const x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)continue;t.cd-=dt;
     animVillager(t.g,t.ph,0,T2+t.ph);let want=t.r0;if(d<7){want=Math.atan2(a.x-x,a.z-z);if(d<5&&t.cd<=0){t.cd=22;say(t.g,pick(GAS_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}}
 // --- Llantera "ServiCARmovel" en la "Y" de Reforma (17.604839,-93.188353): edificio amarillo de 3 pisos con techumbre de lámina para el servicio
-const LLA=(()=>{const A=[513.6,332.3],d=[-.624,-.782],f=[-.782,.624],C=[A[0]+d[0]*22+f[0]*8.5,A[1]+d[1]*22+f[1]*8.5];return{C,th:Math.atan2(f[0],f[1]),W:12,Dp:9,vend:null}})();
+const LLA={C:[488,315],th:-.8911,W:12,Dp:9,vend:null};// centrada en el triángulo de la Y, sin pisar Reforma ni la otra calle
 function llaW(lx,lz){const c=Math.cos(LLA.th),s=Math.sin(LLA.th);return[LLA.C[0]+lx*c+lz*s,LLA.C[1]-lx*s+lz*c]}
 function llaClear(){const c=Math.cos(LLA.th),s=Math.sin(LLA.th),inL=(x,z,m)=>{const dx=x-LLA.C[0],dz=z-LLA.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;return lx>-LLA.W/2-m&&lx<LLA.W/2+8+m&&Math.abs(lz)<LLA.Dp/2+2.5+m};
   {const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(!inL(h[i],h[i+1],4))for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!inL(T[i],T[i+1],1))o.push(T[i],T[i+1],T[i+2]);D.trees=o}}
@@ -1794,7 +1794,7 @@ function buildLlantera(){const{W,Dp}=LLA,g=new THREE.Group();g.position.set(LLA.
   S.push([new THREE.BoxGeometry(1,1,1),0x3a3e44,0,3.9,.4,0,0,0,W+.6,.25,Dp+.8],[new THREE.BoxGeometry(1,1,1),0x3a3e44,0,6.9,.1,0,0,0,W+.4,.22,Dp+.2],[new THREE.BoxGeometry(1,1,1),0x3a3e44,0,9.9,-.3,0,0,0,W+.2,.25,Dp-.6]);
   S.push([new THREE.BoxGeometry(1,1,1),0xa8302a,W/2+.4,4.5,1,0,0,0,.8,1.1,Dp-2],[new THREE.BoxGeometry(1,1,1),0x2a2a2a,W/2+.8,5.2,1,0,0,0,.05,.05,Dp-2]);
   // estructura del anuncio en la azotea (sin marca)
-  for(const x of[-2,2])S.push([new THREE.BoxGeometry(1,1,1),0x6a6e74,x,11.4,-1,0,0,0,.08,3,.08]);S.push([new THREE.BoxGeometry(1,1,1),0x6a6e74,0,12.9,-1,0,0,0,4.1,.08,.08],[new THREE.BoxGeometry(1,1,1),0xe0a92a,0,12.2,-1,0,0,0,3,.9,.1]);
+  for(const x of[-2,2])S.push([new THREE.BoxGeometry(1,1,1),0x6a6e74,x,11.4,-1,0,0,0,.08,3,.08]);S.push([new THREE.BoxGeometry(1,1,1),0x6a6e74,0,12.9,-1,0,0,0,4.1,.08,.08],[new THREE.BoxGeometry(1,1,1),0xd49420,0,12.2,-1.06,0,0,0,3.1,1,.06]);
   // racks rojos con llantas en la banqueta
   const tireG=new THREE.TorusGeometry(.3,.13,6,12);for(const[x,n]of[[-3.6,4],[-.2,5]]){S.push([new THREE.BoxGeometry(1,1,1),0xc0392b,x,1.1,Dp/2+.8,0,0,0,.06,2.2,.06],[new THREE.BoxGeometry(1,1,1),0xc0392b,x+1.4,1.1,Dp/2+.8,0,0,0,.06,2.2,.06]);
     for(let r=0;r<n;r++)for(let q=0;q<3;q++)S.push([tireG,0x161616,x+.25+q*.45,.2+r*.27,Dp/2+.8,Math.PI/2,0,0,1,1,1])}
@@ -1805,11 +1805,26 @@ function buildLlantera(){const{W,Dp}=LLA,g=new THREE.Group();g.position.set(LLA.
   // máquina desmontadora, compresor y gato
   S.push([new THREE.BoxGeometry(1,1,1),0x2e7d4f,cx-1.5,.5,cz+1,0,0,0,.7,1,.7],[GG.cyl,0x3a3a3a,cx-1.5,1.05,cz+1,0,0,0,.4,.08,.4],[GG.cyl,0xc0392b,cx+2.6,.45,cz-2.6,Math.PI/2,0,0,.3,1,.3],[new THREE.BoxGeometry(1,1,1),0xe8a020,cx+1,.12,cz+3.4,0,0,0,1.2,.2,.4]);
   S.push([new THREE.BoxGeometry(1,1,1),0xcfcac0,W/2/2,.06,Dp/2+1.6,0,0,0,W*1.6+6,.12,3.4]);
+  // punta de la Y: camellón con pasto y guarnición amarilla, kiosquito blanco con franjas moradas, arbolito podado y poste de luz
+  {const tri=[[14.6,-3.6],[14.6,4.6],[25.5,.6]],sh=new THREE.Shape(tri.map(([x,z])=>new THREE.Vector2(x,-z)));const gg=new THREE.ShapeGeometry(sh);gg.rotateX(-Math.PI/2);g.add(mesh(gg,M(0x5d9a45),0,.2,0,false));
+    for(let i=0;i<3;i++){const[a,b]=[tri[i],tri[(i+1)%3]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);S.push([new THREE.BoxGeometry(1,1,1),0xe9c032,(a[0]+b[0])/2,.1,(a[1]+b[1])/2,0,Math.atan2(b[0]-a[0],b[1]-a[1])+Math.PI/2,0,L,.2,.2])}
+    S.push([new THREE.BoxGeometry(1,1,1),0xcfcac0,19.5,.09,.6,0,0,0,10,.16,7.6]);
+    S.push([new THREE.BoxGeometry(1,1,1),0xf6f6f2,16.6,1.3,.4,0,0,0,1.5,2.6,1.4],[new THREE.BoxGeometry(1,1,1),0x4a2f8a,16.6,.3,.4,0,0,0,1.52,.6,1.42],[new THREE.BoxGeometry(1,1,1),0x4a2f8a,16.6,.85,.4,0,0,0,1.52,.12,1.42]);
+    S.push([GG.cyl,0x6b4f35,20,.9,.6,0,0,0,.12,1.4,.12],[GG.sph,0x3f8a34,20,2.1,.6,0,0,0,1.1,1.25,1.1],[GG.sph,0x4a9a3c,20.2,3,.5,0,0,0,.8,.75,.8],[GG.sph,0x3a7d30,19.6,1.6,.9,0,0,0,.8,.6,.8]);
+    S.push([GG.cyl,0x7a1f2a,18.2,2.4,-1.4,0,0,0,.08,4.8,.08],[GG.cyl,0x9a9a9a,22.6,3.6,.3,0,0,0,.09,7.2,.09],[GG.sph,0xf4f4f2,22.6,7.4,.3,0,0,0,.3,.3,.3])}
   g.add(mesh(mergeParts(S),VCM,0,0,0));
+  // letreros: tablero de la azotea, el del kiosquito y el vertical junto a la boca del taller (sin marcas)
+  {const roof=ctex(320,104,(c,w,h)=>{c.fillStyle='#e4a21f';c.fillRect(0,0,w,h);c.strokeStyle='#7a4a10';c.lineWidth=6;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#1d1d1d';c.font='900 52px Arial Black, Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('LLANTAS',w/2,h/2-6,w-30);c.font='800 15px Arial';c.fillText('NUEVAS · SEMINUEVAS',w/2,h-16)});
+    for(const zz of[-1.1,-1.0]){const m=mesh(new THREE.PlaneGeometry(3.1,1),new THREE.MeshLambertMaterial({map:roof}),0,12.2,zz+(zz<-1.05?-.0:.0),false);if(zz<-1.05)m.rotation.y=Math.PI;g.add(m)}
+    const ks=ctex(192,48,(c,w,h)=>{c.fillStyle='#f6f6f2';c.fillRect(0,0,w,h);c.fillStyle='#4a2f8a';c.fillRect(0,h-8,w,8);c.fillStyle='#1d5fa8';c.font='italic 900 28px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('SERVICAR',w/2,h/2-3)});
+    const km=new THREE.MeshLambertMaterial({map:ks});for(const[x,z,ry]of[[16.6,1.12,0],[17.36,.4,Math.PI/2],[16.6,-.32,Math.PI],[15.84,.4,-Math.PI/2]]){const m=mesh(new THREE.PlaneGeometry(1.45,.38),km,x,2.35,z,false);m.rotation.y=ry;g.add(m)}
+    const vs=ctex(64,256,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.strokeStyle='#1d5fa8';c.lineWidth=5;c.strokeRect(3,3,w-6,h-6);c.fillStyle='#1d5fa8';c.font='900 34px Arial';c.textAlign='center';'LLANTAS'.split('').forEach((l,i)=>c.fillText(l,w/2,38+i*32))});
+    const vm=mesh(new THREE.BoxGeometry(.5,2.2,.12),[M(0xffffff),M(0xffffff),M(0xffffff),M(0xffffff),new THREE.MeshLambertMaterial({map:vs}),new THREE.MeshLambertMaterial({map:vs})],W/2-.4,2.4,Dp/2+.35);g.add(vm);
+    g.add(mesh(new THREE.BoxGeometry(W*.6,.12,.25),M(0x2456c9),W*.2,4.55,Dp/2+.75))}
   const pk=makeTruck(0xb3282a);pk.position.set(cx+.6,0,cz-.4);pk.rotation.y=Math.PI*.98;g.add(pk);const mo=makeMoto(0x2b2b2b);mo.position.set(cx-2.6,0,cz+2.2);mo.rotation.y=1.2;g.add(mo);
   bakeGroup(g,null);
   const v=randVillager('man');const p=llaW(cx-2.2,cz+1.6);v.position.set(p[0],0,p[1]);v.rotation.y=LLA.th;scene.add(v);LLA.vend={g:v,cd:2,r0:LLA.th};
-  addRect(LLA.C[0],LLA.C[1],LLA.th,W,Dp,10);{const q=llaW(cx+.6,cz-.4);addRect(q[0],q[1],LLA.th,2.2,5.2,2)}for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const q=llaW(cx+a*3.8,cz+b*3.4);addCircle(q[0],q[1],.2,5)}
+  addRect(LLA.C[0],LLA.C[1],LLA.th,W,Dp,10);{const q=llaW(cx+.6,cz-.4);addRect(q[0],q[1],LLA.th,2.2,5.2,2)}for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const q=llaW(cx+a*3.8,cz+b*3.4);addCircle(q[0],q[1],.2,5)}{const q=llaW(16.6,.4);addRect(q[0],q[1],LLA.th,1.6,1.5,2.6)}{const q=llaW(20,.6);addCircle(q[0],q[1],1,3)}
   const l=llaW(0,Dp/2);addLabel('Llantera ServiCARmovel',l[0],14,l[1],'place',120)}
 const LLA_LINES=['¿Le parcho la llanta, jefe?','¡Llantas nuevas y seminuevas, pásele!','¿Le checo el aire de las llantas?','¡Alineación y balanceo, aquí mero!','Esa llanta ya está bien lisa, patrón.'];
 function llaFrame(dt){const t=LLA.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
