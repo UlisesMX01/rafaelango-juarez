@@ -1286,20 +1286,20 @@ function buildGasolinera(){const g=new THREE.Group();g.position.set(GAS.O[0],0,G
   const tot=ctex(160,320,(c,w,h)=>{c.fillStyle=BLUE;c.fillRect(0,0,w,h);c.fillStyle='#ffffff';c.beginPath();c.arc(w/2,52,34,0,7);c.fill();c.fillStyle='#f2c12e';c.beginPath();c.moveTo(w/2,26);c.quadraticCurveTo(w/2+26,58,w/2,80);c.quadraticCurveTo(w/2-26,58,w/2,26);c.fill();
     [['REGULAR','23.79','#2e9e4f'],['PREMIUM','25.89','#d03a2f'],['DIÉSEL','26.29','#222222']].forEach(([n,p,col],k)=>{const y=110+k*68;c.fillStyle='#111';c.fillRect(10,y,w-20,58);c.fillStyle=col;c.fillRect(10,y,w-20,16);c.fillStyle='#fff';c.font='700 13px Arial';c.textAlign='center';c.fillText(n,w/2,y+12);c.fillStyle='#ff4a3a';c.font='700 30px "Courier New",monospace';c.fillText(p,w/2,y+46)})});
   P.push([new THREE.BoxGeometry(1,1,1),0x9a9ea3,10.5,3,-1.6,0,0,0,.35,6,.35]);g.add(mesh(new THREE.BoxGeometry(1.6,3.2,.4),[M(0x1f5fa8),M(0x1f5fa8),M(0x1f5fa8),M(0x1f5fa8),new THREE.MeshLambertMaterial({map:tot}),new THREE.MeshLambertMaterial({map:tot})],10.5,6.9,-1.6));
-  // tienda Círculo: muros crema con zoclo rojizo, tejado de teja al frente, letrero turquesa, puerta de vidrio y carteles
-  const SX=-12.5,SZ=-24,SW=11,SD=8,SH=3.6;B(SW,SH,SD,0xf1e6d0,SX,0,SZ);B(SW+.04,1,SD+.04,0x9a4a32,SX,0,SZ,false);B(SW+.3,.25,SD+.3,0xe9dcc2,SX,SH,SZ,false);
+  // tienda Círculo: va al costado izquierdo del patio, mirando hacia las bombas
+  const st=new THREE.Group(),SP=[],SX=0,SZ=0,Bs=(w,h,d,c,x,y,z,cast=true)=>{const m=mesh(new THREE.BoxGeometry(w,h,d),typeof c==='number'?M(c):c,x,y+h/2,z,cast);st.add(m);return m},SW=11,SD=8,SH=3.6;Bs(SW,SH,SD,0xf1e6d0,SX,0,SZ);Bs(SW+.04,1,SD+.04,0x9a4a32,SX,0,SZ,false);Bs(SW+.3,.25,SD+.3,0xe9dcc2,SX,SH,SZ,false);
   {const tile=ctex(128,64,(c,w,h)=>{c.fillStyle='#b5452e';c.fillRect(0,0,w,h);c.fillStyle='rgba(0,0,0,.2)';for(let x=0;x<w;x+=10)c.fillRect(x,0,3,h);for(let y=0;y<h;y+=16)c.fillRect(0,y,w,2)});tile.wrapS=tile.wrapT=THREE.RepeatWrapping;tile.repeat.set(6,1);
-    const pr=mesh(new THREE.BoxGeometry(SW+1.4,.14,2.6),new THREE.MeshLambertMaterial({map:tile}),SX,SH-.35,SZ+SD/2+1.1);pr.rotation.x=.32;g.add(pr)}
+    const pr=mesh(new THREE.BoxGeometry(SW+1.4,.14,2.6),new THREE.MeshLambertMaterial({map:tile}),SX,SH-.35,SZ+SD/2+1.1);pr.rotation.x=.32;st.add(pr)}
   const sg=ctex(512,128,(c,w,h)=>{c.fillStyle=TEAL;c.fillRect(0,0,w,h);c.fillStyle='#f6c945';c.beginPath();c.arc(70,h/2,40,0,7);c.fill();c.fillStyle=TEAL;c.beginPath();c.arc(70,h/2,25,0,7);c.fill();c.fillStyle='#f6c945';c.beginPath();c.arc(70,h/2,10,0,7);c.fill();
     c.fillStyle='#ffffff';c.font='900 64px Arial';c.textAlign='left';c.textBaseline='middle';c.fillText('CÍRCULO',128,h*.42,360);c.fillStyle='#f6c945';c.font='700 22px Arial';c.fillText('tu tienda de paso',132,h*.82)});
-  g.add(mesh(new THREE.BoxGeometry(5.2,1.3,.35),[M(0x0d6b5d),M(0x0d6b5d),M(0x0d6b5d),M(0x0d6b5d),new THREE.MeshLambertMaterial({map:sg}),M(0x0d6b5d)],SX+.5,SH+.25,SZ+SD/2+2.2));
+  st.add(mesh(new THREE.BoxGeometry(5.2,1.3,.35),[M(0x0d6b5d),M(0x0d6b5d),M(0x0d6b5d),M(0x0d6b5d),new THREE.MeshLambertMaterial({map:sg}),M(0x0d6b5d)],SX+.5,SH+.25,SZ+SD/2+2.2));
   const fr=ctex(512,192,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#2a3238';c.fillRect(200,10,110,h-10);c.fillStyle='#8fb7c9';c.fillRect(208,18,44,h-18);c.fillStyle='#9fc7d9';c.fillRect(258,18,44,h-18);
     c.fillStyle='#2a3238';c.fillRect(330,30,160,110);c.fillStyle='#a8cad8';c.fillRect(336,36,148,98);const cols=['#e94b3c','#f2c12e','#3aa0d8','#ffffff','#f28b30','#7fbf5a'];for(let k=0;k<8;k++){c.fillStyle=cols[k%6];c.fillRect(342+(k%4)*36,44+Math.floor(k/4)*44,28,36)}
     c.fillStyle=TEAL;c.fillRect(40,8,110,170);c.fillStyle='#f6c945';c.font='900 52px Arial';c.textAlign='center';c.fillText('24',95,90);c.font='800 18px Arial';c.fillText('ABIERTO',95,40);c.fillText('HORAS',95,128);
     c.fillStyle='#f4efe2';c.fillRect(160,40,30,60);c.fillStyle='#d64a3a';c.fillRect(163,44,24,24)});
-  g.add(mesh(new THREE.PlaneGeometry(10,3.75),new THREE.MeshLambertMaterial({map:fr,transparent:true}),SX,1.9,SZ+SD/2+.03,false));
-  P.push([new THREE.BoxGeometry(1,1,1),0x9a4a32,SX,.15,SZ+SD/2+1,0,0,0,SW,.3,2]);
-  for(const x of[SX-SW/2+.3,SX+SW/2-.3])P.push([new THREE.BoxGeometry(1,1,1),0xe9dcc2,x,SH/2,SZ+SD/2+2.1,0,0,0,.3,SH-.2,.3]);
+  st.add(mesh(new THREE.PlaneGeometry(10,3.75),new THREE.MeshLambertMaterial({map:fr,transparent:true}),SX,1.9,SZ+SD/2+.03,false));
+  SP.push([new THREE.BoxGeometry(1,1,1),0x9a4a32,SX,.15,SZ+SD/2+1,0,0,0,SW,.3,2]);
+  for(const x of[SX-SW/2+.3,SX+SW/2-.3])SP.push([new THREE.BoxGeometry(1,1,1),0xe9dcc2,x,SH/2,SZ+SD/2+2.1,0,0,0,.3,SH-.2,.3]);
   // casa de dos pisos (oficinas) junto a la tienda, con techo de teja
   {const hx=-2.6,hz=-25,hw=8,hd=7;B(hw,6.2,hd,0xf6f4ef,hx,0,hz);B(hw+.04,.5,hd+.04,0x9a3a2e,hx,0,hz,false);B(hw+.3,.2,hd+.3,0xe9e4da,hx,3.1,hz,false);
     const r=mesh(new THREE.ConeGeometry(1,1,4),M(0xb5452e),hx,7.1,hz);r.rotation.y=Math.PI/4;r.scale.set((hw+1)*.72,1.9,(hd+1)*.72);g.add(r);
@@ -1308,23 +1308,25 @@ function buildGasolinera(){const g=new THREE.Group();g.position.set(GAS.O[0],0,G
   // bodega blanca atrás con tinacos, barda blanca con zoclo rojo y bugambilias
   B(15,5.4,6.5,0xf3f2ee,-13,0,-31.5);P.push([GG.cyl,0xa9a49a,-16,6.2,-31.5,0,0,0,.6,1.6,.6],[GG.cyl,0xa9a49a,-9,6.2,-31,0,0,0,.6,1.6,.6]);
   const wall=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0)-Math.PI/2,cx=(x0+x1)/2,cz=(z0+z1)/2;P.push([new THREE.BoxGeometry(1,1,1),0xf3f2ee,cx,1.1,cz,0,a,0,L,2.2,.25],[new THREE.BoxGeometry(1,1,1),0xa8332a,cx,.3,cz,0,a,0,L+.02,.6,.27]);return[cx,cz,a,L]};
-  const walls=[wall(-5.5,-30,14,-30),wall(14,-30,14,-4),wall(-22,-29,-22,-8)];
-  for(const[x,z]of[[12.6,-6],[12.6,-27],[-20.6,-10],[-19.5,-21.5]])P.push([GG.sph,0x3f7a35,x,1,z,0,0,0,1.1,1,1.1],[GG.sph,0xe86aa6,x+.3,1.5,z+.3,0,0,0,.8,.6,.8],[GG.sph,0xf08cbc,x-.4,1.2,z-.2,0,0,0,.6,.5,.6]);
+  const walls=[wall(-5.5,-30,14,-30),wall(14,-30,14,-4),wall(-22,-29,-22,-23.2),wall(-22,-10.8,-22,-6)];
+  for(const[x,z]of[[12.6,-6],[12.6,-27],[-20.6,-8.6],[-20.4,-25.5]])P.push([GG.sph,0x3f7a35,x,1,z,0,0,0,1.1,1,1.1],[GG.sph,0xe86aa6,x+.3,1.5,z+.3,0,0,0,.8,.6,.8],[GG.sph,0xf08cbc,x-.4,1.2,z-.2,0,0,0,.6,.5,.6]);
   // cajones de estacionamiento frente a la tienda (uno azul)
-  for(let k=0;k<4;k++)P.push([new THREE.BoxGeometry(1,1,1),k===0?0x2f6fb5:0xf4f4f2,SX-4.5+k*3,.125,SZ+SD/2+4.6,0,0,0,k===0?2.6:.12,.01,k===0?4.4:4.4]);
   g.add(mesh(mergeParts(P),VCM,0,0,0));
+  for(let k=0;k<4;k++)SP.push([new THREE.BoxGeometry(1,1,1),k===0?0x2f6fb5:0xf4f4f2,SX-4.5+k*3,.125,SZ+SD/2+4.6,0,0,0,k===0?2.6:.12,.01,4.4]);
+  st.add(mesh(mergeParts(SP),VCM,0,0,0));[[SX-3,SZ+SD/2+4.4,Math.PI,makeTruck(0xf4f4f4)],[SX+3,SZ+SD/2+4.6,Math.PI,makeCarNPC(0x1d6b78,false)]].forEach(([x,z,r,v])=>{v.position.set(x,0,z);v.rotation.y=r;st.add(v)});
+  const STX=-18.3,STZ=-17;st.position.set(STX,0,STZ);st.rotation.y=Math.PI/2;g.add(st);
   // vehículos: camioneta plateada cargando, auto blanco en la otra isla, y dos estacionados frente a la tienda
-  [[-2,-11,0,makeTruck(0xb8bcc0)],[-8.4,-11.5,Math.PI,makeCarNPC(0xf2f2f2,false)],[SX-3,SZ+SD/2+4.4,Math.PI,makeTruck(0xf4f4f4)],[SX+3,SZ+SD/2+4.6,Math.PI,makeCarNPC(0x1d6b78,false)],[7.2,-25.5,0,makeCarNPC(0xf2f2f2,false)]].forEach(([x,z,r,v])=>{v.position.set(x,0,z);v.rotation.y=r;g.add(v)});
+  [[-2,-11,0,makeTruck(0xb8bcc0)],[4.1,-11.8,Math.PI,makeCarNPC(0xf2f2f2,false)],[7.2,-25.5,0,makeCarNPC(0xf2f2f2,false)],[-12,-25,Math.PI/2,makeTruck(0xf4f4f4)]].forEach(([x,z,r,v])=>{v.position.set(x,0,z);v.rotation.y=r;g.add(v)});
   bakeGroup(g,null);
   // despachadores
   for(const[x,z]of[[-4.6,-12.6],[2.4,-9.6]]){const a=makeVillager({shirt:0xd8d8d8,pants:0x3a3f46,skin:pick(SKINS),hair:0x1e140e,hat:false});const w=gasW(x,z);a.position.set(w[0],0,w[1]);a.rotation.y=GAS.th+(x<0?Math.PI/2:-Math.PI/2);scene.add(a);
     const cap=VMESH([[halfSph,0x1f5fa8,0,1.77,0,0,0,0,.145,.12,.15],[GG.cyl,0x1f5fa8,0,1.77,.13,0,0,0,.12,.02,.12]]);a.userData.body.add(cap);GAS.att.push({g:a,cd:3,ph:Math.random()*6,r0:a.rotation.y})}
   // choques
   const R=(lx,lz,w,d,h,rot=0)=>{const p=gasW(lx,lz);addRect(p[0],p[1],GAS.th+rot,w,d,h)};
-  R(SX,SZ,SW,SD,5);R(-2.6,-25,8,7,8);R(-13,-31.5,15,6.5,6);for(const[x,z,l]of[[-5.5,-11,5.4],[1.5,-11,5.4],[5,-23,4.4],[9,-23,4.4]])R(x,z,1.2,l+.4,1.2);for(const[cx,cz,a,L]of walls)R(cx,cz,L,.3,2.4,a);
+  R(STX,STZ,SW,SD,5,Math.PI/2);R(-2.6,-25,8,7,8);R(-13,-31.5,15,6.5,6);for(const[x,z,l]of[[-5.5,-11,5.4],[1.5,-11,5.4],[5,-23,4.4],[9,-23,4.4]])R(x,z,1.2,l+.4,1.2);for(const[cx,cz,a,L]of walls)R(cx,cz,L,.3,2.4,a);
   for(const[cx,cz,w,d]of[[-2,-11,17,10],[7,-23,11,7.5]])for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const p=gasW(cx+a*w*.22,cz+b*d*.3);addCircle(p[0],p[1],.35,6)}
   {const p=gasW(10.5,-1.6);addCircle(p[0],p[1],.4,9)}
-  const lb=gasW(-2,-11),ls=gasW(SX,SZ);addLabel('Gasolinera',lb[0],8,lb[1],'place',140);addLabel('Tienda Círculo',ls[0],6.5,ls[1],'place',90)}
+  const lb=gasW(-2,-11),ls=gasW(STX,STZ);addLabel('Gasolinera',lb[0],8,lb[1],'place',140);addLabel('Tienda Círculo',ls[0],6.5,ls[1],'place',90)}
 const GAS_LINES=['¿Cuánto le pongo, patrón?','¿Se lo lleno, jefe?','¡Pásele, aquí le despacho!','¿Le reviso el aceite?','¿Regular o premium?','¿Le limpio el parabrisas?'];
 function gasFrame(dt){if(!GAS.att.length)return;const a=actor(),T2=performance.now()/1000;for(const t of GAS.att){const x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)continue;t.cd-=dt;
     animVillager(t.g,t.ph,0,T2+t.ph);let want=t.r0;if(d<7){want=Math.atan2(a.x-x,a.z-z);if(d<5&&t.cd<=0){t.cd=22;say(t.g,pick(GAS_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}}
