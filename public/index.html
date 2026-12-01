@@ -1544,6 +1544,68 @@ function buildPalapa(){const{W,Dp}=PALA,g=new THREE.Group();g.position.set(PALA.
 const PALA_LINES=['¡Pásele, hay garnachas recién hechas!','¿Unas empanadas de queso, joven?','¡Tamalitos de chipilín, llévele!','¡Aquí se le quita lo mareado, pásele!','¿Unos tacos dorados con su pozol?'];
 function palaFrame(dt){const t=PALA.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
   animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(PALA_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
+// --- Abarrotes "Super Sancho" sobre la Calle Benito Juárez (edificio blanco de dos pisos, colores propios del juego)
+const SAN=(()=>{const A=[-158.9,97.8],d=[-.522,.853],n=[-.848,-.524],s=45,o=10.2,C=[A[0]+d[0]*s+n[0]*o,A[1]+d[1]*s+n[1]*o];return{C,th:Math.atan2(-n[0],-n[1]),W:15,Dp:10,H:7.6,vend:null}})();
+function sanW(lx,lz){const c=Math.cos(SAN.th),s=Math.sin(SAN.th);return[SAN.C[0]+lx*c+lz*s,SAN.C[1]-lx*s+lz*c]}
+function sanClear(){const c=Math.cos(SAN.th),s=Math.sin(SAN.th),h=D.houses,o=[];for(let i=0;i<h.length;i+=8){const dx=h[i]-SAN.C[0],dz=h[i+1]-SAN.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;if(!(Math.abs(lx)<SAN.W/2+3.5&&Math.abs(lz)<SAN.Dp/2+4))for(let k=0;k<8;k++)o.push(h[i+k])}D.houses=o;
+  const T=D.trees,t=[];for(let i=0;i<T.length;i+=3){const dx=T[i]-SAN.C[0],dz=T[i+1]-SAN.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;if(!(Math.abs(lx)<SAN.W/2+2&&Math.abs(lz)<SAN.Dp/2+3))t.push(T[i],T[i+1],T[i+2])}D.trees=t}
+function buildSancho(){const{W,Dp,H}=SAN,g=new THREE.Group();g.position.set(SAN.C[0],0,SAN.C[1]);g.rotation.y=SAN.th;scene.add(g);const k=40,GR='#1f8a4c',YE='#f5c518',RD='#d2322d';
+  const shelves=(c,x,y,w,h)=>{c.fillStyle='#2b2723';c.fillRect(x,y,w,h);const cs=['#e94b3c','#f2c12e','#3aa0d8','#ffffff','#7fbf5a','#f28b30','#c06bd8'];for(let r=0;r<Math.floor(h/22);r++){c.fillStyle='#7d746a';c.fillRect(x,y+r*22+18,w,3);for(let q=0;q<Math.floor(w/8);q++){c.fillStyle=cs[(q*3+r*5)%7];c.fillRect(x+2+q*8,y+r*22+5,6,13)}}};
+  const fr=ctex(W*k,H*k,(c,w,h)=>{c.fillStyle='#f4f3ef';c.fillRect(0,0,w,h);const y1=h-3.4*k;
+    // carteles de promociones en el segundo piso
+    const post=(x,y,ww,hh,t1,t2,bg)=>{c.fillStyle=bg;c.fillRect(x,y,ww,hh);c.fillStyle='#fff';c.fillRect(x+6,y+6,ww-12,hh*.35);c.fillStyle=RD;c.font='900 16px Arial';c.textAlign='center';c.fillText(t1,x+ww/2,y+hh*.27,ww-16);c.fillStyle='#fff';c.font='800 13px Arial';c.fillText(t2,x+ww/2,y+hh*.68,ww-16)};
+    post(150,10,110,110,'¡PRECIOS','especiales por volumen','#1f6fb5');post(420,40,120,62,'ABRIMOS','los domingos 7 a 9','#1f8a4c');
+    // franja del letrero y letras grandes
+    c.fillStyle='#ffffff';c.fillRect(0,y1-52,w,50);c.font='900 50px Arial Black, Arial';c.textAlign='center';c.textBaseline='middle';c.lineWidth=7;c.strokeStyle=GR;c.strokeText('SUPER SANCHO',w/2-40,y1-27,440);c.fillStyle=RD;c.fillText('SUPER SANCHO',w/2-40,y1-27,440);
+    c.fillStyle=YE;c.beginPath();c.arc(w-70,y1-27,20,0,7);c.fill();c.fillStyle=GR;c.font='900 22px Arial';c.fillText('$',w-70,y1-26);
+    // tres bocas de la tienda con anaqueles, pilares con zoclo verde y franja amarilla
+    for(const[x0,x1]of[[40,190],[226,316],[352,560]])shelves(c,x0,y1+30,x1-x0,h-y1-40);
+    c.fillStyle='#e8e2d2';c.fillRect(230,y1+30,82,h-y1-40);c.fillStyle=RD;c.fillRect(238,y1+44,66,40);c.fillStyle='#fff';c.font='800 13px Arial';c.fillText('OFERTA',271,y1+58);c.font='900 16px Arial';c.fillText('$19.90',271,y1+76);
+    for(const x of[0,190,316,560])c.fillStyle='#f4f3ef',c.fillRect(x,y1,x===0?40:36,h-y1);
+    c.fillStyle=GR;for(const x of[0,190,316,560])c.fillRect(x,h-38,x===0?40:36,38);c.fillStyle=YE;for(const x of[0,190,316,560])c.fillRect(x,h-44,x===0?40:36,6)});
+  const wl=M(0xf4f3ef);g.add(mesh(new THREE.BoxGeometry(W,H,Dp),[wl,wl,M(0xc9c6bd),wl,new THREE.MeshLambertMaterial({map:fr}),wl],0,H/2,0));
+  // toldos verdes con ondas y leyenda
+  const aw=ctex(512,128,(c,w,h)=>{c.fillStyle='#ffffff';c.fillRect(0,0,w,h);c.fillStyle=GR;c.beginPath();c.moveTo(0,h*.25);for(let x=0;x<=w;x+=16)c.lineTo(x,h*.25+Math.sin(x/50)*12);c.lineTo(w,h);c.lineTo(0,h);c.fill();c.fillStyle=YE;c.fillRect(0,h*.62,w,6);
+    c.fillStyle='#ffffff';c.font='800 26px Arial';c.textAlign='center';c.fillText('Precios bajos todos los días',w/2,h*.88,w-30)});
+  const am=new THREE.MeshLambertMaterial({map:aw,side:THREE.DoubleSide});for(const[x0,x1]of[[40,190],[352,560]]){const ww=(x1-x0)/k+.4,cx=-W/2+(x0+x1)/2/k,a=mesh(new THREE.PlaneGeometry(ww,1.25),am,cx,3.05,Dp/2+.42,false);a.rotation.x=-.5;g.add(a)}
+  const S=[];S.push([new THREE.BoxGeometry(1,1,1),0xf4f3ef,0,H+.1,.5,0,0,0,W+.6,.25,Dp+1],[new THREE.BoxGeometry(1,1,1),0xf4f3ef,0,4.85,Dp/2+.35,0,0,0,W,.2,.7]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xc9c4b8,0,.06,Dp/2+1.3,0,0,0,W+2,.12,2.6],[new THREE.BoxGeometry(1,1,1),0xc0392b,0,.13,Dp/2+2.55,0,0,0,W+2,.14,.15]);
+  S.push([GG.cyl,0x8a8478,W/2-2.2,4.5,Dp/2+2.3,0,0,0,.14,9,.14]);// poste de luz
+  for(let q=0;q<4;q++)S.push([new THREE.BoxGeometry(1,1,1),q%2?0xc0392b:0x2f6fb5,-3+q*.5,.55,Dp/2+.9,0,0,0,.35,.4,.25]);// cajas de refresco
+  g.add(mesh(mergeParts(S),VCM,0,0,0));
+  for(const[x,r]of[[-4.5,.3],[W/2-1.2,-.4]]){const m=makeMoto(0xc0392b);m.position.set(x,0,Dp/2+2);m.rotation.y=Math.PI/2+r;g.add(m)}
+  bakeGroup(g,null);
+  const v=randVillager('man');const p=sanW(1.6,Dp/2+.9);v.position.set(p[0],0,p[1]);v.rotation.y=SAN.th;scene.add(v);SAN.vend={g:v,cd:2,r0:SAN.th};
+  addRect(SAN.C[0],SAN.C[1],SAN.th,W,Dp,H);const l=sanW(0,Dp/2);addLabel('Abarrotes Super Sancho',l[0],H+1.4,l[1],'place',110)}
+const SAN_LINES=['¡Pásele, hay de todo en Super Sancho!','¿Qué va a llevar, patrón?','¡Hoy tenemos oferta en el aceite!','¿Su pozol con un pan de dulce?','¡Abrimos los domingos, pásele!'];
+function sanFrame(dt){const t=SAN.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
+  animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(SAN_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
+// --- Abarrotes Montebuey, pegada a Super Sancho (cuesta arriba): fachada azul, ventilas, letrero azul con monte y papel picado
+const MTB=(()=>{const A=[-158.9,97.8],d=[-.522,.853],n=[-.848,-.524],s=56.9,o=9.4,C=[A[0]+d[0]*s+n[0]*o,A[1]+d[1]*s+n[1]*o];return{C,th:SAN.th,W:8.4,Dp:8.4,H:6.6}})();
+function mtbW(lx,lz){const c=Math.cos(MTB.th),s=Math.sin(MTB.th);return[MTB.C[0]+lx*c+lz*s,MTB.C[1]-lx*s+lz*c]}
+function mtbClear(){const c=Math.cos(MTB.th),s=Math.sin(MTB.th),h=D.houses,o=[];for(let i=0;i<h.length;i+=8){const dx=h[i]-MTB.C[0],dz=h[i+1]-MTB.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;if(!(Math.abs(lx)<MTB.W/2+3.5&&Math.abs(lz)<MTB.Dp/2+4))for(let k=0;k<8;k++)o.push(h[i+k])}D.houses=o}
+function buildMontebuey(){const{W,Dp,H}=MTB,g=new THREE.Group();g.position.set(MTB.C[0],0,MTB.C[1]);g.rotation.y=MTB.th;scene.add(g);const k=40,BL='#2f3fc4';
+  const fr=ctex(W*k,H*k,(c,w,h)=>{c.fillStyle=BL;c.fillRect(0,0,w,h);c.fillStyle='#f3f3f0';c.fillRect(26,14,w-52,100);
+    for(const x of[44,214]){c.fillStyle='#d9d9d6';c.fillRect(x,22,78,80);c.strokeStyle='#9a9a96';c.lineWidth=3;for(let y=28;y<100;y+=9){c.beginPath();c.moveTo(x+2,y);c.lineTo(x+76,y);c.stroke()}}
+    const y1=h-3.2*k;c.fillStyle='#f3f3f0';c.fillRect(0,y1,w,h-y1);
+    c.fillStyle='#2b2723';c.fillRect(18,y1+34,130,h-y1-60);c.fillRect(186,y1+34,130,h-y1-60);const cs=['#e94b3c','#f2c12e','#3aa0d8','#ffffff','#7fbf5a','#f28b30'];
+    for(const x0 of[22,190])for(let r=0;r<4;r++)for(let q=0;q<15;q++){c.fillStyle=cs[(q+r*2)%6];c.fillRect(x0+q*8,y1+40+r*16,6,11)}
+    c.fillStyle='#f3f3f0';c.fillRect(150,y1+20,34,h-y1-30);c.fillStyle='#f2c6b8';c.fillRect(156,y1+40,22,30);
+    c.fillStyle='#e9eef2';c.fillRect(250,y1+70,52,h-y1-96);c.fillStyle='#2f78c9';c.font='900 14px Arial';c.textAlign='center';c.fillText('HIELO',276,y1+92);
+    c.fillStyle='#dfe3e6';c.fillRect(0,h-26,w,8);c.fillStyle='#3346c9';c.fillRect(0,h-18,w,18)});
+  const bm=M(0x2f3fc4);g.add(mesh(new THREE.BoxGeometry(W,H,Dp),[bm,bm,M(0xc9c6bd),bm,new THREE.MeshLambertMaterial({map:fr}),bm],0,H/2,0));
+  const sg=ctex(512,96,(c,w,h)=>{const gr=c.createLinearGradient(0,0,w,0);gr.addColorStop(0,'#1e6fc0');gr.addColorStop(1,'#3aa0e0');c.fillStyle=gr;c.fillRect(0,0,w,h);c.strokeStyle='#ffffff';c.lineWidth=4;c.strokeRect(3,3,w-6,h-6);
+    c.fillStyle='rgba(255,255,255,.85)';c.beginPath();c.moveTo(150,62);c.lineTo(215,20);c.lineTo(250,42);c.lineTo(285,16);c.lineTo(360,62);c.closePath();c.fill();c.fillStyle='#1e6fc0';c.beginPath();c.moveTo(200,40);c.lineTo(215,30);c.lineTo(228,40);c.closePath();c.fill();
+    c.fillStyle='#ffffff';c.textAlign='center';c.font='700 16px Arial';c.fillText('A B A R R O T E S',w/2,20);c.font='900 40px Georgia, serif';c.strokeStyle='#123c74';c.lineWidth=5;c.strokeText('MONTEBUEY',w/2,80);c.fillText('MONTEBUEY',w/2,80)});
+  g.add(mesh(new THREE.BoxGeometry(W-.9,1.3,.16),[M(0x1e6fc0),M(0x1e6fc0),M(0x1e6fc0),M(0x1e6fc0),new THREE.MeshLambertMaterial({map:sg}),M(0x1e6fc0)],0,3.9,Dp/2+.08));
+  const pp=ctex(256,32,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#5a3a1d';c.fillRect(0,0,w,2);for(let x=2;x<w;x+=18){c.fillStyle=['#e94b3c','#f28b30','#e94b3c','#f2c12e'][(x/18|0)%4];c.fillRect(x,3,15,h-6);c.clearRect(x+4,9,3,3);c.clearRect(x+9,15,3,3)}});
+  const pm=new THREE.MeshLambertMaterial({map:pp,transparent:true,alphaTest:.4,side:THREE.DoubleSide});g.add(mesh(new THREE.PlaneGeometry(W-.6,.45),pm,0,3.05,Dp/2+.22,false));
+  const S=[[new THREE.BoxGeometry(1,1,1),0xe6e6e2,0,.09,Dp/2+.7,0,0,0,W,.18,1.4],[new THREE.BoxGeometry(1,1,1),0xc0392b,0,.16,Dp/2+1.42,0,0,0,W,.2,.14]];
+  for(const x of[-.3,.5])S.push([GG.cyl,0x3f7f9a,x,.45,Dp/2+.75,0,0,0,.28,.9,.28]);
+  S.push([new THREE.BoxGeometry(1,1,1),0x9a9a9a,-3.2,.55,Dp/2+.8,0,0,0,.6,.8,.9],[new THREE.BoxGeometry(1,1,1),0xeef2f4,2.6,.6,Dp/2+.6,0,0,0,.9,1.2,.7]);
+  g.add(mesh(mergeParts(S),VCM,0,0,0));const m=makeMoto(0xc0392b);m.position.set(0,0,Dp/2+1.9);m.rotation.y=Math.PI/2+.3;g.add(m);
+  const car=makeCarNPC(0xf2f2f2,true);car.position.set(3.3,0,Dp/2+3.8);car.rotation.y=-Math.PI/2;g.add(car);bakeGroup(g,null);
+  addRect(MTB.C[0],MTB.C[1],MTB.th,W,Dp,H);const l=mtbW(0,Dp/2);addLabel('Abarrotes Montebuey',l[0],H+1.2,l[1],'place',100)}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -1597,7 +1659,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
+function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]]))&&!pip(T[i],T[i+1],GLO.plaza))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -2499,7 +2561,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
@@ -2708,7 +2770,7 @@ window.JUAR_DIAG=()=>({AU:AU.on,ctx:AU.ctx&&AU.ctx.state,vozAny:VOZ.any&&VOZ.any
   mode:P.mode,inside:!!INSIDE,playing,night:+nightF.toFixed(2),crowd:crowd&&{N:crowd.N,running:crowd.running,moving:crowd.moving,wait:crowd.wait,s0:+crowd.s0.toFixed(1),x0:+crowd.xs[0].toFixed(1),z0:+crowd.zs[0].toFixed(1),dist:Math.round(Math.hypot(actor().x-crowd.xs[0],actor().z-crowd.zs[0])),vis:crowd.parts[0].m.visible},
   amb:{w:AMB.w.filter(e=>e.g.visible).length,r:AMB.r.filter(e=>e.g.visible).length,bump:+AMB.bump.toFixed(2),qcd:+AMB.qcd.toFixed(1)},mp:{status:MP.status,cab:MP.cab,peers:MP.peers.size}});
 window.JUAR_VOZ=(t)=>speakLine(t||'¡Quítate, zorimbo!',{},1,'prio');
-function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
+function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);sanFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
   // si alguien se te atraviesa y no te deja pasar, tu vaquero(a) le reclama
   const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:P.mode==='truck'?T.pos:null;AMB.qcd-=dt;
   if(me&&out&&playing){const rr=P.mode==='horse'?1.3:P.mode==='truck'?2.2:.75;let hit=null;
