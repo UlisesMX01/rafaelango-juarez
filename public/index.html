@@ -1353,6 +1353,56 @@ function buildHotelGas(){const P=hgPoly(),S=[];
   scene.add(mesh(mergeParts(S),VCM,0,0,0));
   // autos del hotel estacionados
   const u=HOTEL.u;[[cx0-4,cz0+1,0xa83228,0],[cx0+4,cz0-2,0xf2f2f2,1],[cx0-1,cz0-7,0x3d5a80,0]].forEach(([x,z,c,k])=>{const v=k?makeTruck(c):makeCarNPC(c,false);v.position.set(x,0,z);v.rotation.y=Math.atan2(u[0],u[1]);bakeGroup(v,null);scene.add(v);addRect(x,z,v.rotation.y,2,4.4,1.8)})}
+// --- Locales junto al Hotel San Benito (a su izquierda viéndolo de frente): Farmacia Reunión, Empeño y Joyería, Alimentos "La Espuela"
+const LOC={x0:-18.6,x1:-37.2,D:9};
+function locClear(){const h=D.houses,o=[],{u,n,O}=HOTEL;for(let i=0;i<h.length;i+=8){const dx=h[i]-O[0],dz=h[i+1]-O[1],lx=dx*u[0]+dz*u[1],lz=dx*n[0]+dz*n[1];if(!(lx<LOC.x0+1&&lx>LOC.x1-3&&lz>-3&&lz<LOC.D+6))for(let k=0;k<8;k++)o.push(h[i+k])}D.houses=o;
+  const T=D.trees,t=[];for(let i=0;i<T.length;i+=3){const dx=T[i]-O[0],dz=T[i+1]-O[1],lx=dx*u[0]+dz*u[1],lz=dx*n[0]+dz*n[1];if(!(lx<LOC.x0+1&&lx>LOC.x1-2&&lz>-3&&lz<LOC.D+3))t.push(T[i],T[i+1],T[i+2])}D.trees=t}
+function buildLocales(){const g=new THREE.Group(),o=hotelW(0,0);g.position.set(o[0],0,o[1]);g.rotation.y=HOTEL.th;scene.add(g);const S=[],DD=LOC.D;
+  const box=(x0,x1,h,c,y=0,z0=0,z1=-DD)=>S.push([new THREE.BoxGeometry(1,1,1),c,(x0+x1)/2,y+h/2,(z0+z1)/2,0,0,0,Math.abs(x1-x0),h,Math.abs(z1-z0)]);
+  const face=(x0,x1,y0,h,tex)=>{const p=mesh(new THREE.PlaneGeometry(Math.abs(x1-x0),h),new THREE.MeshLambertMaterial({map:tex}),(x0+x1)/2,y0+h/2,.03,false);g.add(p)};
+  const shelves=(c,x,y,w,h)=>{c.fillStyle='#3a332c';c.fillRect(x,y,w,h);const cols=['#e94b3c','#f2c12e','#3aa0d8','#ffffff','#7fbf5a','#f28b30','#c06bd8'];for(let r=0;r<Math.floor(h/26);r++){c.fillStyle='#8d8378';c.fillRect(x,y+r*26+22,w,3);for(let k=0;k<Math.floor(w/9);k++){c.fillStyle=cols[(k*3+r*5)%7];c.fillRect(x+2+k*9,y+r*26+6,7,16)}}};
+  // Farmacia Reunión: blanca con franja verde abajo, letrero con la cruz verde y dos bocas abiertas con anaqueles
+  const fx0=LOC.x0,fx1=fx0-7.6;
+  const ft=ctex(608,336,(c,w,h)=>{c.fillStyle='#f5f5f2';c.fillRect(0,0,w,h);
+    c.fillStyle='#ffffff';c.fillRect(20,6,w-40,74);c.fillStyle='#1d8a55';c.fillRect(20,44,w-40,24);c.fillStyle='#ffffff';c.beginPath();c.arc(170,44,38,0,7);c.fill();
+    c.fillStyle='#1d8a55';c.fillRect(160,16,20,56);c.fillRect(142,34,56,20);c.fillStyle='#1d8a55';c.font='italic 700 22px Arial';c.textAlign='left';c.fillText('Farmacia',240,30);
+    c.fillStyle='#ffffff';c.font='italic 900 40px Arial';c.strokeStyle='#14633d';c.lineWidth=5;c.strokeText('Reunión',236,66);c.fillText('Reunión',236,66);
+    c.fillStyle='#f6c945';c.fillRect(110,86,130,18);c.fillRect(256,86,130,18);c.fillStyle='#14633d';c.font='700 11px Arial';c.textAlign='center';c.fillText('Salud y ahorro en familia',175,99);c.fillText('Salud y ahorro en familia',321,99);
+    for(const x of[96,262]){shelves(c,x+6,112,150,170);c.fillStyle='rgba(255,255,255,.08)';c.fillRect(x+6,112,150,170)}
+    c.fillStyle='#cf2b2b';c.fillRect(300,214,40,54);c.fillStyle='#ffffff';c.font='700 10px Arial';c.fillText('helados',320,244);
+    c.fillStyle='#1d8a55';c.fillRect(0,h-48,w,48);c.fillStyle='#e04a3a';c.fillRect(0,h-52,w,5);c.fillStyle='#c7bba5';c.fillRect(96,h-48,330,22);
+    c.fillStyle='#e9e3d6';c.fillRect(464,120,60,150);c.fillStyle='#d64a3a';c.fillRect(478,140,32,40)});
+  box(fx0,fx1,4.6,0xf5f5f2);box(fx0,fx1,3.4,0xa8342c,4.6,-2,-DD);face(fx0,fx1,0,4.6,ft);
+  // Empeño y Joyería: local angosto con minisplits, ventanales con carteles y zoclo azul
+  const ex0=fx1,ex1=ex0-4.2;
+  const et=ctex(336,368,(c,w,h)=>{c.fillStyle='#f3f3f0';c.fillRect(0,0,w,h);c.fillStyle='#dfe9f0';c.fillRect(14,8,w-28,84);c.strokeStyle='#4a86b8';c.lineWidth=3;c.strokeRect(14,8,w-28,84);
+    c.fillStyle='#2f5f8f';c.textAlign='center';c.font='600 13px Arial';c.fillText('Venta a Crédito',w/2,30);c.font='900 26px Arial';c.fillText('EMPEÑO Y JOYERÍA',w/2,62,w-50);c.font='600 11px Arial';c.fillText('oro · electrónica · herramienta',w/2,82);
+    c.fillStyle='#e6e6e2';c.fillRect(20,160,64,190);c.strokeStyle='#9a9a96';for(let y=170;y<350;y+=10){c.beginPath();c.moveTo(20,y);c.lineTo(84,y);c.stroke()}
+    for(const x of[100,218]){c.fillStyle='#1f2a33';c.fillRect(x,150,106,150);c.fillStyle='#7d9fb3';c.fillRect(x+5,155,96,140);const cs=['#f2e85e','#ffffff','#f6a3c0','#9fd3f0'];for(let k=0;k<6;k++){c.fillStyle=cs[k%4];c.fillRect(x+10+(k%2)*46,162+Math.floor(k/2)*42,38,30)}}
+    c.fillStyle='#e8442f';c.font='800 11px Arial';c.fillText('COMPRA · VENTA',153,290);c.fillStyle='#1f5fa8';c.fillRect(0,h-42,w,42)});
+  box(ex0,ex1,5,0xf3f3f0);face(ex0,ex1,0,5,et);
+  for(const x of[-.9,-2.1,-3.3])S.push([new THREE.BoxGeometry(1,1,1),0xf2f2f2,ex0+x,3.75,.2,0,0,0,.85,.55,.3],[GG.cyl,0x8a8a8a,ex0+x,3.75,.36,Math.PI/2,0,0,.2,.02,.2]);
+  // Alimentos "La Espuela": forrajera con letrero blanco, cenefa festoneada, reja, costales apilados y anaquel rojo
+  const ax0=ex1,ax1=LOC.x1;
+  const at=ctex(560,352,(c,w,h)=>{c.fillStyle='#f2f1ec';c.fillRect(0,0,w,h);c.fillStyle='#fbfbf8';c.fillRect(6,6,w-12,94);c.strokeStyle='#c9c9c2';c.lineWidth=3;c.strokeRect(6,6,w-12,94);
+    c.fillStyle='#3d9a45';for(let k=0;k<5;k++){c.beginPath();c.ellipse(58+(k%2?12:-12)*(k>0),26+k*12,10,6,(k%2?-.6:.6),0,7);c.fill()}c.fillRect(56,30,4,58);
+    c.fillStyle='#1d5fa8';c.textAlign='left';c.font='900 40px Arial';c.fillText('ALIMENTOS',100,52);c.fillText('"LA ESPUELA"',100,92,w-120);c.font='600 13px Arial';c.fillStyle='#3d9a45';c.fillText('alimentos balanceados',330,30);
+    c.fillStyle='#ffffff';for(let x=6;x<w-6;x+=18){c.beginPath();c.arc(x+9,108,9,0,Math.PI);c.fill()}c.fillStyle='#e8e8e2';c.fillRect(6,100,w-12,8);
+    c.fillStyle='#2b2622';c.fillRect(70,118,w-80,h-130);c.fillStyle='#4a423a';c.fillRect(70,h-40,w-80,28);
+    for(let k=0;k<7;k++){c.fillStyle=k%2?'#f1ead8':'#e2d6b8';c.fillRect(250+(k%4)*44,h-110+Math.floor(k/4)*36,40,32);c.fillStyle='#3d9a45';c.fillRect(256+(k%4)*44,h-100+Math.floor(k/4)*36,28,6)}
+    c.fillStyle='#d23a2a';c.fillRect(440,h-150,60,118);c.fillStyle='#2f6fb5';for(let k=0;k<4;k++)c.fillRect(446,h-142+k*28,48,18);
+    c.fillStyle='#ffffff';c.fillRect(6,108,62,h-120);c.strokeStyle='#555';c.lineWidth=2;for(let x=14;x<62;x+=8){c.beginPath();c.moveTo(x,150);c.lineTo(x,h-14);c.stroke()}c.strokeRect(12,150,52,h-164);
+    c.fillStyle='#ffffff';c.fillRect(214,108,22,h-120);c.fillStyle='#2f9a4a';c.fillRect(214,h-40,22,28);c.fillStyle='#2f6fb5';c.fillRect(218,140,14,80)});
+  box(ax0,ax1,4.4,0xf2f1ec);face(ax0,ax1,0,4.4,at);
+  for(let k=0;k<6;k++)S.push([new THREE.BoxGeometry(1,1,1),k%2?0xf1ead8:0xe2d6b8,ax0-3+(k%3)*.62,.17+Math.floor(k/3)*.34,.55,0,(k%2)*.2,0,.58,.32,.9]);
+  // banqueta
+  S.push([new THREE.BoxGeometry(1,1,1),0xcfcac0,(LOC.x0+LOC.x1)/2,.09,1.1,0,0,0,Math.abs(LOC.x1-LOC.x0),.18,2.2]);
+  g.add(mesh(mergeParts(S),VCM,0,0,0));
+  for(const[x,c]of[[ex0-1.6,0xc0392b],[ax0-5.2,0xc0392b]]){const m=makeMoto(c);m.position.set(x,0,1.6);m.rotation.y=Math.PI/2+.4;g.add(m)}
+  bakeGroup(g,null);
+  const k=makeVillager({shirt:0xdedede,pants:0x5a4632,hat:true,hatC:0xd9b56a});const kw=hotelW(ax0-2.2,.9);k.position.set(kw[0],0,kw[1]);k.rotation.y=HOTEL.th+.3;scene.add(k);
+  for(const[a,b]of[[fx0,fx1],[ex0,ex1],[ax0,ax1]]){const c=hotelW((a+b)/2,-DD/2);addRect(c[0],c[1],HOTEL.th,Math.abs(b-a),DD,6)}
+  const l1=hotelW((fx0+fx1)/2,0),l2=hotelW((ax0+ax1)/2,0);addLabel('Farmacia Reunión',l1[0],6.4,l1[1],'place',70);addLabel('Alimentos La Espuela',l2[0],6,l2[1],'place',70)}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -1406,7 +1456,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha
+function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]])))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -2307,7 +2357,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
