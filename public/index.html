@@ -1431,6 +1431,41 @@ function buildLocales(){const g=new THREE.Group(),o=hotelW(0,0);g.position.set(o
   const k=makeVillager({shirt:0xdedede,pants:0x5a4632,hat:true,hatC:0xd9b56a});const kw=hotelW(ax0-2.2,.9);k.position.set(kw[0],0,kw[1]);k.rotation.y=HOTEL.th+.3;scene.add(k);
   for(const[a,b]of[[fx0,fx1],[ex0,ex1],[ax0,ax1]]){const c=hotelW((a+b)/2,-DD/2);addRect(c[0],c[1],HOTEL.th,Math.abs(b-a),DD,6)}
   const l1=hotelW((fx0+fx1)/2,0),l2=hotelW((ax0+ax1)/2,0);addLabel('Farmacia Reunión',l1[0],6.4,l1[1],'place',70);addLabel('Alimentos La Espuela',l2[0],6,l2[1],'place',70)}
+// --- Banco del Norte: planta baja de un edificio de 3 pisos en la esquina de Av. Benito Juárez y Calle Adolfo López Mateos (marca y colores propios del juego)
+const BAN={C:[-241.4,205.1],th:.9023,W:13,Dp:13,H:10};
+function banW(lx,lz){const c=Math.cos(BAN.th),s=Math.sin(BAN.th);return[BAN.C[0]+lx*c+lz*s,BAN.C[1]-lx*s+lz*c]}
+function banClear(){const c=Math.cos(BAN.th),s=Math.sin(BAN.th),h=D.houses,o=[];for(let i=0;i<h.length;i+=8){const dx=h[i]-BAN.C[0],dz=h[i+1]-BAN.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;if(!(Math.abs(lx)<BAN.W/2+4.5&&Math.abs(lz)<BAN.Dp/2+4.5))for(let k=0;k<8;k++)o.push(h[i+k])}D.houses=o;
+  const T=D.trees,t=[];for(let i=0;i<T.length;i+=3){const dx=T[i]-BAN.C[0],dz=T[i+1]-BAN.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;if(!(Math.abs(lx)<BAN.W/2+2&&Math.abs(lz)<BAN.Dp/2+3))t.push(T[i],T[i+1],T[i+2])}D.trees=t}
+function buildBanco(){const{W,Dp,H}=BAN,g=new THREE.Group();g.position.set(BAN.C[0],0,BAN.C[1]);g.rotation.y=BAN.th;scene.add(g);const NAVY='#1c3766',GOLD='#e2b33c',k=40;
+  const logo=(c,x,y,r)=>{c.save();c.translate(x,y);c.fillStyle=GOLD;for(let a=0;a<4;a++){c.rotate(Math.PI/2);c.beginPath();c.moveTo(0,-r);c.lineTo(r*.28,-r*.28);c.lineTo(0,0);c.closePath();c.fill()}c.fillStyle='#ffffff';c.beginPath();c.arc(0,0,r*.2,0,7);c.fill();c.restore()};
+  const win=(c,x,y,w,h)=>{c.fillStyle='#9aa1a6';c.fillRect(x,y,w,h);c.fillStyle='#55636c';c.fillRect(x+3,y+3,w-6,h-6);for(let q=0;q<3;q++){c.fillStyle='rgba(235,232,220,.85)';c.fillRect(x+6+q*(w-12)/3,y+6,(w-12)/3-10,h-12)}c.fillStyle='#9aa1a6';for(let q=1;q<3;q++)c.fillRect(x+q*w/3-1,y,3,h);c.fillRect(x,y+h*.3,w,3)};
+  const upper=(c,w,h,front)=>{c.fillStyle='#ece8de';c.fillRect(0,0,w,h);c.fillStyle='rgba(0,0,0,.05)';for(let q=0;q<40;q++)c.fillRect(Math.random()*w,Math.random()*h,30,2);
+    for(const[y0,h0]of[[14,100],[142,100]]){const n=Math.max(1,Math.round(w/180));for(let q=0;q<n;q++){const ww=w/n;win(c,q*ww+20,y0+8,ww-40,h0-22)}}
+    c.fillStyle='#8a5a3a';c.fillRect(0,124,w,7);c.fillRect(0,252,w,7);if(front){c.fillStyle='#dcdcd8';c.fillRect(120,214,60,34);c.strokeStyle='#888';for(let q=0;q<6;q++){c.beginPath();c.moveTo(124,220+q*5);c.lineTo(176,220+q*5);c.stroke()}}};
+  const fr=ctex(W*k,H*k,(c,w,h)=>{upper(c,w,h,true);const y0=h-3.6*k;
+    c.fillStyle='#e9e5da';c.fillRect(0,y0,w,h-y0);
+    // puerta principal de vidrio con marco azul marino, columna, puerta del cajero y ventana con persianas
+    c.fillStyle=NAVY;c.fillRect(110,y0+40,16,h-y0-40);c.fillRect(250,y0+40,16,h-y0-40);c.fillStyle='#8fb3c4';c.fillRect(126,y0+46,124,h-y0-52);c.strokeStyle='#c9d3d8';c.lineWidth=3;c.strokeRect(130,y0+50,56,h-y0-60);c.strokeRect(190,y0+50,56,h-y0-60);
+    c.fillStyle='#f4f2ec';c.fillRect(292,y0+40,30,h-y0-40);
+    c.fillStyle='#8fb3c4';c.fillRect(270,y0+46,22,h-y0-52);c.fillStyle='#ffffff';c.fillRect(272,y0+90,18,40);c.fillStyle='#d23a2a';c.font='900 14px Arial';c.textAlign='center';c.fillText('17.50',281,y0+105);c.fillText('18.40',281,y0+124);
+    c.fillStyle=NAVY;c.fillRect(336,y0+40,10,h-y0-40);c.fillRect(394,y0+40,10,h-y0-40);c.fillStyle='#a9c3cf';c.fillRect(346,y0+46,48,h-y0-52);c.fillStyle=NAVY;c.fillRect(338,y0+22,64,18);c.fillStyle='#fff';c.font='800 11px Arial';c.fillText('CAJERO',370,y0+35);
+    c.fillStyle='#d9d6cc';c.fillRect(420,y0+52,w-436,h-y0-90);c.strokeStyle='#9c9a92';c.lineWidth=2;for(let y=y0+56;y<h-40;y+=6){c.beginPath();c.moveTo(422,y);c.lineTo(w-18,y);c.stroke()}
+    c.fillStyle='#c46a3a';c.fillRect(0,h-6,w,6)});
+  const sd=ctex(Dp*k,H*k,(c,w,h)=>{upper(c,w,h,false);const y0=h-3.6*k;c.fillStyle='#e9e5da';c.fillRect(0,y0,w,h-y0);for(const x of[60,220,380]){c.fillStyle='#5e676c';c.fillRect(x,y0+30,90,70);c.strokeStyle='#e9e5da';c.lineWidth=3;for(let q=1;q<6;q++){c.beginPath();c.moveTo(x+q*15,y0+30);c.lineTo(x+q*15,y0+100);c.stroke()}}});
+  const plain=M(0xe6e2d6),roof=M(0xb7b3a8);
+  g.add(mesh(new THREE.BoxGeometry(W,H,Dp),[plain,new THREE.MeshLambertMaterial({map:sd}),roof,plain,new THREE.MeshLambertMaterial({map:fr}),plain],0,H/2,0));
+  // letrero grande del banco sobre la planta baja
+  const sg=ctex(1040,96,(c,w,h)=>{c.fillStyle=NAVY;c.fillRect(0,0,w,h);c.fillStyle=GOLD;c.fillRect(0,h-8,w,8);logo(c,90,h/2-3,36);c.fillStyle='#ffffff';c.font='900 64px Arial';c.textAlign='left';c.textBaseline='middle';c.fillText('BANCO DEL NORTE',150,h/2,840)});
+  const sm=new THREE.MeshLambertMaterial({map:sg}),nm=M(0x1c3766);g.add(mesh(new THREE.BoxGeometry(W*.72,1.15,.45),[nm,nm,nm,nm,sm,nm],-W*.13,3.0,Dp/2+.25));
+  const S=[];// losas en voladizo con su orilla café, escalones y la columna blanca
+  for(const y of[3.62,6.82])S.push([new THREE.BoxGeometry(1,1,1),0xeeeae0,0,y,Dp/2+.35,0,0,0,W+.3,.22,.7],[new THREE.BoxGeometry(1,1,1),0x8a5a3a,0,y-.02,Dp/2+.71,0,0,0,W+.3,.2,.04]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xeeeae0,-W/2-.3,6.82,0,0,0,0,.7,.22,Dp+.6]);
+  for(let q=0;q<3;q++)S.push([new THREE.BoxGeometry(1,1,1),0xdedad0,-1.2,.09+q*.18,Dp/2+1.35-q*.33,0,0,0,W*.62,.18,1-q*.0]);
+  S.push([GG.cyl,0xf4f2ec,-W/2+7.7,1.8,Dp/2+.3,0,0,0,.28,3.6,.28],[new THREE.BoxGeometry(1,1,1),0xd8d8d4,W/2-1.2,9.3,-1,0,0,0,1.2,.7,1.4],[GG.cyl,0x6c757b,W/2-3,10.6,-2,0,0,0,.6,1.2,.6]);
+  g.add(mesh(mergeParts(S),VCM,0,0,0));
+  // gente formada para el cajero
+  for(let q=0;q<2;q++){const v=randVillager(q?'fem':'man'),p=banW(-W/2+8.8+q*.8,Dp/2+2.2+q*.5);v.position.set(p[0],0,p[1]);v.rotation.y=BAN.th+Math.PI;scene.add(v);lifeAdd({g:v,kind:'chat',x:p[0],z:p[1],ph:Math.random()*6,cd:0})}
+  addRect(BAN.C[0],BAN.C[1],BAN.th,W,Dp,H);const l=banW(-1,Dp/2);addLabel('Banco del Norte',l[0],H+1.2,l[1],'place',120)}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -1484,7 +1519,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
+function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]]))&&!pip(T[i],T[i+1],GLO.plaza))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -2386,7 +2421,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
