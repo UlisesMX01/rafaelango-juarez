@@ -1215,10 +1215,14 @@ function presPlaid(){return ctex(128,128,(c,w,h)=>{c.fillStyle='#a3252a';c.fillR
   c.fillStyle='rgba(255,255,255,.6)';for(let k=0;k<4;k++){c.fillRect(k*32+23,0,3,h);c.fillRect(0,k*32+23,w,3)}c.fillStyle='rgba(245,205,90,.5)';for(let k=0;k<4;k++){c.fillRect(k*32+29,0,1.5,h);c.fillRect(0,k*32+29,w,1.5)}},1)}
 function makePresidente(){const v=makeVillager({shirt:0xa3252a,pants:0x2d4a73,skin:0xb98a64,hair:0xb98a64,hat:false}),u=v.userData,tx=presPlaid();tx.repeat.set(3,1);
   const M=new THREE.MeshLambertMaterial({map:tx}),Ms=new THREE.MeshLambertMaterial({map:tx});
-  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.207,.181,.48,16,1,true),M);torso.position.y=1.24;torso.scale.z=.77;torso.castShadow=true;u.body.add(torso);
-  const sh=new THREE.Mesh(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),M);sh.position.y=1.445;sh.scale.set(.24,.12,.16);u.body.add(sh);
+  // complexión llenita: torso más ancho, pancita y cadera, sin llegar a obeso
+  const torso=new THREE.Mesh(new THREE.CylinderGeometry(.232,.235,.48,18,1,true),M);torso.position.y=1.24;torso.scale.z=.86;torso.castShadow=true;u.body.add(torso);
+  const sh=new THREE.Mesh(new THREE.SphereGeometry(1,16,8,0,Math.PI*2,0,Math.PI/2),M);sh.position.y=1.445;sh.scale.set(.262,.125,.2);u.body.add(sh);
+  const panza=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),M);panza.position.set(0,1.13,.045);panza.scale.set(.225,.17,.19);panza.castShadow=true;u.body.add(panza);
+  u.body.add(VMESH([[GG.sph,0x2d4a73,0,.94,0,0,0,0,.225,.12,.18],[tcyl(.238,.238,18),0x3b2414,0,.995,.01,0,0,0,1,.05,.85],[GG.sphL,0xc9c9c9,0,.995,.2,0,0,0,.04,.028,.012]]));
+  for(const L of[u.lL,u.lR]){L.position.x*=1.18;L.scale.set(1.2,1,1.15)}for(const A of[u.aL,u.aR])A.position.x*=1.1;
   // cuello de la camisa, broches de perla, barba de candado (bigote + piocha) y pelo peinado hacia atrás con entradas
-  const F=[[tcyl(.07,.085,10,true),0xa3252a,0,1.53,0,0,0,0,1,.06,1]];for(let k=0;k<4;k++)F.push([GG.sphL,0xeeeae0,0,1.4-k*.1,.158-k*.002,0,0,0,.013,.013,.008]);
+  const F=[[tcyl(.07,.085,10,true),0xa3252a,0,1.53,0,0,0,0,1,.06,1]];for(let k=0;k<4;k++)F.push([GG.sphL,0xeeeae0,0,1.42-k*.1,[.2,.206,.232,.234][k],0,0,0,.013,.013,.008]);
   F.push([GG.sphL,0x4e4640,0,1.66,.118,0,0,0,.05,.012,.016],[GG.sphL,0x4e4640,-.043,1.632,.106,0,0,0,.011,.028,.016],[GG.sphL,0x4e4640,.043,1.632,.106,0,0,0,.011,.028,.016],
     [GG.sphL,0x4e4640,0,1.6,.092,0,0,0,.036,.03,.026],[halfSph,0x332c28,0,1.728,-.015,-.5,0,0,.145,.16,.155]);
   u.body.add(VMESH(F,false));
