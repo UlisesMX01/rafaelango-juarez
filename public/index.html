@@ -1456,7 +1456,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha
+function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]])))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
