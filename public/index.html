@@ -1308,7 +1308,7 @@ function buildGasolinera(){const g=new THREE.Group();g.position.set(GAS.O[0],0,G
   // bodega blanca atrás con tinacos, barda blanca con zoclo rojo y bugambilias
   B(15,5.4,6.5,0xf3f2ee,-13,0,-31.5);P.push([GG.cyl,0xa9a49a,-16,6.2,-31.5,0,0,0,.6,1.6,.6],[GG.cyl,0xa9a49a,-9,6.2,-31,0,0,0,.6,1.6,.6]);
   const wall=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0)-Math.PI/2,cx=(x0+x1)/2,cz=(z0+z1)/2;P.push([new THREE.BoxGeometry(1,1,1),0xf3f2ee,cx,1.1,cz,0,a,0,L,2.2,.25],[new THREE.BoxGeometry(1,1,1),0xa8332a,cx,.3,cz,0,a,0,L+.02,.6,.27]);return[cx,cz,a,L]};
-  const walls=[wall(-5.5,-30,14,-30),wall(14,-30,14,-4),wall(-22,-29,-22,-23.2),wall(-22,-10.8,-22,-6)];
+  const walls=[wall(-5.5,-30,14,-30),wall(14,-30,14,-4),wall(-22,-29,-22,-23.2),wall(-22,-10.8,-22,-1)];
   for(const[x,z]of[[12.6,-6],[12.6,-27],[-20.6,-8.6],[-20.4,-25.5]])P.push([GG.sph,0x3f7a35,x,1,z,0,0,0,1.1,1,1.1],[GG.sph,0xe86aa6,x+.3,1.5,z+.3,0,0,0,.8,.6,.8],[GG.sph,0xf08cbc,x-.4,1.2,z-.2,0,0,0,.6,.5,.6]);
   // cajones de estacionamiento frente a la tienda (uno azul)
   g.add(mesh(mergeParts(P),VCM,0,0,0));
@@ -1330,6 +1330,29 @@ function buildGasolinera(){const g=new THREE.Group();g.position.set(GAS.O[0],0,G
 const GAS_LINES=['¿Cuánto le pongo, patrón?','¿Se lo lleno, jefe?','¡Pásele, aquí le despacho!','¿Le reviso el aceite?','¿Regular o premium?','¿Le limpio el parabrisas?'];
 function gasFrame(dt){if(!GAS.att.length)return;const a=actor(),T2=performance.now()/1000;for(const t of GAS.att){const x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)continue;t.cd-=dt;
     animVillager(t.g,t.ph,0,T2+t.ph);let want=t.r0;if(d<7){want=Math.atan2(a.x-x,a.z-z);if(d<5&&t.cd<=0){t.cd=22;say(t.g,pick(GAS_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}}
+// --- El terreno del Hotel San Benito llega hasta la gasolinera: estacionamiento lateral del hotel, sólo los divide la barda
+const HG={};
+function hgPoly(){if(HG.P)return HG.P;const A=hotelW(18,0),B=hotelW(18,-36),Gf=gasW(-22,-1),Gb=gasW(-22,-30);HG.road=[hotelW(11,0),A,[73.1,-88.5],[80.7,-98.7],Gf];return HG.P=[A,[73.1,-88.5],[80.7,-98.7],Gf,Gb,B]}
+function hgClear(){const P=hgPoly(),h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(!pip(h[i],h[i+1],P))for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o;const T=D.trees,t=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],P))t.push(T[i],T[i+1],T[i+2]);D.trees=t}
+function buildHotelGas(){const P=hgPoly(),S=[];
+  scene.add(mesh(new THREE.ShapeGeometry(shapeOf(P)).rotateX(-Math.PI/2),M(0xc9c6bd),0,.05,0,false));
+  const seg=(a,b,f)=>{const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);f((a[0]+b[0])/2,(a[1]+b[1])/2,Math.atan2(dx,dz),L)};
+  // reja negra de lanzas sobre base blanca a lo largo de la calle, con su portón abierto
+  const rj=ctex(128,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.fillStyle='#151515';for(let x=4;x<w;x+=10){c.fillRect(x,6,3,h-6);c.beginPath();c.moveTo(x-2,8);c.lineTo(x+1.5,0);c.lineTo(x+5,8);c.fill()}c.fillRect(0,14,w,3);c.fillRect(0,h-8,w,3)});
+  const fence=(a,b)=>seg(a,b,(cx,cz,ang,L)=>{const t=rj.clone();t.needsUpdate=true;t.wrapS=THREE.RepeatWrapping;t.repeat.set(L/1.6,1);const p=mesh(new THREE.PlaneGeometry(L,1.7),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.5,side:THREE.DoubleSide}),cx,1.2,cz,false);p.rotation.y=ang-Math.PI/2;scene.add(p);
+    S.push([new THREE.BoxGeometry(1,1,1),0xf4f4f1,cx,.17,cz,0,ang-Math.PI/2,0,L,.35,.3]);addRect(cx,cz,ang-Math.PI/2,L,.4,2)});
+  const R=HG.road;fence(R[0],R[1]);fence(R[1],R[2]);
+  {const a=R[2],b=R[3],dx=b[0]-a[0],dz=b[1]-a[1];const m1=[a[0]+dx*.35,a[1]+dz*.35],m2=[a[0]+dx*.72,a[1]+dz*.72];fence(a,m1);fence(m2,b);for(const m of[m1,m2])S.push([new THREE.BoxGeometry(1,1,1),0xf4f4f1,m[0],1.1,m[1],0,0,0,.45,2.2,.45])}
+  fence(R[3],R[4]);
+  // barda blanca con zoclo rojo al fondo (la de la gasolinera ya separa los dos terrenos)
+  seg(P[4],P[5],(cx,cz,ang,L)=>{S.push([new THREE.BoxGeometry(1,1,1),0xf3f2ee,cx,1.1,cz,0,ang-Math.PI/2,0,L,2.2,.25],[new THREE.BoxGeometry(1,1,1),0xa8332a,cx,.3,cz,0,ang-Math.PI/2,0,L+.02,.6,.27]);addRect(cx,cz,ang-Math.PI/2,L,.3,2.4)});
+  // faroles, jardineras con palmeritas y topes amarillos
+  const cx0=(P[0][0]+P[2][0]+P[4][0]+P[5][0])/4,cz0=(P[0][1]+P[2][1]+P[4][1]+P[5][1])/4;
+  for(const[x,z]of[[cx0-6,cz0-4],[cx0+6,cz0+3],[cx0+2,cz0-10]])S.push([GG.cyl,0x1d1d1d,x,1.4,z,0,0,0,.06,2.8,.06],[GG.sph,0xf2edd6,x-.25,2.85,z,0,0,0,.15,.2,.15],[GG.sph,0xf2edd6,x+.25,2.85,z,0,0,0,.15,.2,.15]);
+  for(const[x,z]of[[cx0-2,cz0+8],[cx0+9,cz0-6]]){S.push([GG.cyl,0xd9d4c8,x,.25,z,0,0,0,1.1,.5,1.1],[GG.cyl,0x7a5a3a,x,1.6,z,0,0,0,.12,2.6,.12]);for(let k=0;k<6;k++){const a=k*Math.PI/3;S.push([GG.sph,0x3f8a3a,x+Math.sin(a)*.7,2.9,z+Math.cos(a)*.7,0,0,0,.9,.12,.3])}}
+  scene.add(mesh(mergeParts(S),VCM,0,0,0));
+  // autos del hotel estacionados
+  const u=HOTEL.u;[[cx0-4,cz0+1,0xa83228,0],[cx0+4,cz0-2,0xf2f2f2,1],[cx0-1,cz0-7,0x3d5a80,0]].forEach(([x,z,c,k])=>{const v=k?makeTruck(c):makeCarNPC(c,false);v.position.set(x,0,z);v.rotation.y=Math.atan2(u[0],u[1]);bakeGroup(v,null);scene.add(v);addRect(x,z,v.rotation.y,2,4.4,1.8)})}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -1383,7 +1406,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){carnClearHouses();portClear();hotelClear();gasClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha
+function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]])))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -2284,7 +2307,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
