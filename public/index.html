@@ -1640,11 +1640,11 @@ function tlaFrame(dt){const t=TLA.vend;if(!t)return;const a=actor(),x=t.g.positi
   animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(TLA_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
 function ganExtras(W,th){const g=new THREE.Group(),o=W(0,0);g.position.set(o[0],0,o[1]);g.rotation.y=th;scene.add(g);const S=[];
   // carpa blanca de lona con arcos (a la izquierda, atrás de la oficina)
-  {const cx=-34,cz=-9.5,L=48,R=7;const tm=new THREE.MeshLambertMaterial({color:0xf4f4f2,side:THREE.DoubleSide});const cg=new THREE.CylinderGeometry(R,R,L,18,1,true,-Math.PI/2,Math.PI);cg.rotateZ(Math.PI/2);
-    const cv=mesh(cg,tm,cx,3.6,cz,false);cv.scale.set(1,.55,1);g.add(cv);
-    for(let k=0;k<=8;k++){const x=cx-L/2+k*L/8;const t=mesh(new THREE.TorusGeometry(R,.09,4,18,Math.PI),M(0xffffff),x,3.6,cz,false);t.rotation.y=Math.PI/2;t.scale.set(1,.55,1);g.add(t);
-      for(const s2 of[-1,1])S.push([GG.cyl,0xffffff,x,1.8,cz+s2*R,0,0,0,.1,3.6,.1])}
-    for(const s2 of[-1,1])S.push([new THREE.BoxGeometry(1,1,1),0xffffff,cx,3.6,cz+s2*R,0,0,0,L,.12,.12])}
+  {const cx=-30,cz=-9.5,L=40,R=7,Y0=2.4,SY=.73;const tm=new THREE.MeshLambertMaterial({color:0xf4f4f2,side:THREE.DoubleSide});const cg=new THREE.CylinderGeometry(R,R,L,18,1,true,0,Math.PI);cg.rotateZ(Math.PI/2);
+    const cv=mesh(cg,tm,cx,Y0,cz,false);cv.scale.set(1,SY,1);g.add(cv);
+    for(let k=0;k<=8;k++){const x=cx-L/2+k*L/8;const t=mesh(new THREE.TorusGeometry(R,.11,4,18,Math.PI),M(0xdfe3e6),x,Y0,cz,false);t.rotation.y=Math.PI/2;t.scale.set(1,SY,1);g.add(t);
+      for(const s2 of[-1,1])S.push([GG.cyl,0xdfe3e6,x,Y0/2,cz+s2*R,0,0,0,.12,Y0,.12],[GG.cyl,0xdfe3e6,x,.05,cz+s2*R,0,0,0,.3,.1,.3])}
+    for(const s2 of[-1,1])S.push([new THREE.BoxGeometry(1,1,1),0xdfe3e6,cx,Y0,cz+s2*R,0,0,0,L,.12,.12])}
   // palapas: techos de teja roja sobre columnas blancas, con mesas
   const palapa=(cx,cz,w,d)=>{const tile=M(0xb9472e);const r=mesh(new THREE.ConeGeometry(1,1,4),tile,cx,4.4,cz);r.rotation.y=Math.PI/4;r.scale.set(w*.74,1.8,d*.74);g.add(r);
     S.push([new THREE.BoxGeometry(1,1,1),0xb9472e,cx,3.55,cz,0,0,0,w+.6,.18,d+.6]);
@@ -1665,7 +1665,7 @@ function ganExtras(W,th){const g=new THREE.Group(),o=W(0,0);g.position.set(o[0],
     S.push([new THREE.BoxGeometry(1,1,1),0xf6f6f2,cx,.3,cz,0,a,0,L,.6,.3],[new THREE.BoxGeometry(1,1,1),0xf6f6f2,cx,1.55,cz,0,a,0,L,.09,.09],[new THREE.BoxGeometry(1,1,1),0xf6f6f2,cx,1.05,cz,0,a,0,L,.06,.06]);
     const n=Math.max(1,Math.round(L/2.4));for(let k=0;k<=n;k++)S.push([new THREE.BoxGeometry(1,1,1),0xf6f6f2,x0+(x1-x0)*k/n,.95,z0+(z1-z0)*k/n,0,a,0,.14,1.3,.14]);
     const q=W(cx,cz);addRect(q[0],q[1],th+a,L,.35,1.6)};
-  wf(-84.4,19,-9,19);wf(-9,19,-5.4,14.6);wf(-84.4,19,-56.8,-19);wf(-56.8,-19,-27,-19);wf(px+1.7,pz-.2,9,19);wf(9,19,27,19);
+  wf(-82.3,19,-9,19);wf(-9,19,-5.4,14.6);wf(-82.3,19,-81.84,15.46);wf(-81.84,15.46,-72.44,2.52);wf(-72.44,2.52,-49.7,-19);wf(-49.7,-19,-27,-19);// sigue la Calle Ganadera sin pisarlawf(px+1.7,pz-.2,9,19);wf(9,19,27,19);
   // portón de fierro negro abierto hacia adentro
   for(let k=0;k<14;k++)S.push([new THREE.BoxGeometry(1,1,1),0x141414,-5.2+Math.sin(2.5)*k*.22,1.05,14.6+Math.cos(2.5)*k*.22,0,0,0,.04,2.1,.04]);
   for(const y of[.15,1.1,2.05])S.push([new THREE.BoxGeometry(1,1,1),0x141414,-5.2+Math.sin(2.5)*1.45,y,14.6+Math.cos(2.5)*1.45,0,2.5-Math.PI/2,0,3,.06,.06]);
@@ -2022,7 +2022,7 @@ function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear()
   // Asociación Ganadera Local (punto de reunión)
   {const W=GAN.W,th=GAN.th,F=(a,b,c2,d)=>{const p1=W(a,b),p2=W(c2,d);fence(p1[0],p1[1],p2[0],p2[1])};
     polyMesh([W(-27,-19),W(27,-19),W(27,19),W(-27,19)],0xb59a6e,.03);
-    F(-27,-19,27,-19);F(27,-19,27,19);polyMesh([W(-27,19),W(-84.4,19),W(-56.8,-19),W(-27,-19)],0x6f9a4a,.035);
+    F(-27,-19,27,-19);F(27,-19,27,19);polyMesh([[-27,19],[-82.3,19],[-81.84,15.46],[-72.44,2.52],[-49.7,-19],[-27,-19]].map(([a,b])=>W(a,b)),0x6f9a4a,.035);
     const [ox,oz]=W(-14,8);const off=new THREE.Group();off.position.set(ox,0,oz);off.rotation.y=th;
     off.add(mesh(new THREE.BoxGeometry(16,4.6,9),M(0xf3e6c8),0,2.3,0),mesh(new THREE.BoxGeometry(16.6,.4,9.6),M(0xa8362c),0,4.8,0),mesh(new THREE.BoxGeometry(1.6,2.5,.1),M(0x6b4528),0,1.25,4.52));
     for(const wx of[-5.5,5.5])off.add(mesh(new THREE.BoxGeometry(2.2,1.3,.1),M(0x2b3a40),wx,2.4,4.52,false));
@@ -2450,7 +2450,7 @@ function buildMinimap(){const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;mapC=document.create
   g.fillStyle='#c9705a';const h=D.houses;for(let i=0;i<h.length;i+=8){g.save();g.translate(tx(h[i]),tz(h[i+1]));g.rotate(-h[i+2]);g.fillRect(-h[i+3]*MS/2,-h[i+4]*MS/2,h[i+3]*MS,h[i+4]*MS);g.restore()}
   D.townhall.forEach(p=>poly(p,'#8fd0ee'));D.station.forEach(p=>poly(p,'#e0b04a'));
   g.strokeStyle='#8a6a48';g.lineWidth=2;g.strokeRect(tx(RANCH.x-20),tz(RANCH.z-15),40*MS,30*MS);
-  g.fillStyle='#b59a6e';g.beginPath();[[-56.8,-19],[27,-19],[27,19],[-84.4,19]].forEach(([lx,lz],i)=>{const[x,z]=GAN.W(lx,lz);i?g.lineTo(tx(x),tz(z)):g.moveTo(tx(x),tz(z))});g.closePath();g.fill();
+  g.fillStyle='#b59a6e';g.beginPath();[[-49.7,-19],[27,-19],[27,19],[-82.3,19],[-81.84,15.46],[-72.44,2.52]].forEach(([lx,lz],i)=>{const[x,z]=GAN.W(lx,lz);i?g.lineTo(tx(x),tz(z)):g.moveTo(tx(x),tz(z))});g.closePath();g.fill();
   g.fillStyle='#cdb38a';g.beginPath();g.arc(tx(ARENA.x),tz(ARENA.z),ARENA.r*MS,0,7);g.fill();g.stroke();
   for(const r of RANCHES){for(const pg of[[[4,-9],[28,-9],[28,9],[4,9]],[[-14,16],[46,16],[46,50],[-14,50]]]){g.beginPath();pg.forEach(([lx,lz],i)=>{const[x,z]=r.W(lx,lz);i?g.lineTo(tx(x),tz(z)):g.moveTo(tx(x),tz(z))});g.closePath();g.stroke()}}}
 function dot(g,x,y,r,f,s){g.beginPath();g.arc(x,y,r,0,7);g.fillStyle=f;g.fill();if(s){g.strokeStyle=s;g.lineWidth=2;g.stroke()}}
