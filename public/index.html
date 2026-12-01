@@ -773,7 +773,7 @@ function buildGlorieta(){
     {const uv=ex.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)/6,uv.getY(i)/6)}
     scene.add(mesh(ex,[new THREE.MeshLambertMaterial({map:pav}),M(0xeeeae0)],0,0,0,false));
     const S=[];for(let i=0;i<PZ.length;i++){const a=PZ[i],b=PZ[(i+1)%PZ.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);S.push([new THREE.BoxGeometry(1,1,1),0xf0c419,(a[0]+b[0])/2,.12,(a[1]+b[1])/2,0,Math.atan2(b[0]-a[0],b[1]-a[1])+Math.PI/2,0,L,.24,.25])}
-    for(const[x,z]of[[16.6,-38.9],[37.6,-48.6],[36,-22.8]]){S.push([GG.cyl,0xd8cdb4,x,.35,z,0,0,0,1.5,.4,1.5],[GG.cyl,0x5d9a45,x,.56,z,0,0,0,1.35,.06,1.35],[GG.cyl,0x7a6448,x,3.4,z,0,0,0,.2,5.8,.2]);for(let k=0;k<8;k++){const a=k*Math.PI/4;S.push([GG.sph,0x3f8a3a,x+Math.sin(a)*1.1,6.2,z+Math.cos(a)*1.1,0,a,0,1.3,.14,.4])}
+    for(const[x,z,nop]of[[16.6,-38.9],[37.6,-48.6],[36,-22.8,1]]){S.push([GG.cyl,0xd8cdb4,x,.35,z,0,0,0,1.5,.4,1.5],[GG.cyl,0x5d9a45,x,.56,z,0,0,0,1.35,.06,1.35]);if(!nop)S.push([GG.cyl,0x7a6448,x,3.4,z,0,0,0,.2,5.8,.2]);for(let k=0;k<(nop?0:8);k++){const a=k*Math.PI/4;S.push([GG.sph,0x3f8a3a,x+Math.sin(a)*1.1,6.2,z+Math.cos(a)*1.1,0,a,0,1.3,.14,.4])}
       for(const f of[[1,0],[0,1],[-1,0],[0,-1]])S.push([GG.sph,0xe86aa6,x+f[0]*.9,.75,z+f[1]*.9,0,0,0,.35,.3,.35]);addCircle(x,z,1.5,2)}
     for(const[x,z,r]of[[21.5,-40.5,1.03],[33.5,-26.5,-2.65],[36.2,-43.6,.56],[19,-36,1.03],[35.5,-34,-1.6]]){S.push([new THREE.BoxGeometry(1,1,1),0x8a5a32,x,.62,z,0,r,0,1.8,.08,.5],[new THREE.BoxGeometry(1,1,1),0x8a5a32,x,.95,z-.0,0,r,0,1.8,.4,.06],[new THREE.BoxGeometry(1,1,1),0x9a9a9a,x,.38,z,0,r,0,1.6,.44,.3])}
     for(const[x,z]of[[24,-30],[33,-40.5],[20,-43]])S.push([GG.cyl,0x1d1d1d,x,1.9,z,0,0,0,.07,3.8,.07],[GG.sph,0xf2edd6,x,3.95,z,0,0,0,.2,.25,.2]);
@@ -991,7 +991,7 @@ function buildEntrada(){const[cx,cz]=ENT.c,th=Math.atan2(ENT.face[0]-cx,ENT.face
   // rollo / pergamino en la mano derecha
   const sc=mesh(new THREE.CylinderGeometry(.04,.04,.3,10),M(0x7a6448),0,-.64,.07);sc.rotation.x=.35;j.userData.aR.add(sc);
   j.add(mesh(new THREE.BoxGeometry(.06,.3,.03),M(0x3a2c1e),0,1.32,.19,false));// moño
-  j.userData.aL.rotation.x=-.1;j.userData.aR.rotation.x=-.22;j.userData.aR.rotation.z=.1;
+  j.userData.aL.rotation.x=-2.75;j.userData.aL.rotation.z=-.25;j.userData.aR.rotation.x=-.22;j.userData.aR.rotation.z=.1;j.userData.old=true;ENT.j=j;ENT.cd=2;// mano derecha alzada para saludar
   // hombrecitos labrando la estatua con marro y cincel
   const hs=[[-1.25,.35,.7,-2.1],[1.2,.3,-.8,-1.7],[.15,1.15,3.1,-1.95]];
   for(const[x,z,ry,ax]of hs){const h=makeVillager({skin:BR,shirt:BR,pants:BR2,hair:0x3a2c1e});h.scale.setScalar(.72);h.position.set(x,.86,-.4+z);h.rotation.y=Math.atan2(-x,-z)+ry*0;g.add(h);
@@ -1002,7 +1002,7 @@ function buildEntrada(){const[cx,cz]=ENT.c,th=Math.atan2(ENT.face[0]-cx,ENT.face
   const L='JUÁREZ'.split('');L.forEach((ch,i)=>{const tex=ctex(256,320,(c,w,h)=>{c.clearRect(0,0,w,h);c.font='900 300px Arial Black, Arial, sans-serif';c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle='#ffffff';c.fillText(ch,w/2,h-14)});
     const a=(i-2.5)*.27,r=3.05,x=Math.sin(a)*r,z=Math.cos(a)*r;
     for(let k=0;k<5;k++){const m=new THREE.MeshLambertMaterial({map:tex,transparent:true,alphaTest:.5,side:THREE.DoubleSide,color:k===4?0xffffff:0xaeb3ba,emissive:k===4?0x3a3a3a:0});const p=mesh(new THREE.PlaneGeometry(1.05,1.35),m,x-Math.sin(a)*k*.05,.95,z-Math.cos(a)*k*.05,k===4);p.rotation.y=a;g.add(p)}});
-  bakeGroup(g);addRect(cx,cz,th,5.6,5.6,4);addLabel('Estatua de Benito Juárez',cx,8.5,cz,'place',90)}
+  bakeGroup(g,new Set([j.userData.aL]));addRect(cx,cz,th,5.6,5.6,4);addLabel('Estatua de Benito Juárez',cx,8.5,cz,'place',90)}
 // --- Parque Juárez: parque hundido en 3 niveles, abandonado (barda con musgo, balaustradas, galería de techo curvo, glorieta de teja, palmas reales)
 function insetPoly(P,d){// P: polígono convexo sin repetir el primer punto; d>0 hacia adentro
   const n=P.length,cx=P.reduce((s,p)=>s+p[0],0)/n,cz=P.reduce((s,p)=>s+p[1],0)/n,L=[];
@@ -1220,6 +1220,9 @@ function calleFrame(dt){if(!CALLE.cross.length)return;const segs=PORT.segs.slice
       const k=Math.min(d,sp*dt);c.x+=dx/d*k;c.z+=dz/d*k;c.ph+=dt*sp*4.2;c.g.position.set(c.x,0,c.z);c.g.rotation.y=Math.atan2(dx,dz);animVillager(c.g,c.ph,1,T2);
       const s=segs[c.si];c.onRoad=Math.abs((c.x-s.a[0])*s.uz-(c.z-s.a[1])*s.ux)<hw+.3}}}
 const CALLE_LINES=['¡Pásele, doñita!','¡Ándele, crúcele!','¡Fíjese, pues!','¡Ay mojo, qué gentío!','¡Muévele, que llevo prisa!'];
+// la estatua de Juárez de la entrada mueve la mano saludando y da la bienvenida a quien llega
+function entFrame(dt){const j=ENT.j;if(!j)return;const a=actor(),d=Math.hypot(ENT.c[0]-a.x,ENT.c[1]-a.z);if(d>150)return;const T2=performance.now()/1000,aL=j.userData.aL;aL.rotation.z=-.42+Math.sin(T2*2.6)*.3;aL.rotation.x=-2.75+Math.sin(T2*1.3)*.08;
+  ENT.cd-=dt;if(d<22&&ENT.cd<=0){ENT.cd=30;say(j,'¡Bienvenidos a Juárez, Chiapas!',4.4)}else if(d>40)ENT.cd=Math.min(ENT.cd,2)}
 // --- El presidente municipal: camisa vaquera de cuadros, barba de candado y bastón; camina despacio por la banqueta del Palacio renqueando de la pierna izquierda
 const PRES={};
 function presPlaid(){return ctex(128,128,(c,w,h)=>{c.fillStyle='#a3252a';c.fillRect(0,0,w,h);c.fillStyle='rgba(18,28,70,.6)';for(let k=0;k<4;k++){c.fillRect(k*32+6,0,12,h);c.fillRect(0,k*32+6,w,12)}
@@ -1640,10 +1643,11 @@ function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear()
   routePts=pairs(D.route);routeCum=[0];for(let i=1;i<routePts.length;i++)routeCum.push(routeCum[i-1]+Math.hypot(routePts[i][0]-routePts[i-1][0],routePts[i][1]-routePts[i-1][1]));routeLen=routeCum[routeCum.length-1];
   buildCrowd(36);
   // actors
-  {const[x,z]=GAN.W(-4+(Math.random()*8-4),6+(Math.random()*4-2));P.pos.set(x,0,z);P.h=GAN.th}
+  {// todos empiezan en la plaza de la glorieta, de frente a las letras JUÁREZ
+    const fx=GLO.J[0]-GLO.letras[0],fz=GLO.J[1]-GLO.letras[1],L=Math.hypot(fx,fz),d=10+Math.random()*1.5,sd=(Math.random()-.5)*3;P.pos.set(GLO.letras[0]+fx/L*d-fz/L*sd,0,GLO.letras[1]+fz/L*d+fx/L*sd);P.h=Math.atan2(-fx,-fz)}
   store.look=normLook(store.look||[0,0,0]);raf=makeCowboy(store.look);scene.add(raf);rafLabel=makeLabel(myName,'name');rafLabel.position.y=2.5;raf.add(rafLabel);
   H={g:makeHorse(COATS[store.look.c],!!(store.look.a&4)),pos:new THREE.Vector3(),h:P.h,ph:0,speed:0};scene.add(H.g);
-  {const[x,z]=GAN.W(0,6);H.pos.set(x,0,z);H.h=GAN.th}
+  {const fx=GLO.J[0]-GLO.letras[0],fz=GLO.J[1]-GLO.letras[1],L=Math.hypot(fx,fz);H.pos.set(P.pos.x+fz/L*3,0,P.pos.z-fx/L*3);H.h=P.h}
   T={g:makeTruck(0x2f6f9f),pos:new THREE.Vector3(),h:0,speed:0};scene.add(T.g);
   NL.spot=new THREE.SpotLight(0xfff2c8,0,70,.55,.5,1);NL.spot.position.set(0,1.3,2.6);const stg=new THREE.Object3D();stg.position.set(0,0,18);T.g.add(NL.spot,stg);NL.spot.target=stg;
   {const[x,z]=GAN.W(15,9);T.pos.set(x,0,z);T.h=GAN.th+Math.PI/2}
@@ -2116,11 +2120,11 @@ const TP={pt:null};
 $('bigmap').addEventListener('click',e=>{const c=$('bigmap'),r=c.getBoundingClientRect(),[XMIN,,ZMIN]=D.bounds,x=(e.clientX-r.left)*c.width/r.width/MS+XMIN,z=(e.clientY-r.top)*c.height/r.height/MS+ZMIN;
   const q=nearestRoadPt(x,z);TP.pt={x:q.x,z:q.z,h:Math.atan2(q.dx||0,q.dz||1)};$('goHere').style.display='inline-block';drawBigMap()});
 $('goHere').addEventListener('click',()=>{const t=TP.pt;if(!t)return;
-  if(active){toast('Primero termina tu misión','O cancélala para poder saltar en el mapa.');return}
+  if(active)endMission(false,'Misión cancelada','Saltaste a otro lugar del mapa.');// antes se bloqueaba: los encuentros del camino empiezan solos y dejaban al vaquero atorado
   const go=()=>{const off=P.mode==='truck'?0:1.2;// a la orilla de la calle
       const x=t.x+Math.cos(t.h)*off,z=t.z-Math.sin(t.h)*off;
       if(P.mode==='horse'){H.pos.set(x,0,z);H.h=t.h;H.speed=0}else if(P.mode==='truck'){T.pos.set(x,0,z);T.h=t.h;T.speed=0}
-      P.pos.set(x,0,z);P.h=t.h;camYaw=t.h;toast('¡Ya llegaste!','Aquí estás ahora. ¡A pasear!',true)};
+      P.pos.set(x,0,z);P.h=t.h;camYaw=t.h;for(const m of markers)m.armed=false;toast('¡Ya llegaste!','Aquí estás ahora. ¡A pasear!',true)};
   TP.pt=null;$('goHere').style.display='none';toggleMap();
   if(INSIDE){exitRoom();setTimeout(go,700)}else fadeTo?fadeTo(go):go()});
 function drawBigMap(){const c=$('bigmap'),s=Math.min((innerWidth-28)/mapC.width,(innerHeight*.62)/mapC.height);c.width=mapC.width;c.height=mapC.height;c.style.width=mapC.width*s+'px';c.style.height=mapC.height*s+'px';
@@ -2577,7 +2581,7 @@ window.JUAR_DIAG=()=>({AU:AU.on,ctx:AU.ctx&&AU.ctx.state,vozAny:VOZ.any&&VOZ.any
   mode:P.mode,inside:!!INSIDE,playing,night:+nightF.toFixed(2),crowd:crowd&&{N:crowd.N,running:crowd.running,moving:crowd.moving,wait:crowd.wait,s0:+crowd.s0.toFixed(1),x0:+crowd.xs[0].toFixed(1),z0:+crowd.zs[0].toFixed(1),dist:Math.round(Math.hypot(actor().x-crowd.xs[0],actor().z-crowd.zs[0])),vis:crowd.parts[0].m.visible},
   amb:{w:AMB.w.filter(e=>e.g.visible).length,r:AMB.r.filter(e=>e.g.visible).length,bump:+AMB.bump.toFixed(2),qcd:+AMB.qcd.toFixed(1)},mp:{status:MP.status,cab:MP.cab,peers:MP.peers.size}});
 window.JUAR_VOZ=(t)=>speakLine(t||'¡Quítate, zorimbo!',{},1,'prio');
-function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
+function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
   // si alguien se te atraviesa y no te deja pasar, tu vaquero(a) le reclama
   const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:P.mode==='truck'?T.pos:null;AMB.qcd-=dt;
   if(me&&out&&playing){const rr=P.mode==='horse'?1.3:P.mode==='truck'?2.2:.75;let hit=null;
@@ -3089,7 +3093,7 @@ $('play').addEventListener('click',()=>{try{if(window.speechSynthesis){const u=n
   if(salaCode){if(MP.ws)sendNet({t:'n',n:myName,o:lookArr(store.look)});else connect()}
   applyLook();
   audioInit();if(AU.ctx)AU.ctx.resume();setSnd(AU.on);applyGuns();
-  $('start').style.display='none';playing=true;camPitch=.32;toast((store.look.g===1?'¡Bienvenida':'¡Bienvenido')+' a Juárez, '+myName+'!','Estás en la Asociación Ganadera. De aquí sale la cabalgata.')});
+  $('start').style.display='none';playing=true;camPitch=.32;toast((store.look.g===1?'¡Bienvenida':'¡Bienvenido')+' a Juárez, '+myName+'!','Estás en la glorieta de las tinajas. Tu caballo está aquí a un lado.')});
 
 (async()=>{try{await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,1500))]);
   D=await(await fetch('data.json')).json();build();$('play').disabled=false;$('play').textContent='Jugar'}
