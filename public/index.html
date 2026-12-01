@@ -1638,6 +1638,40 @@ function buildTlapaleria(){const{W,Dp,H}=TLA,g=new THREE.Group();g.position.set(
 const TLA_LINES=['¿Qué ocupa, patrón? Aquí hay de todo.','¡Clavos, alambre y pintura, pásele!','¿Le cambio el tanque de gas?','¿Una manguera pa’l potrero?','¡Tenemos alambre de púas para su cerco!'];
 function tlaFrame(dt){const t=TLA.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
   animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(TLA_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
+function ganExtras(W,th){const g=new THREE.Group(),o=W(0,0);g.position.set(o[0],0,o[1]);g.rotation.y=th;scene.add(g);const S=[];
+  // carpa blanca de lona con arcos (a la izquierda, atrás de la oficina)
+  {const cx=-14,cz=-9.5,L=20,R=7;const tm=new THREE.MeshLambertMaterial({color:0xf4f4f2,side:THREE.DoubleSide});const cg=new THREE.CylinderGeometry(R,R,L,18,1,true,-Math.PI/2,Math.PI);cg.rotateZ(Math.PI/2);
+    const cv=mesh(cg,tm,cx,3.6,cz,false);cv.scale.set(1,.55,1);g.add(cv);
+    for(let k=0;k<=4;k++){const x=cx-L/2+k*L/4;const t=mesh(new THREE.TorusGeometry(R,.09,4,18,Math.PI),M(0xffffff),x,3.6,cz,false);t.rotation.y=Math.PI/2;t.scale.set(1,.55,1);g.add(t);
+      for(const s2 of[-1,1])S.push([GG.cyl,0xffffff,x,1.8,cz+s2*R,0,0,0,.1,3.6,.1])}
+    for(const s2 of[-1,1])S.push([new THREE.BoxGeometry(1,1,1),0xffffff,cx,3.6,cz+s2*R,0,0,0,L,.12,.12])}
+  // palapas: techos de teja roja sobre columnas blancas, con mesas
+  const palapa=(cx,cz,w,d)=>{const tile=M(0xb9472e);const r=mesh(new THREE.ConeGeometry(1,1,4),tile,cx,4.4,cz);r.rotation.y=Math.PI/4;r.scale.set(w*.74,1.8,d*.74);g.add(r);
+    S.push([new THREE.BoxGeometry(1,1,1),0xb9472e,cx,3.55,cz,0,0,0,w+.6,.18,d+.6]);
+    for(let i=0;i<=3;i++)for(const s2 of[-1,1])S.push([new THREE.BoxGeometry(1,1,1),0xf4f2ec,cx-w/2+i*w/3,1.75,cz+s2*d/2,0,0,0,.3,3.5,.3]);
+    for(let i=0;i<3;i++){const x=cx-w/3+i*w/3;S.push([new THREE.BoxGeometry(1,1,1),0x8a5a32,x,.78,cz,0,0,0,1.8,.08,1],[GG.cyl,0x5a3a1d,x,.4,cz,0,0,0,.08,.78,.08]);for(const s2 of[-1,1])S.push([new THREE.BoxGeometry(1,1,1),0x8a5a32,x,.45,cz+s2*.85,0,0,0,1.8,.07,.3])}};
+  palapa(20,15.3,12,4.6);palapa(-1,-12.5,6,5);
+  // placa de la entrada: marco rojo con letrero blanco, jardinera con palmera y portón de fierro negro abierto
+  const pl=ctex(320,200,(c,w,h)=>{c.fillStyle='#f6f5f1';c.fillRect(0,0,w,h);c.fillStyle='#161616';c.textAlign='center';c.font='900 25px Arial Narrow, Arial';c.fillText('ASOCIACION GANADERA',w/2,40,w-20);c.fillText('LOCAL DE JUAREZ',w/2,76,w-20);
+    c.font='800 17px Arial';c.textAlign='left';c.fillText('REG. SAGARPA',22,130);c.fillText('1989',58,156);c.textAlign='right';c.fillText('JUAREZ',w-24,130);c.fillText('CHIS.',w-34,156)});
+  const px=-4.6,pz=21.2;S.push([new THREE.BoxGeometry(1,1,1),0xc4302b,px,.55,pz,0,0,0,2.6,1.1,.35],[new THREE.BoxGeometry(1,1,1),0xc4302b,px,1.75,pz,0,0,0,2.7,1.5,.3],[new THREE.BoxGeometry(1,1,1),0xc4302b,px+1.45,1.6,pz,0,0,0,.35,3.2,.38]);
+  const pm=mesh(new THREE.PlaneGeometry(2.4,1.3),new THREE.MeshLambertMaterial({map:pl}),px,1.75,pz+.16,false);g.add(pm);
+  S.push([new THREE.BoxGeometry(1,1,1),0xd9d4c8,px+1,.18,pz+1.6,0,0,0,4,.36,2],[new THREE.BoxGeometry(1,1,1),0x5d9a45,px+1,.37,pz+1.6,0,0,0,3.7,.04,1.7],[GG.cyl,0x8a7a62,px+1.6,2.3,pz+1.6,0,0,0,.16,4.2,.16]);
+  for(let k=0;k<8;k++){const a=k*Math.PI/4;S.push([GG.sph,0x3f8a3a,px+1.6+Math.sin(a)*1,4.4,pz+1.6+Math.cos(a)*1,0,a,0,1.2,.12,.35])}
+  for(let k=0;k<12;k++)S.push([new THREE.BoxGeometry(1,1,1),0x141414,-6.1+Math.sin(.9)*k*.25,1.1,19+Math.cos(.9)*k*.25,0,0,0,.04,2,.04]);S.push([new THREE.BoxGeometry(1,1,1),0x141414,-6.1+Math.sin(.9)*1.4,2.05,19+Math.cos(.9)*1.4,0,.9-Math.PI/2,0,2.9,.06,.06]);
+  // banqueta de adoquín rosa frente a la ganadera
+  S.push([new THREE.BoxGeometry(1,1,1),0xc9a49a,0,.06,22.3,0,0,0,56,.12,2.6]);
+  g.add(mesh(mergeParts(S),VCM,0,0,0));bakeGroup(g,null);
+  for(const[x,z,w,d]of[[20,15.3,12,4.6],[-1,-12.5,6,5]])for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const q=W(x+a*w/2,z+b*d/2);addCircle(q[0],q[1],.3,3.5)}
+  {const q=W(px,pz);addRect(q[0],q[1],th,2.8,.5,3)}const q=W(px,pz);addLabel('Placa de la Ganadera',q[0],3.8,q[1],'place',40)}
+// --- Asociación Ganadera Local de Juárez: su lugar real es del lado norte de Reforma, con la entrada en 17.604242,-93.187362
+function ganMove(){const Z=[-.498,.867],c=[616,365.8],front=[604.5,385.7];D.ganadera={c,front,th:Math.atan2(Z[0],Z[1]),u:[Z[1],-Z[0]]};
+  const X=[Z[1],-Z[0]],inLot=(x,z,m)=>{const dx=x-c[0],dz=z-c[1],lx=dx*X[0]+dz*X[1],lz=dx*Z[0]+dz*Z[1];return Math.abs(lx)<27+m&&lz>-19-m&&lz<19+m};
+  {const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(!inLot(h[i],h[i+1],5))for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}
+  {const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!inLot(T[i],T[i+1],1))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
+  D.roads=D.roads.filter(r=>{const p=pairs(r.p);return!(r.t==='v'&&p.some(q=>inLot(q[0],q[1],0)))});
+  // la cabalgata y la carrera salen ahora de la nueva entrada: tramo por Reforma hasta donde empezaba la ruta
+  const R=D.route,go=[front[0],front[1],596,381,515.1,342.1];D.route=go.concat(R,[515.1,342.1,596,381,front[0],front[1]])}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -1691,7 +1725,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
+function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]]))&&!pip(T[i],T[i+1],GLO.plaza))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -1833,7 +1867,7 @@ function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear()
     polyMesh([W(-27,-19),W(27,-19),W(27,19),W(-27,19)],0xb59a6e,.03);
     F(-27,-19,27,-19);F(-27,-19,-27,19);F(27,-19,27,19);F(-27,19,-6,19);F(6,19,27,19);
     const [ox,oz]=W(-14,8);const off=new THREE.Group();off.position.set(ox,0,oz);off.rotation.y=th;
-    off.add(mesh(new THREE.BoxGeometry(16,4.6,9),M(0xf3e6c8),0,2.3,0),mesh(new THREE.BoxGeometry(16.6,.4,9.6),M(0x2e7d4f),0,4.8,0),mesh(new THREE.BoxGeometry(1.6,2.5,.1),M(0x6b4528),0,1.25,4.52));
+    off.add(mesh(new THREE.BoxGeometry(16,4.6,9),M(0xf3e6c8),0,2.3,0),mesh(new THREE.BoxGeometry(16.6,.4,9.6),M(0xa8362c),0,4.8,0),mesh(new THREE.BoxGeometry(1.6,2.5,.1),M(0x6b4528),0,1.25,4.52));
     for(const wx of[-5.5,5.5])off.add(mesh(new THREE.BoxGeometry(2.2,1.3,.1),M(0x2b3a40),wx,2.4,4.52,false));
     const sign=ctex(512,72,(g2,w,h)=>{g2.fillStyle='#2e7d4f';g2.fillRect(0,0,w,h);g2.strokeStyle='#f3e6c8';g2.lineWidth=5;g2.strokeRect(5,5,w-10,h-10);g2.fillStyle='#fbf3e2';g2.font='700 34px "Work Sans",sans-serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillText('ASOCIACIÓN GANADERA LOCAL',w/2,h/2+2)});
     off.add(mesh(new THREE.PlaneGeometry(11,1.55),new THREE.MeshBasicMaterial({map:sign}),0,3.75,4.58,false));scene.add(off);addRect(ox,oz,th,16,9,6);
@@ -1846,7 +1880,7 @@ function build(){carnClearHouses();portClear();hotelClear();gasClear();hgClear()
     const[kx,kz]=W(-19,-10);const bk=mesh(new THREE.BoxGeometry(2.2,2.6,2.2),M(0x2e7d4f),kx,1.3,kz);bk.rotation.y=th;scene.add(bk);addRect(kx,kz,th,2.2,2.2,3);
     const[ex,ez]=W(24,-6);const ramp=mesh(new THREE.BoxGeometry(2.6,.25,6),M(0x8a6a48),ex,.75,ez);ramp.rotation.set(0,th,0);ramp.rotateX(-.25);scene.add(ramp);addRect(ex,ez,th,2.6,6,1.6);
     const[tx3,tz3]=W(-2,-14);const tr=mesh(new THREE.BoxGeometry(4,.7,1),M(0x7d8a8f),tx3,.35,tz3);tr.rotation.y=th;scene.add(tr);addRect(tx3,tz3,th,4,1,1);
-    const[lx3,lz3]=W(-14,8);addLabel('Asociación Ganadera Local',lx3,8.5,lz3,'place',600)}
+    const[lx3,lz3]=W(-14,8);addLabel('Asociación Ganadera Local',lx3,8.5,lz3,'place',600);ganExtras(W,th)}
   // arena (ruedo) for jaripeo and lazo
   {const{x:AX,z:AZ,r:AR}=ARENA;const sand=mesh(new THREE.CircleGeometry(AR,40),M(0xcdb38a),AX,.04,AZ,false);sand.rotation.x=-Math.PI/2;scene.add(sand);
     const N=30,seg=2*AR*Math.sin(Math.PI/N)+.15;
