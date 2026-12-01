@@ -1654,16 +1654,26 @@ function ganExtras(W,th){const g=new THREE.Group(),o=W(0,0);g.position.set(o[0],
   // placa de la entrada: marco rojo con letrero blanco, jardinera con palmera y portón de fierro negro abierto
   const pl=ctex(320,200,(c,w,h)=>{c.fillStyle='#f6f5f1';c.fillRect(0,0,w,h);c.fillStyle='#161616';c.textAlign='center';c.font='900 25px Arial Narrow, Arial';c.fillText('ASOCIACION GANADERA',w/2,40,w-20);c.fillText('LOCAL DE JUAREZ',w/2,76,w-20);
     c.font='800 17px Arial';c.textAlign='left';c.fillText('REG. SAGARPA',22,130);c.fillText('1989',58,156);c.textAlign='right';c.fillText('JUAREZ',w-24,130);c.fillText('CHIS.',w-34,156)});
-  const px=-4.6,pz=21.2;S.push([new THREE.BoxGeometry(1,1,1),0xc4302b,px,.55,pz,0,0,0,2.6,1.1,.35],[new THREE.BoxGeometry(1,1,1),0xc4302b,px,1.75,pz,0,0,0,2.7,1.5,.3],[new THREE.BoxGeometry(1,1,1),0xc4302b,px+1.45,1.6,pz,0,0,0,.35,3.2,.38]);
+  // entrada: la barda blanca de tubo dobla hacia adentro hasta el portón; la placa y su jardinera con palma van a la DERECHA
+  const px=4.3,pz=15.3;S.push([new THREE.BoxGeometry(1,1,1),0xc4302b,px,.55,pz,0,0,0,2.6,1.1,.35],[new THREE.BoxGeometry(1,1,1),0xc4302b,px,1.75,pz,0,0,0,2.7,1.5,.3],[new THREE.BoxGeometry(1,1,1),0xc4302b,px+1.45,1.6,pz,0,0,0,.35,3.2,.38]);
   const pm=mesh(new THREE.PlaneGeometry(2.4,1.3),new THREE.MeshLambertMaterial({map:pl}),px,1.75,pz+.16,false);g.add(pm);
-  S.push([new THREE.BoxGeometry(1,1,1),0xd9d4c8,px+1,.18,pz+1.6,0,0,0,4,.36,2],[new THREE.BoxGeometry(1,1,1),0x5d9a45,px+1,.37,pz+1.6,0,0,0,3.7,.04,1.7],[GG.cyl,0x8a7a62,px+1.6,2.3,pz+1.6,0,0,0,.16,4.2,.16]);
-  for(let k=0;k<8;k++){const a=k*Math.PI/4;S.push([GG.sph,0x3f8a3a,px+1.6+Math.sin(a)*1,4.4,pz+1.6+Math.cos(a)*1,0,a,0,1.2,.12,.35])}
-  for(let k=0;k<12;k++)S.push([new THREE.BoxGeometry(1,1,1),0x141414,-6.1+Math.sin(.9)*k*.25,1.1,19+Math.cos(.9)*k*.25,0,0,0,.04,2,.04]);S.push([new THREE.BoxGeometry(1,1,1),0x141414,-6.1+Math.sin(.9)*1.4,2.05,19+Math.cos(.9)*1.4,0,.9-Math.PI/2,0,2.9,.06,.06]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xd9d4c8,px+1.3,.18,pz+2.3,0,-.12,0,4.6,.36,2.3],[new THREE.BoxGeometry(1,1,1),0x5d9a45,px+1.3,.37,pz+2.3,0,-.12,0,4.3,.04,2]);
+  const palm=(x,z,h)=>{for(let k=0;k<7;k++)S.push([GG.cyl,k%2?0x8a7a62:0x9a8a70,x+Math.sin(k*.4)*.08,(k+.5)*h/7,z,0,0,0,.17-k*.01,h/7+.02,.17-k*.01]);for(let k=0;k<9;k++){const a=k*Math.PI*2/9;S.push([GG.sph,0x3f8a3a,x+Math.sin(a)*1.05,h+.05-((k%2)*.25),z+Math.cos(a)*1.05,-.35*Math.cos(a),a,0,1.35,.12,.38])}S.push([GG.sph,0x6b8a2a,x,h-.15,z,0,0,0,.28,.28,.28])};
+  palm(px+.5,pz-.7,5.2);palm(px+5.2,pz+1.2,4.6);palm(-10.5,16.5,4.4);
+  const wf=(x0,z0,x1,z1)=>{const L=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0)-Math.PI/2,cx=(x0+x1)/2,cz=(z0+z1)/2;
+    S.push([new THREE.BoxGeometry(1,1,1),0xf6f6f2,cx,.3,cz,0,a,0,L,.6,.3],[new THREE.BoxGeometry(1,1,1),0xf6f6f2,cx,1.55,cz,0,a,0,L,.09,.09],[new THREE.BoxGeometry(1,1,1),0xf6f6f2,cx,1.05,cz,0,a,0,L,.06,.06]);
+    const n=Math.max(1,Math.round(L/2.4));for(let k=0;k<=n;k++)S.push([new THREE.BoxGeometry(1,1,1),0xf6f6f2,x0+(x1-x0)*k/n,.95,z0+(z1-z0)*k/n,0,a,0,.14,1.3,.14]);
+    const q=W(cx,cz);addRect(q[0],q[1],th+a,L,.35,1.6)};
+  wf(-27,19,-9,19);wf(-9,19,-5.4,14.6);wf(px+1.7,pz-.2,9,19);wf(9,19,27,19);
+  // portón de fierro negro abierto hacia adentro
+  for(let k=0;k<14;k++)S.push([new THREE.BoxGeometry(1,1,1),0x141414,-5.2+Math.sin(2.5)*k*.22,1.05,14.6+Math.cos(2.5)*k*.22,0,0,0,.04,2.1,.04]);
+  for(const y of[.15,1.1,2.05])S.push([new THREE.BoxGeometry(1,1,1),0x141414,-5.2+Math.sin(2.5)*1.45,y,14.6+Math.cos(2.5)*1.45,0,2.5-Math.PI/2,0,3,.06,.06]);
+  S.push([new THREE.BoxGeometry(1,1,1),0x141414,-5.3,1.2,14.6,0,0,0,.16,2.4,.16]);
   // banqueta de adoquín rosa frente a la ganadera
   S.push([new THREE.BoxGeometry(1,1,1),0xc9a49a,0,.06,22.3,0,0,0,56,.12,2.6]);
   g.add(mesh(mergeParts(S),VCM,0,0,0));bakeGroup(g,null);
   for(const[x,z,w,d]of[[20,15.3,12,4.6],[-1,-12.5,6,5]])for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const q=W(x+a*w/2,z+b*d/2);addCircle(q[0],q[1],.3,3.5)}
-  {const q=W(px,pz);addRect(q[0],q[1],th,2.8,.5,3)}const q=W(px,pz);addLabel('Placa de la Ganadera',q[0],3.8,q[1],'place',40)}
+  {const q=W(px,pz);addRect(q[0],q[1],th,2.8,.5,3)}for(const[x,z]of[[px+.5,pz-.7],[px+5.2,pz+1.2],[-10.5,16.5]]){const q=W(x,z);addCircle(q[0],q[1],.3,4)}const q=W(px,pz);addLabel('Placa de la Ganadera',q[0],3.8,q[1],'place',40)}
 // --- Asociación Ganadera Local de Juárez: su lugar real es del lado norte de Reforma, con la entrada en 17.604242,-93.187362
 function ganMove(){const Z=[-.498,.867],c=[616,365.8],front=[604.5,385.7];D.ganadera={c,front,th:Math.atan2(Z[0],Z[1]),u:[Z[1],-Z[0]]};
   const X=[Z[1],-Z[0]],inLot=(x,z,m)=>{const dx=x-c[0],dz=z-c[1],lx=dx*X[0]+dz*X[1],lz=dx*Z[0]+dz*Z[1];return Math.abs(lx)<27+m&&lz>-19-m&&lz<19+m};
@@ -1672,6 +1682,44 @@ function ganMove(){const Z=[-.498,.867],c=[616,365.8],front=[604.5,385.7];D.gana
   D.roads=D.roads.filter(r=>{const p=pairs(r.p);return!(r.t==='v'&&p.some(q=>inLot(q[0],q[1],0)))});
   // la cabalgata y la carrera salen ahora de la nueva entrada: tramo por Reforma hasta donde empezaba la ruta
   const R=D.route,go=[front[0],front[1],596,381,515.1,342.1];D.route=go.concat(R,[515.1,342.1,596,381,front[0],front[1]])}
+// --- Servicios Agropecuarios El Ganadero: enfrente de la entrada de la Ganadera, del otro lado de Reforma
+const AGRO=(()=>{const P=[586.9,405.8],b=[-.501,.865],C=[P[0]+b[0]*5.5,P[1]+b[1]*5.5];return{C,th:Math.atan2(-b[0],-b[1]),W:16,Dp:10}})();
+function agroW(lx,lz){const c=Math.cos(AGRO.th),s=Math.sin(AGRO.th);return[AGRO.C[0]+lx*c+lz*s,AGRO.C[1]-lx*s+lz*c]}
+function agroClear(){const c=Math.cos(AGRO.th),s=Math.sin(AGRO.th),h=D.houses,o=[];for(let i=0;i<h.length;i+=8){const dx=h[i]-AGRO.C[0],dz=h[i+1]-AGRO.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;if(!(Math.abs(lx)<AGRO.W/2+5&&Math.abs(lz)<AGRO.Dp/2+4))for(let k=0;k<8;k++)o.push(h[i+k])}D.houses=o;
+  const T=D.trees,t=[];for(let i=0;i<T.length;i+=3){const dx=T[i]-AGRO.C[0],dz=T[i+1]-AGRO.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;if(!(Math.abs(lx)<AGRO.W/2+3&&Math.abs(lz)<AGRO.Dp/2+5))t.push(T[i],T[i+1],T[i+2])}D.trees=t}
+function buildAgro(){const{W,Dp}=AGRO,g=new THREE.Group();g.position.set(AGRO.C[0],0,AGRO.C[1]);g.rotation.y=AGRO.th;scene.add(g);const k=40,RD='#c9342b',BL='#1f4f9a';
+  // parte blanca de la izquierda (6.5 m): reja/portón, ventana oscura y zoclo azul
+  const wt=ctex(6.5*k,4.6*k,(c,w,h)=>{c.fillStyle='#f3f2ee';c.fillRect(0,0,w,h);c.fillStyle='#3a4248';c.fillRect(20,62,90,104);c.fillStyle='#53606a';for(let x=24;x<108;x+=8)c.fillRect(x,66,4,96);
+    c.fillStyle='#2b3238';c.fillRect(150,70,60,60);c.fillStyle='#8a9aa4';c.fillRect(214,110,30,74);c.fillStyle=BL;c.fillRect(0,h-22,w,22);c.fillStyle='#e9e6dd';c.fillRect(0,40,w,6)});
+  g.add(mesh(new THREE.BoxGeometry(6.5,4.6,Dp),[M(0xf3f2ee),M(0xf3f2ee),M(0xd2cfc6),M(0xf3f2ee),new THREE.MeshLambertMaterial({map:wt}),M(0xf3f2ee)],-W/2+3.25,2.3,0));
+  // la tienda: marco rojo, letrero blanco con letras azules, franja roja "TODO PARA EL AMIGO GANADERO", bodega abierta con costales
+  const st=ctex(9.5*k,5.6*k,(c,w,h)=>{c.fillStyle=RD;c.fillRect(0,0,w,h);c.fillStyle='#f6f6f2';c.fillRect(6,6,w-12,74);
+    c.fillStyle='#3d8a3a';c.beginPath();c.arc(36,34,20,0,7);c.fill();c.fillStyle='#6b4423';c.fillRect(33,44,6,24);
+    c.fillStyle=BL;c.textAlign='center';c.font='900 25px Arial';c.fillText('SERVICIOS AGROPECUARIOS',w/2+18,36,w-90);c.font='900 30px Arial';c.fillText('EL GANADERO',w/2+18,70,w-120);
+    c.fillStyle='#ffffff';c.font='800 15px Arial';c.fillText('TODO PARA EL AMIGO GANADERO',w/2,98,w-40);
+    c.fillStyle='#24201d';c.fillRect(20,112,w-90,h-118);c.fillStyle='#4a4038';c.fillRect(20,h-34,w-90,28);
+    for(let q=0;q<9;q++){c.fillStyle=q%2?'#e8dcbc':'#d9c79a';c.fillRect(120+(q%3)*30,h-70+Math.floor(q/3)*0,28,30-Math.floor(q/3)*0);}for(let q=0;q<6;q++){c.fillStyle=q%2?'#e8dcbc':'#d9c79a';c.fillRect(126+(q%3)*30,h-96,26,26)}
+    c.fillStyle='#e9e3d6';c.fillRect(210,124,36,h-160);c.fillStyle='#7d746a';for(let r=0;r<5;r++)c.fillRect(30,126+r*24,70,3);const cs=['#e94b3c','#2f78c9','#3a9a4a','#f2c12e'];for(let r=0;r<5;r++)for(let q=0;q<8;q++){c.fillStyle=cs[(q+r)%4];c.fillRect(32+q*8.6,113+r*24,6,12)}
+    c.fillStyle='#f6f6f2';c.fillRect(w-66,118,40,74);c.fillStyle=RD;c.font='800 9px Arial';c.fillText('MEDICINA',w-46,132);c.fillText('VETERINARIA',w-46,144)});
+  g.add(mesh(new THREE.BoxGeometry(9.5,5.6,Dp),[M(0xc9342b),M(0xc9342b),M(0xd2cfc6),M(0xc9342b),new THREE.MeshLambertMaterial({map:st}),M(0xc9342b)],W/2-4.75,2.8,0));
+  const S=[];S.push([new THREE.BoxGeometry(1,1,1),0xd2cfc6,0,.06,Dp/2+1.8,0,0,0,W+4,.12,3.6],[new THREE.BoxGeometry(1,1,1),0xc9a49a,0,.08,Dp/2+4,0,0,0,W+8,.14,1.4]);
+  // muro rojo con pilar a la derecha y seto
+  S.push([new THREE.BoxGeometry(1,1,1),0xc9342b,W/2+.4,1.6,Dp/2-1,0,0,0,.6,3.2,2],[new THREE.BoxGeometry(1,1,1),0xc9342b,W/2+.4,.9,-1,0,0,0,.4,1.8,Dp-2],[GG.sph,0x3f7a35,W/2-.6,1,Dp/2+1,0,0,0,1.1,1.1,1]);
+  // costales y tarimas en la entrada
+  for(let q=0;q<8;q++)S.push([new THREE.BoxGeometry(1,1,1),q%2?0xe8dcbc:0xd9c79a,2.2+(q%4)*.62,.3+Math.floor(q/4)*.34,Dp/2+.6,0,(q%3)*.1,0,.58,.32,.9]);S.push([new THREE.BoxGeometry(1,1,1),0x9a7a4a,3.1,.07,Dp/2+.6,0,0,0,2.6,.14,1.2]);
+  // barda blanca a la izquierda (sin anuncios)
+  S.push([new THREE.BoxGeometry(1,1,1),0xf4f3ef,-W/2-3.6,1.5,Dp/2-1,0,0,0,7,3,.3],[new THREE.BoxGeometry(1,1,1),0xb9472e,-W/2-3.6,3.05,Dp/2-1.4,0,0,0,7.2,.12,1.2]);
+  S.push([GG.cyl,0x8a8478,W/2+1.4,4.6,Dp/2+3,0,0,0,.15,9.2,.15]);
+  g.add(mesh(mergeParts(S),VCM,0,0,0));
+  const pk=makeTruck(0xc8322a);pk.position.set(-.8,0,Dp/2+3.2);pk.rotation.y=Math.PI/2+.05;g.add(pk);const car=makeCarNPC(0xc8322a,false);car.position.set(5.6,0,Dp/2+2.6);car.rotation.y=Math.PI;g.add(car);
+  for(const[x,c]of[[-6.4,0x2f3fc4],[-4.4,0xc0392b],[-3,0x2b2b2b]]){const m=makeMoto(c);m.position.set(x,0,Dp/2+1.2);m.rotation.y=Math.PI*.95;g.add(m)}
+  bakeGroup(g,null);
+  const v=randVillager('man');const p=agroW(3.6,Dp/2+1.2);v.position.set(p[0],0,p[1]);v.rotation.y=AGRO.th;scene.add(v);AGRO.vend={g:v,cd:2,r0:AGRO.th};
+  addRect(AGRO.C[0],AGRO.C[1],AGRO.th,W,Dp,6);for(const[x,z,w,d,r]of[[-.8,Dp/2+3.2,5.2,2.2,0],[5.6,Dp/2+2.6,1.8,4.3,0]]){const q=agroW(x,z);addRect(q[0],q[1],AGRO.th+(r||0),w,d,2)}
+  const l=agroW(W/2-4.75,Dp/2);addLabel('Servicios Agropecuarios El Ganadero',l[0],7,l[1],'place',100)}
+const AGRO_LINES=['¡Todo para el amigo ganadero, pásele!','¿Alimento pa’ sus vacas, patrón?','Hay vacunas y vitaminas pa’l ganado.','¿Le llevo un bulto de sal mineral?','¡Alambre, grapas y machetes, tenemos!'];
+function agroFrame(dt){const t=AGRO.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
+  animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(AGRO_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -1725,7 +1773,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
+function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();agroClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]]))&&!pip(T[i],T[i+1],GLO.plaza))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -1865,7 +1913,7 @@ function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear()
   // Asociación Ganadera Local (punto de reunión)
   {const W=GAN.W,th=GAN.th,F=(a,b,c2,d)=>{const p1=W(a,b),p2=W(c2,d);fence(p1[0],p1[1],p2[0],p2[1])};
     polyMesh([W(-27,-19),W(27,-19),W(27,19),W(-27,19)],0xb59a6e,.03);
-    F(-27,-19,27,-19);F(-27,-19,-27,19);F(27,-19,27,19);F(-27,19,-6,19);F(6,19,27,19);
+    F(-27,-19,27,-19);F(-27,-19,-27,19);F(27,-19,27,19);
     const [ox,oz]=W(-14,8);const off=new THREE.Group();off.position.set(ox,0,oz);off.rotation.y=th;
     off.add(mesh(new THREE.BoxGeometry(16,4.6,9),M(0xf3e6c8),0,2.3,0),mesh(new THREE.BoxGeometry(16.6,.4,9.6),M(0xa8362c),0,4.8,0),mesh(new THREE.BoxGeometry(1.6,2.5,.1),M(0x6b4528),0,1.25,4.52));
     for(const wx of[-5.5,5.5])off.add(mesh(new THREE.BoxGeometry(2.2,1.3,.1),M(0x2b3a40),wx,2.4,4.52,false));
@@ -2627,7 +2675,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();buildAgro();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
@@ -2836,7 +2884,7 @@ window.JUAR_DIAG=()=>({AU:AU.on,ctx:AU.ctx&&AU.ctx.state,vozAny:VOZ.any&&VOZ.any
   mode:P.mode,inside:!!INSIDE,playing,night:+nightF.toFixed(2),crowd:crowd&&{N:crowd.N,running:crowd.running,moving:crowd.moving,wait:crowd.wait,s0:+crowd.s0.toFixed(1),x0:+crowd.xs[0].toFixed(1),z0:+crowd.zs[0].toFixed(1),dist:Math.round(Math.hypot(actor().x-crowd.xs[0],actor().z-crowd.zs[0])),vis:crowd.parts[0].m.visible},
   amb:{w:AMB.w.filter(e=>e.g.visible).length,r:AMB.r.filter(e=>e.g.visible).length,bump:+AMB.bump.toFixed(2),qcd:+AMB.qcd.toFixed(1)},mp:{status:MP.status,cab:MP.cab,peers:MP.peers.size}});
 window.JUAR_VOZ=(t)=>speakLine(t||'¡Quítate, zorimbo!',{},1,'prio');
-function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);sanFrame(dt);tlaFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
+function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);sanFrame(dt);tlaFrame(dt);agroFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
   // si alguien se te atraviesa y no te deja pasar, tu vaquero(a) le reclama
   const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:P.mode==='truck'?T.pos:null;AMB.qcd-=dt;
   if(me&&out&&playing){const rr=P.mode==='horse'?1.3:P.mode==='truck'?2.2:.75;let hit=null;
