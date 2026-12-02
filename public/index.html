@@ -1869,6 +1869,24 @@ function buildGueros(){const{W,Dp}=GUE,g=new THREE.Group();g.position.set(GUE.C[
 const GUE_LINES=['¡Pásele, en Los Güeros hay de todo!','¿Su refresco bien frío, patrón?','¡Hay hielo, carbón y tortillas!','¿Le fío? Nomás hoy, ¿eh?','¿Unas papitas pa’l camino?'];
 function gueFrame(dt){const t=GUE.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
   animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(GUE_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
+// camellón central del boulevard (Reforma): guarnición, pasto, arbolitos podados y lámparas amarillas de dos brazos
+function buildCamellon(isRef){const R=roadSegs.filter(isRef),O=roadSegs.filter(sg=>!isRef(sg)),near=(x,z,arr,skip)=>{let best=null;for(const sg of arr){if(sg===skip)continue;const ex=sg.bx-sg.ax,ez=sg.bz-sg.az,L2=ex*ex+ez*ez,t=L2?clamp(((x-sg.ax)*ex+(z-sg.az)*ez)/L2,0,1):0,qx=sg.ax+ex*t,qz=sg.az+ez*t,d=Math.hypot(x-qx,z-qz);if(!best||d<best.d)best={d,qx,qz,sg}}return best};
+  const pts=[],hash=new Map(),key=(x,z)=>Math.round(x/2)+','+Math.round(z/2);
+  for(const sg of R){const L=Math.hypot(sg.bx-sg.ax,sg.bz-sg.az),ux=(sg.bx-sg.ax)/L,uz=(sg.bz-sg.az)/L;
+    for(let d=0;d<=L;d+=3){const x=sg.ax+ux*d,z=sg.az+uz*d;let b=null;for(const o of R){if(o===sg)continue;const ox=o.bx-o.ax,oz=o.bz-o.az,oL=Math.hypot(ox,oz);if(Math.abs((ox*ux+oz*uz)/oL)<.95)continue;const ex=ox,ez=oz,L2=oL*oL,t=clamp(((x-o.ax)*ex+(z-o.az)*ez)/L2,0,1),qx=o.ax+ex*t,qz=o.az+ez*t,dd=Math.hypot(x-qx,z-qz);if(dd>3&&(!b||dd<b.d))b={d:dd,qx,qz}}
+      if(!b||b.d<7||b.d>16)continue;const mx=(x+b.qx)/2,mz=(z+b.qz)/2,k=key(mx,mz);if(hash.has(k))continue;const oo=near(mx,mz,O);if(oo&&oo.d<oo.sg.w/2+2.5)continue;
+      hash.set(k,1);pts.push({x:mx,z:mz,w:Math.max(1.4,b.d-8.6),ux,uz})}}
+  if(!pts.length)return;const S=[],LAMP=[];let tc=0;
+  for(const p of pts){const a=Math.atan2(p.ux,p.uz);S.push([new THREE.BoxGeometry(1,1,1),0x5d9a45,p.x,.17,p.z,0,a,0,p.w-.2,.06,3.1]);
+    for(const sd of[-1,1])S.push([new THREE.BoxGeometry(1,1,1),0xe2c45a,p.x+(-p.uz)*sd*(p.w/2-.06),.12,p.z+p.ux*sd*(p.w/2-.06),0,a,0,.14,.24,3.1]);
+    tc++;if(tc%3===1){S.push([GG.cyl,0x6b4f35,p.x,.9,p.z,0,0,0,.09,1.6,.09],[GG.sph,0x3f8a34,p.x,2.3,p.z,0,0,0,.95,1.05,.95],[GG.sph,0x4a9a3c,p.x+.2,2.9,p.z+.1,0,0,0,.7,.6,.7],[GG.sph,0x3a7d30,p.x-.3,1.8,p.z-.2,0,0,0,.6,.5,.6])}
+    if(tc%10===5){S.push([GG.cyl,0xe0b12a,p.x,4.6,p.z,0,0,0,.11,9.2,.11],[GG.sph,0xe0b12a,p.x,9.15,p.z,0,0,0,.13,.13,.13]);for(const sd of[-1,1]){const nx=-p.uz*sd,nz=p.ux*sd;LAMP.push(p.x+nx*1.65,p.z+nz*1.65,Math.atan2(nx,nz),p.x,p.z)}}}
+  // brazos abiertos en la cima, uno hacia cada carril, con su cabeza de lámpara
+  const tilt=Math.atan2(1.65,.55),aL=Math.hypot(1.65,.55);
+  for(let k=0;k<LAMP.length;k+=5){const x=LAMP[k],z=LAMP[k+1],a=LAMP[k+2],px=LAMP[k+3],pz=LAMP[k+4];S.push([GG.cyl,0xe0b12a,(px+x)/2,9.15+.275,(pz+z)/2,0,a+Math.PI/2,tilt,.05,aL,.05],[new THREE.BoxGeometry(1,1,1),0x6a6e74,x,9.75,z,0,a,0,.34,.14,.62])}
+  scene.add(mesh(mergeParts(S),VCM,0,0,0,false));
+  const bl=inst(new THREE.BoxGeometry(.28,.05,.52),NL.bulb,LAMP.length/5,false);bl.material=NL.bulbI||bl.material;const dm=new THREE.Object3D();for(let k=0;k<LAMP.length;k+=5){dm.position.set(LAMP[k],9.66,LAMP[k+1]);dm.rotation.set(0,LAMP[k+2],0);dm.updateMatrix();bl.setMatrixAt(k/5,dm.matrix)}
+  for(let k=0;k<pts.length;k+=1){const p=pts[k];if(k%3===0)addCircle(p.x,p.z,.3,3)}}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -2019,12 +2037,13 @@ function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear()
   NL.bulb=new THREE.MeshBasicMaterial({color:0x77736a});
   buildParque();
   NL.plaza=[new THREE.PointLight(0xffd08a,0,42),new THREE.PointLight(0xffd08a,0,30)];NL.plaza[0].position.set(px,4.6,pz);NL.plaza[1].position.set(px+8,3.8,pz+10);scene.add(...NL.plaza);
-  {const lamps=[];for(const sg of roadSegs){if(!'sur'.includes(sg.t))continue;const mx=(sg.ax+sg.bx)/2,mz=(sg.az+sg.bz)/2;if(Math.hypot(mx-100,mz-250)>700)continue;
+  const isRef=sg=>sg.t==='s'&&D.names[sg.n]&&D.names[sg.n].startsWith('Reforma');
+  {const lamps=[];for(const sg of roadSegs){if(!'sur'.includes(sg.t)||isRef(sg))continue;const mx=(sg.ax+sg.bx)/2,mz=(sg.az+sg.bz)/2;if(Math.hypot(mx-100,mz-250)>700)continue;
       const L=Math.hypot(sg.bx-sg.ax,sg.bz-sg.az),ux=(sg.bx-sg.ax)/L,uz=(sg.bz-sg.az)/L,off=sg.w/2+.5;
       for(let d=12;d<L-6;d+=46){const sd=(Math.floor(d/46)%2)?1:-1,x=sg.ax+ux*d-uz*off*sd,z=sg.az+uz*d+ux*off*sd;if(blocked(x,z))continue;lamps.push(x,z)}}
     const n2=lamps.length/2,poles=inst(new THREE.CylinderGeometry(.06,.08,5.2,5).translate(0,2.6,0),M(0x5a5a5a),n2),bl=inst(new THREE.SphereGeometry(.22,8,6),NL.bulb,n2,false);
     for(let k=0;k<n2;k++){dummy.position.set(lamps[k*2],0,lamps[k*2+1]);dummy.rotation.set(0,0,0);dummy.scale.set(1,1,1);dummy.updateMatrix();poles.setMatrixAt(k,dummy.matrix);dummy.position.y=5.25;dummy.updateMatrix();bl.setMatrixAt(k,dummy.matrix)}
-    NL.bulbI=bl.material}
+    NL.bulbI=bl.material;buildCamellon(isRef)}
   {const sg=new THREE.BufferGeometry(),sp=new Float32Array(900*3);for(let k=0;k<900;k++){const a=rnd()*Math.PI*2,e=Math.asin(.05+rnd()*.95),r=2500;sp.set([Math.cos(a)*Math.cos(e)*r,Math.sin(e)*r,Math.sin(a)*Math.cos(e)*r],k*3)}
     sg.setAttribute('position',new THREE.BufferAttribute(sp,3));NL.stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0xffffff,size:2,sizeAttenuation:false,transparent:true,opacity:0,fog:false,depthWrite:false}));NL.stars.frustumCulled=false;scene.add(NL.stars)}
   for(const[i,x,z]of D.labels)addLabel(D.names[i],x,3.3,z,'street',110);
