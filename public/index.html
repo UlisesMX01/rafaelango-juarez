@@ -2103,6 +2103,63 @@ function buildBurbuja(){const{W,Dp}=BUR,g=new THREE.Group();g.position.set(BUR.C
 const BUR_LINES=['¿Se la lavo, jefe? Queda rechinando de limpia.','¡Lavado de cuatrimotos, camionetas y motos!','¿Con encerado o nomás la lavadita?','Ahorita le toca, nomás termino esta.','¿Le aspiro por dentro también?'];
 function burFrame(dt){const t=BUR.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
   animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(BUR_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
+// --- Edificio de 2 plantas en la Calle Olimpiada del 68 (frente a la glorieta): frutería "Don Tomatón", "Celulares" y farmacia
+const TOM={C:[53.3,-34.35],th:Math.atan2(-.978,-.208),W:18,Dp:10,H:7.4,vend:null};
+function tomW(lx,lz){const c=Math.cos(TOM.th),s=Math.sin(TOM.th);return[TOM.C[0]+lx*c+lz*s,TOM.C[1]-lx*s+lz*c]}
+function tomClear(){const c=Math.cos(TOM.th),s=Math.sin(TOM.th),inL=(x,z,m)=>{const dx=x-TOM.C[0],dz=z-TOM.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;return lx>-TOM.W/2-m&&lx<TOM.W/2+6.5+m&&Math.abs(lz)<TOM.Dp/2+1.5+m};
+  {const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(!inL(h[i],h[i+1],4))for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!inL(T[i],T[i+1],1))o.push(T[i],T[i+1],T[i+2]);D.trees=o}}
+function buildTomaton(){const{W,Dp,H}=TOM,g=new THREE.Group();g.position.set(TOM.C[0],0,TOM.C[1]);g.rotation.y=TOM.th;scene.add(g);const k=32,S=[];
+  const tomato=(c,x,y,r)=>{c.fillStyle='#e23a2a';c.beginPath();c.ellipse(x,y,r*1.1,r,0,0,7);c.fill();c.fillStyle='#ff7a6a';c.beginPath();c.ellipse(x-r*.4,y-r*.35,r*.25,r*.15,-.5,0,7);c.fill();
+    c.fillStyle='#2e8a3a';for(let i=0;i<5;i++){const a=i*Math.PI*2/5-Math.PI/2;c.beginPath();c.moveTo(x,y-r*.9);c.lineTo(x+Math.cos(a)*r*.5,y-r*.9+Math.sin(a)*r*.3);c.lineTo(x+Math.cos(a+.4)*r*.15,y-r*.9+Math.sin(a+.4)*r*.1);c.fill()}
+    c.fillStyle='#1a1a1a';c.beginPath();c.arc(x-r*.35,y-r*.1,r*.1,0,7);c.arc(x+r*.35,y-r*.1,r*.1,0,7);c.fill();c.strokeStyle='#1a1a1a';c.lineWidth=r*.09;c.beginPath();c.arc(x,y+r*.15,r*.45,.2,Math.PI-.2);c.stroke()};
+  const fr=ctex(W*k,H*k,(c,w,h)=>{const m=v=>v*k;
+    // planta alta: ladrillo rojo con ventanales oscuros y pretil de concreto gris manchado
+    c.fillStyle='#a5482f';c.fillRect(0,m(1.2),w,m(2.6));c.strokeStyle='rgba(80,30,20,.45)';c.lineWidth=1;for(let y=m(1.2);y<m(3.8);y+=5){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();for(let x=((y/5)%2)*8;x<w;x+=16){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+5);c.stroke()}}
+    for(const x of[3.3,8.5,13.7]){c.fillStyle='#d9d9d4';c.fillRect(m(x),m(1.4),m(3),m(2.2));c.fillStyle='#4a5258';c.fillRect(m(x)+3,m(1.4)+3,m(1.45)-4,m(2.2)-6);c.fillRect(m(x+1.55),m(1.4)+3,m(1.45)-4,m(2.2)-6);c.fillStyle='rgba(255,255,255,.2)';c.fillRect(m(x)+6,m(1.5),m(.5),m(2))}
+    c.fillStyle='#8f918c';c.fillRect(0,0,w,m(1.2));c.fillStyle='rgba(40,40,30,.25)';for(let q=0;q<26;q++)c.fillRect(Math.random()*w,m(.5),6+Math.random()*10,m(.7));
+    // franja de letreros
+    const y0=m(3.8);c.fillStyle='#f4f4f0';c.fillRect(0,y0,w,m(1.25));
+    c.textAlign='center';c.textBaseline='middle';c.fillStyle='#1e8a3a';c.font=`900 ${m(.85)}px Arial Black, Arial`;c.fillText('DON',m(2.6),y0+m(.48));tomato(c,m(4.9),y0+m(.5),m(.42));c.fillStyle='#d8302a';c.font=`900 ${m(.42)}px Arial Black, Arial`;c.fillText('TOMATÓN',m(4.2),y0+m(1.02),m(4.6));
+    c.fillStyle='#d8302a';c.beginPath();c.moveTo(m(6.4),y0+m(1.25));c.lineTo(m(7),y0);c.lineTo(m(9.2),y0);c.lineTo(m(9.2),y0+m(1.25));c.fill();c.fillStyle='#fff';c.font=`900 ${m(.3)}px Arial`;c.fillText('¡MÁS FRESCO,',m(8.1),y0+m(.4));c.fillText('MÁS BARATÓN!',m(8.1),y0+m(.8));
+    c.fillStyle='#2e8a5a';c.fillRect(m(9.4),y0+m(.1),m(4.6),m(1));c.fillStyle='#fff';c.font=`italic 900 ${m(.55)}px Arial`;c.fillText('Celulares',m(11.7),y0+m(.5));c.font=`700 ${m(.2)}px Arial`;c.fillText('recargas · accesorios · reparación',m(11.7),y0+m(.88),m(4.4));
+    c.fillStyle='#e9ece9';c.fillRect(m(14.2),y0+m(.15),m(3.6),m(.95));c.fillStyle='#2e9a4a';c.fillRect(m(14.5),y0+m(.35),m(.2),m(.55));c.fillRect(m(14.33),y0+m(.52),m(.55),m(.2));c.fillStyle='#2a5a8a';c.font=`900 ${m(.42)}px Arial`;c.fillText('FARMACIA',m(16.3),y0+m(.62),m(2.6));
+    // planta baja
+    const y1=m(5.05);c.fillStyle='#e9e6dd';c.fillRect(0,y1,w,h-y1);c.fillStyle='#2a2622';c.fillRect(m(.4),y1+m(.3),m(8.8),h-y1-m(.3));
+    const fr2=['#e94b3c','#f28b30','#f2c12e','#7fbf5a','#3a9a4a','#c0392b'];for(let r=0;r<4;r++)for(let q=0;q<30;q++){c.fillStyle=fr2[(q*3+r)%6];c.beginPath();c.arc(m(.6)+q*m(.28),y1+m(.7)+r*m(.45),m(.1),0,7);c.fill()}
+    c.fillStyle='#c9c6bd';c.fillRect(m(9.3),y1,m(.3),h-y1);c.fillStyle='#d9d9d6';c.fillRect(m(9.6),y1+m(.15),m(4.3),m(.45));c.strokeStyle='#aaa';for(let q=0;q<5;q++){c.beginPath();c.moveTo(m(9.6),y1+m(.2)+q*m(.08));c.lineTo(m(13.9),y1+m(.2)+q*m(.08));c.stroke()}
+    c.fillStyle='#3a3f44';c.fillRect(m(9.8),y1+m(.65),m(3.9),h-y1-m(.65));c.fillStyle='#9ab8c4';c.fillRect(m(10),y1+m(.8),m(3.5),m(1.2));c.fillStyle='#2e8a5a';c.fillRect(m(9.6),h-m(.35),m(4.3),m(.35));
+    c.fillStyle='#f2f0ea';c.fillRect(m(14.2),y1+m(.3),m(3.6),h-y1-m(.3));c.fillStyle='#a8c6d4';c.fillRect(m(14.5),y1+m(.6),m(1.4),m(1.6));c.fillRect(m(16.1),y1+m(.6),m(1.4),m(1.6));c.fillStyle='#e9a8c0';c.fillRect(m(14.6),y1+m(.7),m(.5),m(.7));c.fillRect(m(16.8),y1+m(.7),m(.5),m(.7))});
+  const wm=M(0xe9e6dd);g.add(mesh(new THREE.BoxGeometry(W,H,Dp),[wm,wm,M(0x8f918c),wm,new THREE.MeshLambertMaterial({map:fr}),wm],0,H/2,0));
+  // toldos naranjas de la frutería con leyenda
+  const aw=ctex(256,64,(c,w,h)=>{c.fillStyle='#e0703a';c.fillRect(0,0,w,h);c.fillStyle='#fff';c.font='700 20px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('¡MÁS FRESCO, MÁS BARATÓN!',w/2,h/2+2,w-14)});
+  const am=new THREE.MeshLambertMaterial({map:aw,side:THREE.DoubleSide});for(const x of[-7,-2.6]){const a=mesh(new THREE.PlaneGeometry(4.3,1.15),am,x,2.05,Dp/2+.5,false);a.rotation.x=-.75;g.add(a)}
+  // huacales de verdura, costales de cebolla, carrito de aguas frescas, escalones de los locales
+  const cr=[0x2e7d4f,0x2e7d4f,0x3a6fb5];for(let q=0;q<10;q++){const x=-8.2+(q%5)*.9,z=Dp/2+.8+Math.floor(q/5)*.7;S.push([new THREE.BoxGeometry(1,1,1),cr[q%3],x,.32,z,0,0,0,.8,.6,.6],[GG.sphL,[0xe94b3c,0xf28b30,0x7fbf5a,0xf2c12e][q%4],x,.68,z,0,0,0,.35,.15,.25])}
+  for(let q=0;q<6;q++)S.push([GG.sph,q%2?0xf2ece0:0xb54a5a,-2.4+(q%3)*.5,.35+Math.floor(q/3)*.45,Dp/2+1.4,0,0,0,.3,.32,.28]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xf2f2ee,-5.6,1,Dp/2+2.4,0,0,0,1.8,.9,.9],[new THREE.BoxGeometry(1,1,1),0xd8302a,-5.6,1.85,Dp/2+2.4,0,0,0,1.9,.35,.06],[new THREE.BoxGeometry(1,1,1),0x9fd8f0,-5.6,1.65,Dp/2+2.4,0,0,0,1.6,.4,.7]);
+  for(const x of[-6.4,-4.8])S.push([GG.cyl,0x2a2a2a,x,.25,Dp/2+2.9,0,0,Math.PI/2,.22,.1,.22]);
+  for(let q=0;q<3;q++)S.push([new THREE.BoxGeometry(1,1,1),q%2?0xd9b830:0xcfcac0,4.4,.1+q*.18,Dp/2+.9-q*.28,0,0,0,9,.2,.5]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xcfcac0,0,.06,Dp/2+2,0,0,0,W+2,.12,4]);
+  // Tortillería La Fuente: localito de una planta pegado a la derecha, techo de lámina, mostrador con tortillas
+  {const T=new THREE.Group();T.position.set(W/2+3.1,0,-1.5);g.add(T);const tw=6,td=6.5,th2=3.6;
+    const tf=ctex(tw*32,th2*32,(c,w,h)=>{const m=v=>v*32;c.fillStyle='#f0d64a';c.fillRect(0,0,w,h);c.fillStyle='#3a3a3a';c.beginPath();c.arc(m(.9),m(.6),m(.32),0,7);c.fill();c.fillStyle='#c9b23a';for(let r=0;r<3;r++)for(let q=0;q<6;q++)c.fillRect(m(3)+q*m(.32),m(.3)+r*m(.22),m(.2),m(.14));
+      c.fillStyle='#f4f2ec';c.fillRect(m(.5),m(1.4),m(5),h-m(1.4));c.fillStyle='#2a2622';c.fillRect(m(.7),m(1.5),m(4.6),m(.9));c.fillStyle='#e8c87a';for(let q=0;q<6;q++){c.beginPath();c.ellipse(m(1.2)+q*m(.4),m(2.3),m(.16),m(.06),0,0,7);c.fill()}
+      c.fillStyle='#f0d64a';c.fillRect(m(.5),m(2.45),m(5),m(.75));c.fillStyle='#d8302a';c.fillRect(m(.6),m(2.5),m(.9),m(.65));c.fillStyle='#fff';c.font=`900 ${m(.22)}px Arial`;c.textAlign='center';c.fillText('MAÍZ',m(1.05),m(2.9));
+      c.fillStyle='#1e7a3a';c.font=`900 ${m(.4)}px Arial`;c.fillText('Tortillería La Fuente',m(3.5),m(2.95),m(3.8));c.fillStyle='#1e8a3a';c.fillRect(0,h-m(.4),w,m(.4))});
+    T.add(mesh(new THREE.BoxGeometry(tw,th2,td),[M(0xf0d64a),M(0xf0d64a),M(0x8f8a7c),M(0xf0d64a),new THREE.MeshLambertMaterial({map:tf}),M(0xf0d64a)],0,th2/2,0));
+    const lam=ctex(64,64,(c,w,h)=>{c.fillStyle='#a8a69c';c.fillRect(0,0,w,h);for(let x=0;x<w;x+=8){c.fillStyle='rgba(255,255,255,.25)';c.fillRect(x,0,3,h);c.fillStyle='rgba(0,0,0,.15)';c.fillRect(x+4,0,3,h)}c.fillStyle='rgba(120,70,30,.3)';c.fillRect(0,h*.6,w,h*.4)});lam.wrapS=lam.wrapT=THREE.RepeatWrapping;lam.repeat.set(6,1);
+    const rf=mesh(new THREE.BoxGeometry(tw+.6,.06,2.2),new THREE.MeshLambertMaterial({map:lam}),0,2.55,td/2+.9,false);rf.rotation.x=.28;T.add(rf);
+    const P=[[new THREE.BoxGeometry(1,1,1),0x2e8a3a,tw/2+.05,1.6,td/2+1.7,0,0,0,.14,3.2,.14],[new THREE.BoxGeometry(1,1,1),0x2e8a3a,-tw/2+.05,1.6,td/2+1.7,0,0,0,.14,3.2,.14],[new THREE.BoxGeometry(1,1,1),0xcfcac0,0,.06,td/2+1.2,0,0,0,tw,.12,2.4],
+      [new THREE.BoxGeometry(1,1,1),0xe9e9e6,-1.6,1.05,td/2+.25,0,0,0,1.6,.06,.5],[GG.cyl,0x9a9a9a,2,.5,td/2+.9,0,0,0,.35,.08,.35],[new THREE.BoxGeometry(1,1,1),0x2a2a2a,2,.25,td/2+.9,0,0,0,.4,.5,.3]];
+    for(let q=0;q<5;q++)P.push([GG.cyl,0xe8c87a,-2.2+q*.3,1.12,td/2+.25,0,0,0,.12,.02+q*.01,.12]);T.add(mesh(mergeParts(P),VCM,0,0,0))}
+  g.add(mesh(mergeParts(S),VCM,0,0,0));const mo=makeMoto(0x2b2b2b);mo.position.set(-9.6,0,Dp/2+1.6);mo.rotation.y=.4;g.add(mo);
+  bakeGroup(g,null);
+  const v=randVillager('fem');const p=tomW(-3.8,Dp/2+1.1);v.position.set(p[0],0,p[1]);v.rotation.y=TOM.th;scene.add(v);TOM.vend={g:v,cd:2,r0:TOM.th};
+  addRect(TOM.C[0],TOM.C[1],TOM.th,W,Dp,H);{const q=tomW(-5.6,Dp/2+2.4);addRect(q[0],q[1],TOM.th,1.9,1,1.5)}
+  {const q=tomW(W/2+3.1,-1.5);addRect(q[0],q[1],TOM.th,6,6.5,3.6);const ql=tomW(W/2+3.1,1.7);addLabel('Tortillería La Fuente',ql[0],4.6,ql[1],'place',70)}const l=tomW(-4.5,Dp/2);addLabel('Frutería Don Tomatón',l[0],H+1.2,l[1],'place',100);const l2=tomW(2.7,Dp/2);addLabel('Celulares',l2[0],H+.4,l2[1],'place',60)}
+const TOM_LINES=['¡Más fresco, más baratón, pásele!','El tomate a quince el kilo, marchante.','¿Le pongo su kilo de cebolla?','¡Hay plátano, piña y papaya bien dulce!','¿Unos limones pa’l pozol?'];
+function tomFrame(dt){const t=TOM.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
+  animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(TOM_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -2156,7 +2213,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();agroClear();gs2Clear();llaClear();gueClear();toqClear();hjzClear();cucClear();jaqClear();burClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
+function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();agroClear();gs2Clear();llaClear();gueClear();toqClear();hjzClear();cucClear();jaqClear();burClear();tomClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]]))&&!pip(T[i],T[i+1],GLO.plaza))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -3080,7 +3137,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();buildAgro();buildGas2();buildLlantera();buildGueros();buildToques();buildHotelJuarez();buildCucha();buildJaque();buildBurbuja();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();buildAgro();buildGas2();buildLlantera();buildGueros();buildToques();buildHotelJuarez();buildCucha();buildJaque();buildBurbuja();buildTomaton();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
@@ -3289,7 +3346,7 @@ window.JUAR_DIAG=()=>({AU:AU.on,ctx:AU.ctx&&AU.ctx.state,vozAny:VOZ.any&&VOZ.any
   mode:P.mode,inside:!!INSIDE,playing,night:+nightF.toFixed(2),crowd:crowd&&{N:crowd.N,running:crowd.running,moving:crowd.moving,wait:crowd.wait,s0:+crowd.s0.toFixed(1),x0:+crowd.xs[0].toFixed(1),z0:+crowd.zs[0].toFixed(1),dist:Math.round(Math.hypot(actor().x-crowd.xs[0],actor().z-crowd.zs[0])),vis:crowd.parts[0].m.visible},
   amb:{w:AMB.w.filter(e=>e.g.visible).length,r:AMB.r.filter(e=>e.g.visible).length,bump:+AMB.bump.toFixed(2),qcd:+AMB.qcd.toFixed(1)},mp:{status:MP.status,cab:MP.cab,peers:MP.peers.size}});
 window.JUAR_VOZ=(t)=>speakLine(t||'¡Quítate, zorimbo!',{},1,'prio');
-function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);sanFrame(dt);tlaFrame(dt);agroFrame(dt);gs2Frame(dt);llaFrame(dt);gueFrame(dt);toqFrame(dt);cucFrame(dt);jaqFrame(dt);burFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
+function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);sanFrame(dt);tlaFrame(dt);agroFrame(dt);gs2Frame(dt);llaFrame(dt);gueFrame(dt);toqFrame(dt);cucFrame(dt);jaqFrame(dt);burFrame(dt);tomFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
   // si alguien se te atraviesa y no te deja pasar, tu vaquero(a) le reclama
   const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:P.mode==='truck'?T.pos:null;AMB.qcd-=dt;
   if(me&&out&&playing){const rr=P.mode==='horse'?1.3:P.mode==='truck'?2.2:.75;let hit=null;
