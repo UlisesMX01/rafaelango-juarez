@@ -963,11 +963,14 @@ function makeRedila(color,cargo){const g=makeTruck(color),fe=M(Math.random()<.5?
   g.userData.cargo=cargo;bakeGroup(g,new Set(g.userData.wheels));return g}
 const TRAF={J:[43.7,-8.5],cd:0,honkCd:0};
 function trafRoutes(){const R=D.route,rp=[];for(let i=0;i<R.length;i+=2)rp.push([R[i],R[i+1]]);const iC=rp.findIndex(p=>Math.abs(p[0]-56.8)<.5&&Math.abs(p[1]-27.9)<.5);
-  const rd=k=>pairs(D.roads[k].p),rev=a=>a.slice().reverse(),cat=(...L)=>{const out=[];for(const a of L)for(const p of a){const q=out[out.length-1];if(!q||Math.hypot(q[0]-p[0],q[1]-p[1])>.5)out.push(p)}return out};
-  const ref=rd(85),r162=rd(162),r184=rd(184),r188=rd(188),r1=rd(1);
+  // cada tramo se voltea solo si hace falta, para que empiece donde terminó el anterior (antes había saltos en línea recta que atravesaban edificios)
+  const rd=k=>pairs(D.roads[k].p),rev=a=>a.slice().reverse(),cat=(...L)=>{const out=[];for(let a of L){const q=out[out.length-1];if(q&&a.length>1&&Math.hypot(a[a.length-1][0]-q[0],a[a.length-1][1]-q[1])<Math.hypot(a[0][0]-q[0],a[0][1]-q[1]))a=rev(a);for(const p of a){const q2=out[out.length-1];if(!q2||Math.hypot(q2[0]-p[0],q2[1]-p[1])>.5)out.push(p)}}return out};
+  const ref=rd(85),r162=rd(162),r184=rd(184),r188=rd(188);
   const toJ=rev(ref.slice(0,3));// de (56.8,27.9) a J
-  const ganaderaJ=cat(rp.slice(0,iC+1),toJ);
-  return[cat(ganaderaJ,r184),cat(ganaderaJ,r188),cat(r162,toJ,r188),cat(rev(ref),r184),cat(rev(r188),ref.slice(0,3),rev(r1)),cat(rev(r184),ref)]}
+  const r16=rd(16),onRoad=p=>trafNear(r16,p[0],p[1]).d<1.5;
+  let k0=0;while(k0<iC&&!onRoad(rp[k0]))k0++;// arrancan ya sobre Reforma, no adentro del corral de la Ganadera (le pegaban al poste del portón)
+  const ganaderaJ=cat(rp.slice(k0,iC+1),toJ);
+  return[cat(ganaderaJ,r184),cat(ganaderaJ,r188),cat(r162,toJ,r188),cat(rev(ref),r184),cat(r188,r184),cat(rev(r184),ref)]}
 function buildTrafico(){
   const cols=[0xd8d2c4,0x9a2a22,0x2d4f7a,0x3d6b3a,0xb9b3a6,0x6b5b4b,0xe8e3d6,0x8a8f96],cowC=[0,1,2,3,4,5],hC=[0x6b3d1f,0x2b1d14,0xd8c2a0,0x8a4a24];
   const routes=trafRoutes();let i=0;
@@ -986,10 +989,18 @@ function buildTrafico(){
 const TRAF_LINES=['¡Avánzale, pues!','¡Fíjate, zorimbo!','¡Pásate, pásate!','¡Ay mojo, qué tráfico!','¡Échale, que llevo ganado!','¡Ahí te va el ganado!','¡Ish careca, ni semáforo hay!','¡Muévele, que se me cansan las vacas!','¡Pásele usted primero!','¡Ya, ya, ahí voy!'];
 // Antes de avanzar: si hay otra camioneta muy cerca enfrente en el crucero, se frena, pita y el chofer grita
 function trafYield(t,dt,ux,uz){
+  t.ign=(t.ign||0)-dt;const a0=actor();
+  if(Math.abs(t.x-a0.x)+Math.abs(t.z-a0.z)<300){let k=t.shT<0?trafObst(t,ux,uz,t.shT-(t.sh||0)):trafObst(t,ux,uz);// nadie se le encima a la gente, a los jinetes ni a otro carro
+    if(k&&k!==3&&t.lnb&&!(t.shT<0)){const S=-2*t.lnb;if(!trafObst(t,ux,uz,S-(t.sh||0))){t.shT=S;t.shK=0;k=0}}// los rebasa por el carril de la izquierda si está libre
+    if(t.shT<0&&!k){if(!trafObst(t,ux,uz,-(t.sh||0)))t.shK=(t.shK||0)+dt;else t.shK=0;if(t.shK>1.2)t.shT=0}// y se regresa a su carril ya que los pasó
+    if(k){t.bw=(t.bw||0)+dt;if(k===3&&t.bw>6){t.ign=3;t.bw=0}else if(k!==3&&t.bw>14)trafTurn(t);// si de plano no se quitan, se da la vuelta
+      if(k!==3&&t.bw>1.2&&TRAF.honkCd<=0&&t.g.visible!==false){TRAF.honkCd=3+Math.random()*3;const pd=Math.hypot(a0.x-t.x,a0.z-t.z);if(pd<50){sfx('horn',.3*Math.max(.15,1-pd/50));if(TRAF.cd<=0&&pd<30){TRAF.cd=6;say(t.g,k===2?pick(['¡Ahí va la cabalgata, ni modo!','¡Pásele, compa, con su caballo!','¡Ay mojo, la cabalgata!']):pick(['¡Fíjese, pues!','¡Con permiso!','¡Ahí le va, joven!']),2.6)}}}
+      return true}}
+  t.bw=0;
   if(t.main){// calle principal: frenan por la gente que cruza y por el de enfrente
     const a2=actor();if(Math.hypot(t.x-a2.x,t.z-a2.z)>220){t.wait=0;return false}
     let blk=false;for(const c of CALLE.cross){if(!c.onRoad)continue;const dx=c.x-t.x,dz=c.z-t.z,d=Math.hypot(dx,dz);if(d<(t.rad||2)+4&&d>.1&&(dx*ux*t.dir+dz*uz*t.dir)/d>.55){blk=true;break}}
-    if(!blk)for(const o of trucks){if(o===t||!o.main||o.dir!==t.dir)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<(t.rad||2)+(o.rad||2)+1.8&&d>.1&&(dx*ux*t.dir+dz*uz*t.dir)/d>.8){blk=true;break}}
+    if(!blk)for(const o of trucks){if(o===t||!o.main||!o.ux||o.ux*ux+o.uz*uz<.5)continue;const dx=o.x-t.x,dz=o.z-t.z,d=Math.hypot(dx,dz);if(d<(t.rad||2)+(o.rad||2)+1.8&&d>.1&&(dx*ux*t.dir+dz*uz*t.dir)/d>.8){blk=true;break}}
     if(blk){t.wait=(t.wait||0)+dt;if(t.wait>2.5&&TRAF.honkCd<=0&&t.rad>2&&Math.random()<.02){TRAF.honkCd=4+Math.random()*4;const pd=Math.hypot(a2.x-t.x,a2.z-t.z);if(pd<50){sfx('horn',.35*Math.max(.15,1-pd/50));if(TRAF.cd<=0&&pd<30){TRAF.cd=6;say(t.g,pick(CALLE_LINES),2.6)}}}return t.wait<9}
     t.wait=0;return false}
   if(!t.redila&&!TRAF.all)return false;const dJ=Math.hypot(t.x-TRAF.J[0],t.z-TRAF.J[1]);if(dJ>40)return false;
@@ -999,6 +1010,45 @@ function trafYield(t,dt,ux,uz){
         if(TRAF.cd<=0&&pd<35){TRAF.cd=5;say(t.g,pick(TRAF_LINES),3.4)}}
       return t.wait<4}}// después de 4 s pasa de todos modos (nadie respeta)
   t.wait=0;return false}
+// --- Sentido de circulación: en los bulevares de doble cuerpo (Reforma, Dr. Rafael Graham, Benito Juárez) cada cuerpo es de un solo sentido.
+// Cada vehículo lleva dos trazos (ida y vuelta) y si un tramo lo lleva al revés por un cuerpo, se pasa al cuerpo de enfrente.
+const TSEN={tw:null,ob:[],t:0};
+function trafNear(pts,x,z){let bd=1e9,bu=null,bs=0,acc=0;for(let i=1;i<pts.length;i++){const[a0,a1]=pts[i-1],[b0,b1]=pts[i],dx=b0-a0,dz=b1-a1,L=Math.hypot(dx,dz)||1;const t=clamp(((x-a0)*dx+(z-a1)*dz)/(L*L),0,1),d=Math.hypot(a0+dx*t-x,a1+dz*t-z);if(d<bd){bd=d;bu=[dx/L,dz/L];bs=acc+t*L}acc+=L}return{d:bd,u:bu,s:bs}}
+function trafTwins(){if(TSEN.tw)return TSEN.tw;const R=D.roads.map(r=>pairs(r.p)),tw=new Map();
+  const par=(i,j)=>{const P=R[i];let c=0,n=0;for(let k=1;k<P.length;k++){const L=Math.hypot(P[k][0]-P[k-1][0],P[k][1]-P[k-1][1])||1,u=[(P[k][0]-P[k-1][0])/L,(P[k][1]-P[k-1][1])/L],q=trafNear(R[j],(P[k][0]+P[k-1][0])/2,(P[k][1]+P[k-1][1])/2);n++;if(q.d>3&&q.d<40&&u[0]*q.u[0]+u[1]*q.u[1]<-.8)c++}return c>=Math.max(1,n*.5)};
+  D.roads.forEach((r,i)=>{if(!'sr'.includes(r.t)||!/Reforma|Boulevard/.test(D.names[r.n]||''))return;D.roads.forEach((q,j)=>{if(j<=i||q.n!==r.n)return;if(par(i,j)&&par(j,i)){tw.set(i,j);tw.set(j,i)}})});
+  return TSEN.tw={tw,R}}
+function trafRemap(pts){const{tw,R}=trafTwins();if(!tw.size||pts.length<2)return pts;const bad=[];
+  for(let k=1;k<pts.length;k++){const L=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1])||1,u=[(pts[k][0]-pts[k-1][0])/L,(pts[k][1]-pts[k-1][1])/L],mx=(pts[k][0]+pts[k-1][0])/2,mz=(pts[k][1]+pts[k-1][1])/2;let b=-1;
+    let bq=null,bi=-1;for(const i of tw.keys()){const q=trafNear(R[i],mx,mz);if(q.d<4.5&&(!bq||q.d<bq.d)){bq=q;bi=i}}if(bq&&u[0]*bq.u[0]+u[1]*bq.u[1]<-.5)b=bi;bad.push(b)}
+  const out=[],put=p=>{const q=out[out.length-1];if(!q||Math.hypot(q[0]-p[0],q[1]-p[1])>.5)out.push(p)};
+  for(let k=0;k<pts.length;){if(k<bad.length&&bad[k]>=0){const i=bad[k];let j=k;while(j+1<bad.length&&bad[j+1]===i)j++;
+      const T=R[tw.get(i)],qa=trafNear(T,pts[k][0],pts[k][1]),qb=trafNear(T,pts[j+1][0],pts[j+1][1]);
+      if(qb.s>qa.s+1){put(pts[k]);{let a1=0;for(let m=1;m<T.length;m++){const L=Math.hypot(T[m][0]-T[m-1][0],T[m][1]-T[m-1][1]);if(a1+L>=qa.s){const f=(qa.s-a1)/(L||1);put([T[m-1][0]+(T[m][0]-T[m-1][0])*f,T[m-1][1]+(T[m][1]-T[m-1][1])*f]);break}a1+=L}}let acc=0;for(let m=0;m<T.length;m++){if(m)acc+=Math.hypot(T[m][0]-T[m-1][0],T[m][1]-T[m-1][1]);if(acc>qa.s+.5&&acc<qb.s-.5)put(T[m])}
+        let a2=0,e=T[T.length-1];for(let m=1;m<T.length;m++){const L=Math.hypot(T[m][0]-T[m-1][0],T[m][1]-T[m-1][1]);if(a2+L>=qb.s){const f=(qb.s-a2)/(L||1);e=[T[m-1][0]+(T[m][0]-T[m-1][0])*f,T[m-1][1]+(T[m][1]-T[m-1][1])*f];break}a2+=L}
+        put(e);k=j+1;continue}}
+    put(pts[k]);k++}
+  return out}
+function trafUse(t,s){const[p,c,lw]=t.P[t.side];t.pts=p;t.cum=c;t.lw=lw;t.L=c[c.length-1];t.s=clamp(s,0,t.L)}
+function trafLanes(p){const o=[];for(let k=1;k<p.length;k++){const mx=(p[k][0]+p[k-1][0])/2,mz=(p[k][1]+p[k-1][1])/2;let bd=1e9,w=9;for(const s of roadSegs){if(Math.abs(s.ax-mx)>200&&Math.abs(s.bx-mx)>200)continue;const dx=s.bx-s.ax,dz=s.bz-s.az,L2=dx*dx+dz*dz||1,t=clamp(((mx-s.ax)*dx+(mz-s.az)*dz)/L2,0,1),d=Math.hypot(s.ax+dx*t-mx,s.az+dz*t-mz);if(d<bd){bd=d;w=s.w||9}}o.push(clamp(w/2-1.25,.9,2.2))}return o}
+function trafPrep(t){const cumOf=p=>{const c=[0];for(let k=1;k<p.length;k++)c.push(c[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));return c};
+  const F=trafRemap(t.pts),B=trafRemap(t.pts.slice().reverse()),f=t.L?clamp(t.s/t.L,0,1):0;t.P=[[F,cumOf(F),t.lane?null:trafLanes(F)],[B,cumOf(B),t.lane?null:trafLanes(B)]];t.side=t.dir===-1?1:0;t.dir=1;
+  trafUse(t,0);trafUse(t,t.side?t.L*(1-f):t.L*f)}
+// vuelta en U: se pasa al trazo de regreso, en el punto más cercano
+function trafTurn(t){t.side^=1;t.bw=0;t.sh=0;t.shT=0;const[p]=t.P[t.side];trafUse(t,trafNear(p,t.x,t.z).s+1)}
+// estorbos de este cuadro (gente, jinetes, el jugador, vacas): [x,z,radio,tipo]
+function trafObsFrame(){const o=TSEN.ob;o.length=0;const a=actor(),near=(x,z)=>Math.abs(x-a.x)+Math.abs(z-a.z)<320;
+  o.push([a.x,a.z,P.mode==='foot'?.5:P.mode==='horse'?1.1:1.2,1]);
+  for(const p of peds){const g=p.g.position;if(near(g.x,g.z))o.push([g.x,g.z,.45,1])}
+  for(const n of LIFE.npcs){if(n.x===undefined||(n.g&&n.g.visible===false))continue;if(near(n.x,n.z))o.push([n.x,n.z,.5,1])}
+  for(const c of CALLE.cross)if(near(c.x,c.z))o.push([c.x,c.z,.45,1]);
+  if(crowd&&crowd.N)for(let i=0;i<crowd.N;i++)if(near(crowd.xs[i],crowd.zs[i]))o.push([crowd.xs[i],crowd.zs[i],1.1,2]);
+  for(const c of cows)if(near(c.x,c.z))o.push([c.x,c.z,1,1])}
+// ¿algo enfrente, en su carril? 1 gente/jugador, 2 jinetes, 3 otro vehículo
+function trafObst(t,ux,uz,dl=0){if(!ux&&!uz)return 0;const hl=t.rad||2.8,hw=(t.rad&&t.rad<1.5)?.45:1.05,X=t.x-uz*dl,Z=t.z+ux*dl;
+  for(const[x,z,r,k]of TSEN.ob){const dx=x-X,dz=z-Z,a=dx*ux+dz*uz;if(a<.2||a>hl+4.5+r)continue;if(Math.abs(dz*ux-dx*uz)<hw+r+.25)return k}
+  if(!(t.ign>0))for(const o of trucks){if(o===t||!o.ux)continue;const same=o.ux*ux+o.uz*uz;if(same<.5&&!(dl||t.sh<-.5))continue;const dx=o.x-X,dz=o.z-Z,a=dx*ux+dz*uz;if(a<.2||a>hl+(o.rad||2.8)+(same<.5?14:2.5))continue;if(Math.abs(dz*ux-dx*uz)<1.6+(same<.5?.6:0))return 3}
+  return 0}
 // junta en un solo mesh (colores por vértice) todas las piezas sin textura de un grupo: menos llamadas de dibujo en el celular
 function bakeGroup(g,skip){g.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(g.matrixWorld).invert(),pos=[],nor=[],col=[],rm=[],m4=new THREE.Matrix4(),nm=new THREE.Matrix3(),v=new THREE.Vector3(),c=new THREE.Color();
   g.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||rm.includes(o))return;for(let q=o;q&&q!==g;q=q.parent)if(skip&&skip.has(q))return;const mt=o.material;if(Array.isArray(mt)||mt.map||mt.transparent||(mt.emissive&&mt.emissive.getHex()))return;
@@ -1116,7 +1166,7 @@ function makeTaxi(num,stripe='#d7262b'){const g=new THREE.Group(),wh=M(0xf4f4f1)
   const wg=new THREE.CylinderGeometry(.32,.32,.24,12);wg.rotateZ(Math.PI/2);for(const[x,z]of[[-.8,1.35],[.8,1.35],[-.8,-1.35],[.8,-1.35]]){g.add(mesh(wg,dk,x,.32,z));g.add(mesh(new THREE.CylinderGeometry(.15,.15,.25,8).rotateZ(Math.PI/2),M(0xd9d9d9),x*1.01,.32,z,false))}
   bakeGroup(g);return g}
 function buildTaxis(){if(!window.PALQ)return;const d=PALQ.door,q=nearestRoadPt(d[0],d[1]);if(!q||!q.s)return;const ux=q.dx,uz=q.dz,w=q.s.w||7;let nx=-uz,nz=ux;if((d[0]-q.x)*nx+(d[1]-q.z)*nz>0){nx=-nx;nz=-nz}// del lado de enfrente del palacio, junto a los portales
-  const off=w/2-.75,nums=['02','04','08','12','15','09'];
+  const off=w/2-.5,nums=['02','04','08','12','15','09'];
   const cp=PORT.carPt;const TT=[];for(let t=-1;t<=40&&TT.length<6;t+=5.1){const x=q.x+ux*t+nx*off,z=q.z+uz*t+nz*off;if(cp&&Math.hypot(cp[0]-x,cp[1]-z)<13)break;if(!markers.some(m=>Math.hypot(m.x-x,m.z-z)<6.5))TT.push(t)}// antes del sitio de franja azul: son otra asociación// sin tapar los círculos de misión
   nums.forEach((n,k)=>{const t=TT[k],x=q.x+ux*t+nx*off,z=q.z+uz*t+nz*off,g=makeTaxi(n);g.position.set(x,0,z);g.rotation.y=Math.atan2(ux,uz)+(k%2?.04:-.03);scene.add(g);addRect(x,z,g.rotation.y,1.8,4.4,1.8)});
   // un par de taxistas platicando junto al sitio
@@ -1211,7 +1261,7 @@ function buildPortales(){const{arch,shopsK}=portTex(),segs=PORT.segs,hw=PORT.w/2
     g.add(mesh(mergeParts(mp),VCM,0,0,0));
     addRect(cx,cz,th,L,Dp,10);addLabel('Mercado Municipal',cx,11,cz,'place',150);
     // taxis de franja azul en la orilla frente al mercado
-    ['18','22','05','31'].forEach((n,k)=>{const t=makeTaxi(n,'#2f78c9'),ss=M0.s+3+k*5.2,x=s.a[0]+s.ux*ss+ax*(hw-.75),z=s.a[1]+s.uz*ss+az*(hw-.75);t.position.set(x,0,z);t.rotation.y=Math.atan2(s.ux,s.uz);scene.add(t);addRect(x,z,t.rotation.y,1.8,4.4,1.8)})}
+    ['18','22','05','31'].forEach((n,k)=>{const t=makeTaxi(n,'#2f78c9'),ss=M0.s+3+k*5.2,x=s.a[0]+s.ux*ss+ax*(hw-.5),z=s.a[1]+s.uz*ss+az*(hw-.5);t.position.set(x,0,z);t.rotation.y=Math.atan2(s.ux,s.uz);scene.add(t);addRect(x,z,t.rotation.y,1.8,4.4,1.8)})}
 }
 // --- La calle principal (Benito Juárez): mucha gente, autos, camionetas, motos, bicis y perritos; la gente cruza de una tienda a otra
 function makeCarNPC(color,suv){const g=new THREE.Group(),b=color,gl=0x26323a,P=[],W=suv?1.9:1.72,Lb=suv?4.5:4.2,hb=suv?.85:.6,yb=suv?.85:.66;
@@ -1236,9 +1286,9 @@ function buildCalle(){if(!PORT.segs)return;const segs=PORT.segs.slice(1),hw=PORT
       trucks.push({g,pts,cum,L:cum[cum.length-1],s:s0??Math.random()*cum[cum.length-1],dir:dir??(Math.random()<.5?1:-1),x:0,z:0,sp,lane,rad,main:true})};
   // ¿dónde queda la calle principal sobre cada ruta? para empezar ahí
   const nearMain=pts=>{let best=0,bd=1e9;let c=0;for(let k=1;k<pts.length;k++){c+=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]);const d=Math.hypot(pts[k][0]+50,pts[k][1]+21);if(d<bd){bd=d;best=c}}return best};
-  for(let i=0;i<10;i++){const R=routes[i%3],m=nearMain(R);add(makeCarNPC(cols[i%cols.length],i%3===1),R,4.5+Math.random()*2.5,1.15,2.3,Math.max(0,m+(Math.random()-.5)*120))}
-  for(let i=0;i<4;i++){const R=routes[i%3],m=nearMain(R),mo=makeMoto([0x1d1d1d,0xc0392b,0x2f6fb5,0xf2f2f2,0x2b2b2b][i]);add(makeRider(mo,'moto'),R,6+Math.random()*2.5,1.4,1.2,Math.max(0,m+(Math.random()-.5)*120))}
-  for(let i=0;i<3;i++){const R=routes[1],m=nearMain(R);add(makeRider(makeBike(),'bici'),R,3+Math.random(),1.55,.9,Math.max(0,m+(Math.random()-.5)*90))}
+  for(let i=0;i<10;i++){const R=routes[i%3],m=nearMain(R);add(makeCarNPC(cols[i%cols.length],i%3===1),R,4.5+Math.random()*2.5,.95,2.3,Math.max(0,m+(Math.random()-.5)*120))}
+  for(let i=0;i<4;i++){const R=routes[i%3],m=nearMain(R),mo=makeMoto([0x1d1d1d,0xc0392b,0x2f6fb5,0xf2f2f2,0x2b2b2b][i]);add(makeRider(mo,'moto'),R,6+Math.random()*2.5,1.3,1.2,Math.max(0,m+(Math.random()-.5)*120))}
+  for(let i=0;i<3;i++){const R=routes[1],m=nearMain(R);add(makeRider(makeBike(),'bici'),R,3+Math.random(),1.35,.9,Math.max(0,m+(Math.random()-.5)*90))}
   // gente caminando por las dos banquetas y bajo los portales
   const SH=[0xe74c3c,0x3d7dd9,0xf1c40f,0x2e7d4f,0xffffff,0x9b59b6,0xe67e22,0x1abc9c,0xf48fb1,0x8d6e63];
   for(let k=0;k<14;k++){const s=segs[k%segs.length],side=k%2?1:-1,off=hw+(k%4<2?1.3:3.6),nx=side*s.uz,nz=-side*s.ux,g=randVillager(k%3===0?'fem':k%7===0?'kid':'man');scene.add(g);
@@ -1922,10 +1972,10 @@ function buildToques(){const{W,Dp,H}=TOQ,g=new THREE.Group();g.position.set(TOQ.
   S.push([new THREE.BoxGeometry(1,1,1),0xc4806e,0,.08,Dp/2+2.2,0,0,0,W+4,.16,2.6],[new THREE.BoxGeometry(1,1,1),0xe9c032,0,.1,Dp/2+3.5,0,0,0,W+4,.2,.14]);
   S.push([new THREE.BoxGeometry(1,1,1),0xb23a2c,-W/2-3,1.8,-1,0,0,0,6,3.6,8]);// casa roja del lado izquierdo
   g.add(mesh(mergeParts(S),VCM,0,0,0));
-  const rd=makeRedila(0xf4f4f4,[]);rd.position.set(-2.6,0,Dp/2+4.3);rd.rotation.y=-Math.PI/2;g.add(rd);const car=makeCarNPC(0xf2f2f2,false);car.position.set(W/2-4.5,0,Dp/2-.8);car.rotation.y=Math.PI/2;g.add(car);
+  const rd=makeRedila(0xf4f4f4,[]);rd.position.set(-2.6,0,Dp/2+1.75);rd.rotation.y=-Math.PI/2;g.add(rd);const car=makeCarNPC(0xf2f2f2,false);car.position.set(W/2-4.5,0,Dp/2-.8);car.rotation.y=Math.PI/2;g.add(car);
   bakeGroup(g,null);
   const v=randVillager('man');const p=toqW(-6,Dp/2+1.2);v.position.set(p[0],0,p[1]);v.rotation.y=TOQ.th;scene.add(v);TOQ.vend={g:v,cd:2,r0:TOQ.th};
-  addRect(TOQ.C[0],TOQ.C[1],TOQ.th,W,Dp,H);{const q=toqW(-2.6,Dp/2+4.3);addRect(q[0],q[1],TOQ.th+Math.PI/2,2.3,5.2,2.5)}
+  addRect(TOQ.C[0],TOQ.C[1],TOQ.th,W,Dp,H);{const q=toqW(-2.6,Dp/2+1.75);addRect(q[0],q[1],TOQ.th+Math.PI/2,2.3,5.2,2.5)}
   const l=toqW(-W/2+9.75,Dp/2);addLabel('Refaccionaria Toques',l[0],H+1.2,l[1],'place',110)}
 const TOQ_LINES=['¿Qué refacción busca, jefe?','¡Bujías, bandas y filtros, pásele!','¿Pa’ qué modelo es su camioneta?','Si no la tengo, se la consigo pa’ mañana.','¿Le checo la batería?'];
 function toqFrame(dt){const t=TOQ.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
@@ -2757,9 +2807,10 @@ function update(dt){
   // NPCs
   for(const p of peds){p.t+=p.dir*p.sp*dt;if(p.t>p.L||p.t<0){p.dir*=-1;p.t=clamp(p.t,0,p.L)}p.ph+=p.sp*dt*2.4;p.g.position.set(p.ax+p.ux*p.t,0,p.az+p.uz*p.t);p.g.rotation.y=Math.atan2(p.ux*p.dir,p.uz*p.dir);animPerson(p.g,p.ph,.5)}
   TRAF.cd-=dt;TRAF.honkCd-=dt;
-  for(const t of trucks){if(t.pause>0)t.pause-=dt;else if(!trafYield(t,dt,t.ux||0,t.uz||0))t.s+=t.dir*(t.sp||9)*dt;if(t.s>t.L||t.s<0){t.dir*=-1;t.s=clamp(t.s,0,t.L)}let i=1;while(i<t.cum.length-1&&t.cum[i]<t.s)i++;const a=t.pts[i-1],b=t.pts[i],L=t.cum[i]-t.cum[i-1]||1,k=(t.s-t.cum[i-1])/L,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+  trafObsFrame();
+  for(const t of trucks){if(!t.P)trafPrep(t);if(t.pause>0)t.pause-=dt;else if(!trafYield(t,dt,t.ux||0,t.uz||0))t.s+=(t.sp||9)*dt;if(t.s>=t.L){t.side^=1;trafUse(t,0)}/* siempre por su derecha; al final del trazo regresa por el otro carril */let i=1;while(i<t.cum.length-1&&t.cum[i]<t.s)i++;const a=t.pts[i-1],b=t.pts[i],L=t.cum[i]-t.cum[i-1]||1,k=(t.s-t.cum[i-1])/L,ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
     if(t.main){const a3=actor();t.g.visible=Math.abs(t.x-a3.x)+Math.abs(t.z-a3.z)<200}
-    const ln=t.lane||2.2,x=a[0]+(b[0]-a[0])*k-uz*ln*t.dir,z=a[1]+(b[1]-a[1])*k+ux*ln*t.dir;t.g.position.set(x,0,z);t.g.rotation.y=Math.atan2(ux*t.dir,uz*t.dir);t.x=x;t.z=z;t.ux=ux;t.uz=uz;
+    const lb=t.lane||(t.lw?t.lw[i-1]:2.2);t.lnb=lb;if(t.shT!==undefined){const d=(t.shT||0)-(t.sh||0);t.sh=(t.sh||0)+clamp(d,-2.2*dt,2.2*dt)}const ln=lb+(t.sh||0),x=a[0]+(b[0]-a[0])*k-uz*ln*t.dir,z=a[1]+(b[1]-a[1])*k+ux*ln*t.dir;t.g.position.set(x,0,z);t.g.rotation.y=Math.atan2(ux*t.dir,uz*t.dir);t.x=x;t.z=z;t.ux=ux;t.uz=uz;
     const ap=actor(),dx=ap.x-x,dz=ap.z-z,d=Math.hypot(dx,dz);const rr2=t.rad||2.8;if(d<rr2&&d>.01){ap.x+=dx/d*(rr2-d);ap.z+=dz/d*(rr2-d);if(P.mode==='truck')T.speed*=-.3}}
   // cows
   const a=actor();
@@ -3192,7 +3243,7 @@ function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();build
   for(const p of peds){p.sp0=p.sp;p.cd=0;p.pause=0}
   const hs=housesBetween(25,330).sort(()=>Math.random()-.5);let hi=0;
   // grupos platicando frente a las casas
-  for(let k=0;k<7&&hi<hs.length;k++){const f=houseFront(hs[hi++],2.2),n=2+(k%2);for(let j=0;j<n;j++){const a=j/n*Math.PI*2+k,g=randVillager(j===2&&k%3===0?'kid':null);
+  for(let k=0;k<7&&hi<hs.length;k++){const f=houseFront(hs[hi++],2.2),n=2+(k%2);{const q=nearestRoadPt(f.x,f.z);if(q&&q.s&&Math.hypot(f.x-q.x,f.z-q.z)<(q.s.w||7)/2+1.8){k--;continue}}/* nunca en medio de la calle */for(let j=0;j<n;j++){const a=j/n*Math.PI*2+k,g=randVillager(j===2&&k%3===0?'kid':null);
       const x=f.x+Math.cos(a)*.75,z=f.z+Math.sin(a)*.75;g.position.set(x,0,z);g.rotation.y=Math.atan2(f.x-x,f.z-z);lifeAdd({g,kind:'chat',x,z,ph:Math.random()*6,cd:0});addCircle(x,z,.35,2)}}
   // señoras barriendo su banqueta
   for(let k=0;k<4&&hi<hs.length;k++){const f=houseFront(hs[hi++],1.4),g=randVillager('fem');const broom=piv(.05,.95,.38,VMESH([[tcyl(.018,.018,6),0x8a6a48,0,-.3,0,0,0,0,1,1.3,1],[GG.cone,0xd9b56a,0,-.88,.06,-.35,0,3.14,.13,.2,.06]]));broom.rotation.x=.38;g.add(broom);g.userData.broom=broom;
