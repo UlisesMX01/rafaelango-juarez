@@ -1121,7 +1121,7 @@ function buildTaxis(){if(!window.PALQ)return;const d=PALQ.door,q=nearestRoadPt(d
   nums.forEach((n,k)=>{const t=TT[k],x=q.x+ux*t+nx*off,z=q.z+uz*t+nz*off,g=makeTaxi(n);g.position.set(x,0,z);g.rotation.y=Math.atan2(ux,uz)+(k%2?.04:-.03);scene.add(g);addRect(x,z,g.rotation.y,1.8,4.4,1.8)});
   // un par de taxistas platicando junto al sitio
   for(let k=0;k<2;k++){const v=randVillager('man'),tb=TT[0]-3.5,x=q.x+ux*(tb+(k?.4:-.4))+nx*(off+1.7),z=q.z+uz*(tb+(k?.4:-.4))+nz*(off+1.7);v.position.set(x,0,z);v.rotation.y=Math.atan2(ux*(k?-1:1),uz*(k?-1:1));lifeAdd({g:v,kind:'chat',x,z,ph:Math.random()*6,cd:0})}
-  addLabel('Sitio de taxis',q.x+nx*off,4,q.z+nz*off,'place',60)}
+  addLabel('Sitio de Taxis Rojos',q.x+nx*off,4,q.z+nz*off,'place',60)}
 // --- Calle Benito Juárez cuesta abajo desde el Palacio: portales de arcos con locales en ambas aceras, sitio de taxis de franja azul a media cuadra y el Mercado Municipal al final
 const PORT={road:185,carS:[0,0],mkt:null};
 function portGeom(){const P=pairs(D.roads[PORT.road].p),segs=[];let cum=0;for(let i=1;i<P.length;i++){const[a,b]=[P[i-1],P[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,L,ux:(b[0]-a[0])/L,uz:(b[1]-a[1])/L,s0:cum});cum+=L}PORT.segs=segs;PORT.w=7;
@@ -1187,7 +1187,7 @@ function buildPortales(){const{arch,shopsK}=portTex(),segs=PORT.segs,hw=PORT.w/2
       c.fillStyle='#f2c12e';c.beginPath();c.arc(90,150,34,Math.PI,0);c.fill();c.fillStyle='#8a2a20';c.font='800 30px Arial';c.textAlign='left';c.fillText('JUÁREZ, CHIAPAS',180,80);c.font='600 22px Arial';c.fillText('Sitio de taxis',180,118)});
     const wall=mesh(new THREE.BoxGeometry(5,2.6,.25),[M(0xeeeeea),M(0xeeeeea),M(0xeeeeea),M(0xeeeeea),new THREE.MeshLambertMaterial({map:mu}),M(0xeeeeea)],-9.6,1.3,0);wall.rotation.y=Math.PI/2*0;g.add(wall);
     [['11',-4.8],['18',-1.6],['25',1.6],['07',4.8]].forEach(([n,x])=>{const t=makeTaxi(n,'#2f78c9');t.position.set(x,0,-.2);t.rotation.y=Math.PI+(Math.random()-.5)*.08;g.add(t)});
-    addRect(cx,cz,th,13.6,6.4,1.8);addLabel('Sitio de taxis (franja azul)',cx,4.5,cz,'place',60)}
+    addRect(cx,cz,th,13.6,6.4,1.8);addLabel('Sitio de Taxis Azules',cx,4.5,cz,'place',60)}
   // Mercado Municipal al final de la calle
   {const M0=PORT.mkt,s=M0.seg,ax=s.uz,az=-s.ux,hw2=hw+3.2,L=M0.len,Dp=M0.deep,cx=s.a[0]+s.ux*(M0.s+L/2)+ax*(hw2+Dp/2),cz=s.a[1]+s.uz*(M0.s+L/2)+az*(hw2+Dp/2),th=Math.atan2(-ax,-az),g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=th;scene.add(g);// local +z mira a la calle
     const brick=ctex(128,64,(c,w,h)=>{c.fillStyle='#c4683d';c.fillRect(0,0,w,h);c.strokeStyle='rgba(90,40,20,.55)';c.lineWidth=1.5;for(let y=0;y<h;y+=8){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke();for(let x=(y/8%2)*8;x<w;x+=16){c.beginPath();c.moveTo(x,y);c.lineTo(x,y+8);c.stroke()}}});brick.wrapS=brick.wrapT=THREE.RepeatWrapping;
