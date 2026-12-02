@@ -2244,14 +2244,35 @@ function makeEstandartes(){const wood=M(0x6b4528),gold=M(0xc9a227);
 function waveEstandartes(E,spd){const t=performance.now()/1000,k=.5+Math.min(1.5,spd*.25);
   {const a=E.bg.attributes.position.array,o=E.bg.userData.o;for(let i=0;i<a.length;i+=3){const u=o[i]/1.75;a[i+2]=Math.sin(t*5-o[i]*3.2+o[i+1]*.8)*.12*u*k;a[i]=o[i]-u*u*.05*k}E.bg.attributes.position.needsUpdate=true;E.bg.computeVertexNormals()}
   {const a=E.vg.attributes.position.array,o=E.vg.userData.o;for(let i=0;i<a.length;i+=3){const v=(.75-o[i+1])/1.5;a[i+2]=Math.sin(t*2.4+o[i+1]*2.2+o[i]*1.5)*.05*v*k}E.vg.attributes.position.needsUpdate=true;E.vg.computeVertexNormals()}}
+// jinetes de la cabalgata con el mismo modelo del vaquero jugador (cara, bigote, cinto, manos, botas), sentados en la silla; se dibujan con instancias
+function crowdRiderGeos(){const T=(x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1)=>new THREE.Matrix4().compose(new THREE.Vector3(x,y,z),new THREE.Quaternion().setFromEuler(new THREE.Euler(rx,ry,rz)),new THREE.Vector3(sx,sy,sz));
+  const ROOT=T(0,1.17,-.05),B={shirt:[],skin:[],pants:[],fixed:[]};
+  const put=(k,geo,col,frame,x,y,z,rx,ry,rz,sx,sy,sz)=>{const g=geo.clone();g.applyMatrix4(new THREE.Matrix4().multiplyMatrices(frame,T(x,y,z,rx,ry,rz,sx,sy,sz)));B[k].push([g,col,0,0,0])};
+  const W=0xffffff,F=ROOT;
+  // torso, hombros y brazos (color de camisa)
+  put('shirt',tcyl(.235,.2,16),W,F,0,1.1,0,0,0,0,1,.6,.72);put('shirt',GG.sph,W,F,0,1.37,0,0,0,0,.26,.11,.17);
+  for(const sd of[-1,1]){const A=new THREE.Matrix4().multiplyMatrices(F,T(sd*.32,1.37,0,-.75,0,-sd*.1));
+    put('shirt',GG.sph,W,A,0,-.02,0,0,0,0,.085,.085,.085);put('shirt',tcyl(.072,.062,10),W,A,0,-.15,0,0,0,0,1,.3,1);put('shirt',tcyl(.06,.052,10),W,A,0,-.41,.02,.1,0,0,1,.25,1);
+    put('skin',GG.sph,W,A,0,-.58,.04,0,0,0,.06,.07,.055)}
+  // cabeza (piel) y detalles fijos: ojos, brillo, bigote, boca, pelo
+  const H=new THREE.Matrix4().multiplyMatrices(F,T(0,1.62,0));
+  put('skin',tcyl(.07,.08,10),W,F,0,1.46,0,0,0,0,1,.1,1);put('skin',GG.sph,W,H,0,0,0,0,0,0,.2,.21,.2);put('skin',GG.sphL,W,H,0,-.01,.19,0,0,0,.035,.04,.035);put('skin',GG.sphL,W,H,-.195,0,0,0,0,0,.035,.055,.04);put('skin',GG.sphL,W,H,.195,0,0,0,0,0,.035,.055,.04);
+  put('fixed',GG.sphL,0x1e140c,H,-.07,.03,.175,0,0,0,.028,.03,.015);put('fixed',GG.sphL,0x1e140c,H,.07,.03,.175,0,0,0,.028,.03,.015);put('fixed',GG.sphL,0xffffff,H,-.062,.04,.186,0,0,0,.008,.008,.004);put('fixed',GG.sphL,0xffffff,H,.078,.04,.186,0,0,0,.008,.008,.004);
+  put('fixed',GG.sph,0x2a1a10,H,0,-.055,.188,0,0,0,.07,.018,.02);put('fixed',GG.sph,0x8a3e33,H,0,-.095,.18,0,0,0,.04,.01,.012);put('fixed',halfSph,0x2b1a10,H,0,.02,-.02,.45,0,0,.212,.21,.212);
+  // cinto con hebilla
+  put('fixed',tcyl(.205,.205,16),0x3b2414,F,0,.82,0,0,0,0,1,.075,.74);put('fixed',GG.sph,0xc9c9c9,F,0,.82,.15,0,0,0,.06,.04,.015);
+  // piernas sentadas en la silla (mezclilla) con botas fijas
+  put('pants',GG.sph,W,F,0,.81,0,0,0,0,.2,.1,.15);
+  for(const sd of[-1,1]){const Hp=new THREE.Matrix4().multiplyMatrices(F,T(sd*.11,.8,0,-.35,0,sd*.5)),K=new THREE.Matrix4().multiplyMatrices(Hp,T(0,-.4,0,.55,0,0));
+    put('pants',tcyl(.1,.085,10),W,Hp,0,-.2,0,0,0,0,1,.42,1);put('pants',tcyl(.083,.075,10),W,K,0,-.12,0,0,0,0,1,.26,1);
+    put('fixed',tcyl(.088,.08,10),0x5b3720,K,0,-.28,0,0,0,0,1,.16,1);put('fixed',GG.sph,0x5b3720,K,0,-.36,.05,0,0,0,.085,.055,.16);put('fixed',tcyl(.05,.05,8),0x3b2414,K,0,-.385,-.07,0,0,0,1,.05,1)}
+  const o={};for(const k in B)o[k]=mergeParts(B[k]);return o}
 function buildCrowd(N){
   const parts=[];const add=(size,pos,rot,key,leg,piv)=>{let g;if(size.isBufferGeometry)g=size;else{const[w,h,d]=size;if(h>=w*1.8&&h>=d*1.8)g=new THREE.CylinderGeometry(w*.52,w*.4,h,10).scale(1,1,d/w);else if(h<Math.min(w,d)*.3)g=new THREE.CylinderGeometry(w*.5,w*.5,h,16).scale(1,1,d/w);else g=new THREE.SphereGeometry(.5,14,10).scale(w*1.15,h*1.12,d*1.08);if(leg||piv)g.translate(0,-size[1]/2,0);}const m=inst(g,size.isBufferGeometry?M(0xffffff,{vertexColors:true}):M(0xffffff),N);const L=new THREE.Matrix4().compose(new THREE.Vector3(...pos),new THREE.Quaternion().setFromEuler(new THREE.Euler(...rot)),new THREE.Vector3(1,1,1));parts.push({m,L,key,leg,pos})};
   {const HC=horseCrowdGeos();add(HC.body,[0,0,0],[0,0,0],'coat');HC.legs.forEach((L,i)=>add(L.geo,L.pos,[0,0,0],'coat',i+1))}
-  add([.5,.62,.28],[0,2.27,-.05],[0,0,0],'shirt');add([.34,.34,.34],[0,2.78,-.05],[0,0,0],'skin');
+  {const RG=crowdRiderGeos();for(const k of['shirt','skin','pants','fixed'])add(RG[k],[0,0,0],[0,0,0],k)}
   {const hg2=mergeParts(hatParts(0xffffff,0x2a1a10).map(p=>[p[0],p[1],0,0,0,-.08,0,0,.85,.85,.85]));add(hg2,[0,2.9,-.05],[0,0,0],'hat')}
-  add([.15,.6,.17],[-.33,2.52,0],[-.8,0,.1],'shirt',0,1);add([.15,.6,.17],[.33,2.52,0],[-.8,0,-.1],'shirt',0,1);
-  add([.2,.8,.22],[-.14,1.95,0],[-.35,0,-.55],'pants',0,1);add([.2,.8,.22],[.14,1.95,0],[-.35,0,.55],'pants',0,1);
-  const pal={coat:[0x6b3d1f,0x2b1d14,0xb9853f,0xf0ebe0,0x8a5a3a,0x4a3a30,0xd8c2a0],mane:[0x2b1a0e,0x1a120c,0xf0e6c8],saddle:[0x3b2414,0x5a3a22],shirt:[0xd94f3d,0xf2f0ea,0x3d7dd9,0x6aa84f,0xe8a33d,0x8e5bb5,0xf28482,0x2f2f2f],skin:[0xb07850,0x8d5a3b,0xc68e62],hat:[0xd9b56a,0xf2ede2,0x3a2a20,0xb08850],pants:[0x33405a,0x2c3550,0x5a4632]};
+  const pal={coat:[0x6b3d1f,0x2b1d14,0xb9853f,0xf0ebe0,0x8a5a3a,0x4a3a30,0xd8c2a0],mane:[0x2b1a0e,0x1a120c,0xf0e6c8],saddle:[0x3b2414,0x5a3a22],shirt:[0xd94f3d,0xf2f0ea,0x3d7dd9,0x6aa84f,0xe8a33d,0x8e5bb5,0xf28482,0x2f2f2f],skin:[0xb07850,0x8d5a3b,0xc68e62],hat:[0xd9b56a,0xf2ede2,0x3a2a20,0xb08850],pants:[0x33405a,0x2c3550,0x5a4632],fixed:[0xffffff]};
   const col=new THREE.Color();
   for(const p of parts)for(let i=0;i<N;i++){const a=pal[p.key];p.m.setColorAt(i,col.setHex(a[(i*7+(p.key.length*3)+Math.floor(i/3))%a.length]))}
   const ESTD=makeEstandartes();
