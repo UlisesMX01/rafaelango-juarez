@@ -2160,6 +2160,52 @@ function buildTomaton(){const{W,Dp,H}=TOM,g=new THREE.Group();g.position.set(TOM
 const TOM_LINES=['¡Más fresco, más baratón, pásele!','El tomate a quince el kilo, marchante.','¿Le pongo su kilo de cebolla?','¡Hay plátano, piña y papaya bien dulce!','¿Unos limones pa’l pozol?'];
 function tomFrame(dt){const t=TOM.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
   animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(TOM_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
+// --- Centro de Salud Juárez: frente a la gasolinera (Calle Olimpiada del 68) y con su fachada de URGENCIAS sobre el Boulevard Dr. Rafael Graham
+const SAL={O:[98.4,-132],u:[.976,-.215],n:[.215,.976],L:36,D:30};
+function salW(lx,lz){const{O,u,n}=SAL;return[O[0]+u[0]*lx+n[0]*lz,O[1]+u[1]*lx+n[1]*lz]}
+function salClear(){const{O,u,n,L,D:DD}=SAL,h=D.houses,o=[];for(let i=0;i<h.length;i+=8){const dx=h[i]-O[0],dz=h[i+1]-O[1],lx=dx*u[0]+dz*u[1],lz=dx*n[0]+dz*n[1];if(!(lx>-4&&lx<L+4&&lz>-4&&lz<DD+4))for(let k=0;k<8;k++)o.push(h[i+k])}D.houses=o;
+  const T=D.trees,t=[];for(let i=0;i<T.length;i+=3){const dx=T[i]-O[0],dz=T[i+1]-O[1],lx=dx*u[0]+dz*u[1],lz=dx*n[0]+dz*n[1];if(!(lx>-2&&lx<L+2&&lz>-2&&lz<DD+2))t.push(T[i],T[i+1],T[i+2])}D.trees=t}
+function buildSalud(){const{L,D:DD}=SAL,g=new THREE.Group(),o=SAL.O;g.position.set(o[0],0,o[1]);g.rotation.y=Math.atan2(SAL.n[0],SAL.n[1]);scene.add(g);const S=[],k=28,TE=0x4fae9a,DG=0x1f7a4a;
+  // ojo: en este grupo +x va hacia el oriente (a lo largo del boulevard) y +z hacia el sur (adentro del terreno); la calle Graham queda en z<0 y la Olimpiada en x<0
+  const R=(x,z,w,d,h)=>{const q=salW(x,z);addRect(q[0],q[1],Math.atan2(SAL.n[0],SAL.n[1]),w,d,h)};
+  // piso del terreno y estacionamiento
+  S.push([new THREE.BoxGeometry(1,1,1),0xc9c5bb,L/2,.05,DD/2,0,0,0,L,.1,DD]);for(let q=0;q<5;q++)S.push([new THREE.BoxGeometry(1,1,1),0xf2f2ee,12+q*3,.11,22,0,0,0,.12,.02,5]);
+  // edificio largo sobre el boulevard con la letra CENTRO DE SALUD JUÁREZ, zoclo verde, ventanas
+  const fa=ctex(24*k,3.8*k,(c,w,h)=>{const m=v=>v*k;c.fillStyle='#f4f4f1';c.fillRect(0,0,w,h);c.fillStyle='#e9e9e4';c.fillRect(0,0,w,m(.9));c.fillStyle='#8a6a4a';c.font=`900 ${m(.55)}px Arial`;c.textAlign='center';c.textBaseline='middle';c.fillText('C E N T R O   D E   S A L U D   J U Á R E Z',w/2,m(.47),w-m(1));
+    for(let i=0;i<7;i++){c.fillStyle='#3d4a50';c.fillRect(m(1+i*3.3),m(1.3),m(2.4),m(1.2));c.fillStyle='#9ab8c4';c.fillRect(m(1.1+i*3.3),m(1.4),m(1.1),m(1));c.fillRect(m(2.25+i*3.3),m(1.4),m(1.1),m(1))}
+    c.fillStyle='#3a9a7a';c.fillRect(0,h-m(1),w,m(1));c.fillStyle='#1f7a4a';c.fillRect(0,h-m(1.1),w,m(.12))});
+  const wm=M(0xf4f4f1);g.add(mesh(new THREE.BoxGeometry(24,3.8,8),[wm,wm,M(0xb9b6ad),wm,wm,new THREE.MeshLambertMaterial({map:fa})],16,1.9,10));
+  // pórtico de URGENCIAS
+  const ur=ctex(256,64,(c,w,h)=>{c.fillStyle='#f4f4f1';c.fillRect(0,0,w,h);c.fillStyle='#b0242a';c.font='900 40px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText('U R G E N C I A S',w/2,h/2+2,w-16)});
+  g.add(mesh(new THREE.BoxGeometry(7,1.3,4.4),[wm,wm,wm,wm,wm,new THREE.MeshLambertMaterial({map:ur})],26,4.2,6.6));
+  for(const x of[23,29])S.push([new THREE.BoxGeometry(1,1,1),0xf4f4f1,x,1.8,4.8,0,0,0,.4,3.6,.4]);S.push([new THREE.BoxGeometry(1,1,1),0x9ab8c4,26,1.4,5.95,0,0,0,3.4,2.6,.08],[new THREE.BoxGeometry(1,1,1),0xd9d4c8,26,.1,4.4,0,0,0,7,.2,3]);
+  // bloque que da a la Olimpiada (frente a la gasolinera): muro blanco con letrero y emblema de salud
+  const fw=ctex(12*k,4.6*k,(c,w,h)=>{const m=v=>v*k;c.fillStyle='#f6f6f3';c.fillRect(0,0,w,h);c.fillStyle='#1f8a5a';c.fillRect(m(5.5),m(1.6),m(1),m(2.4));c.fillRect(m(4.8),m(2.3),m(2.4),m(1));c.strokeStyle='#1f8a5a';c.lineWidth=3;c.strokeRect(m(4.6),m(1.4),m(2.8),m(2.8));
+    c.fillStyle='#2a5a3a';c.font=`900 ${m(.5)}px Arial`;c.textAlign='center';c.textBaseline='middle';c.fillText('CENTRO DE SALUD',w/2,m(.6));c.font=`700 ${m(.32)}px Arial`;c.fillText('JUÁREZ, CHIAPAS',w/2,m(1.1))});
+  g.add(mesh(new THREE.BoxGeometry(8,4.6,12),[wm,new THREE.MeshLambertMaterial({map:fw}),M(0xb9b6ad),wm,wm,wm],4.5,2.3,21.5));
+  for(let q=0;q<4;q++)S.push([GG.sph,0x3f7f34,-.1,.65,16.6+q*2.6,0,0,0,1,.8,1]);
+  // barda verde baja con malla blanca encima, sobre el boulevard (con portón) y el costado oriente; muros blancos al sur
+  const mesh2=ctex(64,64,(c,w,h)=>{c.clearRect(0,0,w,h);c.strokeStyle='rgba(245,245,242,.95)';c.lineWidth=2;for(let x=0;x<=w;x+=8){c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke()}for(let y=0;y<=h;y+=16){c.beginPath();c.moveTo(0,y);c.lineTo(w,y);c.stroke()}});mesh2.wrapS=mesh2.wrapT=THREE.RepeatWrapping;
+  const fence=(x0,z0,x1,z1)=>{const Ln=Math.hypot(x1-x0,z1-z0),a=Math.atan2(x1-x0,z1-z0)-Math.PI/2,cx=(x0+x1)/2,cz=(z0+z1)/2;S.push([new THREE.BoxGeometry(1,1,1),TE,cx,.55,cz,0,a,0,Ln,1.1,.25],[new THREE.BoxGeometry(1,1,1),DG,cx,.85,cz,0,a,0,Ln+.02,.1,.27]);
+    const t=mesh2.clone();t.needsUpdate=true;t.repeat.set(Ln/2.4,1);const p=mesh(new THREE.PlaneGeometry(Ln,1.6),new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.3,side:THREE.DoubleSide}),cx,1.9,cz,false);p.rotation.y=a;g.add(p);
+    for(let q=0;q<=Math.round(Ln/2.4);q++)S.push([new THREE.BoxGeometry(1,1,1),0xf2f2ee,x0+(x1-x0)*q/Math.round(Ln/2.4),1.9,z0+(z1-z0)*q/Math.round(Ln/2.4),0,0,0,.08,1.6,.08]);R(cx,cz,a===0||Math.abs(a)<.01||Math.abs(Math.abs(a)-Math.PI)<.01?Ln:.35,a===0||Math.abs(a)<.01||Math.abs(Math.abs(a)-Math.PI)<.01?.35:Ln,2.7)};
+  fence(9,.3,22,.3);fence(30,.3,L,.3);fence(L,.3,L,DD);
+  S.push([new THREE.BoxGeometry(1,1,1),0xf4f4f1,L/2+4,1.4,DD,0,0,0,L-8,2.8,.25]);R(L/2+4,DD,L-8,.35,2.8);
+  for(const x of[22,30])S.push([new THREE.BoxGeometry(1,1,1),0xf2f2ee,x,1.5,.3,0,0,0,.25,3,.25]);for(let q=0;q<10;q++)S.push([new THREE.BoxGeometry(1,1,1),0xe8e8e4,22.4+q*.36,1.3,.9+q*.2,0,-.5,0,.04,2.2,.04]);// portón abierto
+  // palmeras y jardinera adentro
+  for(const[x,z]of[[20,2.2],[33,3]]){for(let q=0;q<6;q++)S.push([GG.cyl,0x8a7a62,x,(q+.5)*.6,z,0,0,0,.13-q*.008,.62,.13-q*.008]);for(let q=0;q<8;q++){const a=q*Math.PI/4;S.push([GG.sph,0x3f8a3a,x+Math.sin(a)*.8,3.7,z+Math.cos(a)*.8,0,a,0,1,.1,.3])}S.push([GG.sph,0x3f7f34,x,.5,z,0,0,0,.9,.6,.9])}
+  // banqueta con guarnición amarilla por el boulevard y por la Olimpiada
+  S.push([new THREE.BoxGeometry(1,1,1),0xc9c5bb,L/2,.08,-1.3,0,0,0,L+3,.16,2.6],[new THREE.BoxGeometry(1,1,1),0xe2c030,L/2,.12,-2.6,0,0,0,L+3,.24,.16]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xc9c5bb,-1.6,.08,DD/2,0,0,0,3.2,.16,DD],[new THREE.BoxGeometry(1,1,1),0xe2c030,-3.1,.12,DD/2,0,0,0,.16,.24,DD]);
+  // poste de luz con lámpara
+  S.push([GG.cyl,0x8a8478,-2.4,4.6,2,0,0,0,.15,9.2,.15],[new THREE.BoxGeometry(1,1,1),0x8a8478,-1.6,9,2,0,0,0,1.6,.1,.1],[new THREE.BoxGeometry(1,1,1),0xf0c419,-2.4,.8,2,0,0,0,.32,1.6,.32]);
+  g.add(mesh(mergeParts(S),VCM,0,0,0));
+  for(const[x,z,c,r]of[[13,22,0x2f5fc4,0],[19,22,0xc0242a,0],[34,-1.2,0xc0242a,Math.PI/2]]){const v=makeCarNPC(c,false);v.position.set(x,0,z);v.rotation.y=r;g.add(v);R(x,z,r?4.4:1.9,r?1.9:4.4,1.6)}
+  const pk=makeTruck(0x1d1f22);pk.position.set(5,0,-1.5);pk.rotation.y=-Math.PI/2;g.add(pk);R(5,-1.5,5.2,2.2,2);
+  bakeGroup(g,null);
+  R(16,10,24,8,3.8);R(4.5,21.5,8,12,4.6);R(26,6.6,7,4.4,5);
+  for(const[x,z,f]of[[24.5,2.5,'man'],[3,12.5,'fem'],[2,13.4,'man']]){const v=randVillager(f);const q=salW(x,z);v.position.set(q[0],0,q[1]);v.rotation.y=Math.atan2(SAL.n[0],SAL.n[1])+Math.PI;scene.add(v)}
+  const l=salW(16,8);addLabel('Centro de Salud',l[0],6.2,l[1],'place',140)}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -2213,7 +2259,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();agroClear();gs2Clear();llaClear();gueClear();toqClear();hjzClear();cucClear();jaqClear();burClear();tomClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
+function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();agroClear();gs2Clear();llaClear();gueClear();toqClear();hjzClear();cucClear();jaqClear();burClear();tomClear();salClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]]))&&!pip(T[i],T[i+1],GLO.plaza))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -3137,7 +3183,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();buildAgro();buildGas2();buildLlantera();buildGueros();buildToques();buildHotelJuarez();buildCucha();buildJaque();buildBurbuja();buildTomaton();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();buildAgro();buildGas2();buildLlantera();buildGueros();buildToques();buildHotelJuarez();buildCucha();buildJaque();buildBurbuja();buildTomaton();buildSalud();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
