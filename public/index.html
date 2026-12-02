@@ -2058,6 +2058,51 @@ function buildJaque(){const{W,Dp,H}=JAQ,g=new THREE.Group();g.position.set(JAQ.C
 const JAQ_LINES=['¿Cuántos bultos de cemento ocupa, maestro?','¡Block, varilla y grava, pásele!','¿Se lo llevamos hasta su casa?','Tenemos alambre recocido y clavo de a kilo.','¿Va a colar la losa? Aquí le surtimos.'];
 function jaqFrame(dt){const t=JAQ.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
   animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(JAQ_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
+// --- Car Wash La Burbuja sobre Reforma: bahía de lavado con techo de lámina ondulada, muros turquesa y una cocinita al lado
+const BUR={C:[86.7,47.1],th:Math.atan2(-.748,.664),W:14,Dp:10,vend:null};
+function burW(lx,lz){const c=Math.cos(BUR.th),s=Math.sin(BUR.th);return[BUR.C[0]+lx*c+lz*s,BUR.C[1]-lx*s+lz*c]}
+function burClear(){const c=Math.cos(BUR.th),s=Math.sin(BUR.th),inL=(x,z,m)=>{const dx=x-BUR.C[0],dz=z-BUR.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;return lx>-BUR.W/2-4-m&&lx<BUR.W/2+7+m&&Math.abs(lz)<BUR.Dp/2+1+m};
+  {const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(!inL(h[i],h[i+1],4))for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!inL(T[i],T[i+1],1))o.push(T[i],T[i+1],T[i+2]);D.trees=o}}
+function buildBurbuja(){const{W,Dp}=BUR,g=new THREE.Group();g.position.set(BUR.C[0],0,BUR.C[1]);g.rotation.y=BUR.th;scene.add(g);const S=[],TQ=0x48c4c4,BL=0x2650a8;
+  // piso de concreto mojado, muros turquesa con zoclo azul (izquierda y fondo)
+  S.push([new THREE.BoxGeometry(1,1,1),0x8f8a7c,0,.06,0,0,0,0,W,.12,Dp],[new THREE.BoxGeometry(1,1,1),0x6d6a60,-1,.13,0,0,0,0,7,.02,6]);
+  S.push([new THREE.BoxGeometry(1,1,1),TQ,0,1.9,-Dp/2+.15,0,0,0,W,3.8,.3],[new THREE.BoxGeometry(1,1,1),BL,0,.5,-Dp/2+.32,0,0,0,W,1,.05]);
+  S.push([new THREE.BoxGeometry(1,1,1),TQ,-W/2+.15,1.9,0,0,0,0,.3,3.8,Dp],[new THREE.BoxGeometry(1,1,1),BL,-W/2+.32,.5,0,0,0,0,.05,1,Dp]);
+  S.push([new THREE.BoxGeometry(1,1,1),BL,-1.5,.55,-Dp/2+1.2,0,0,0,5,1.1,1.6],[new THREE.BoxGeometry(1,1,1),0xd8302a,-2.6,1.25,-Dp/2+1,0,0,0,.8,.3,.4],[new THREE.BoxGeometry(1,1,1),0xd8302a,-.5,1.25,-Dp/2+1,0,0,0,.8,.3,.4]);// tarima y cubetas
+  // edificio blanco alto con enredadera a la izquierda
+  S.push([new THREE.BoxGeometry(1,1,1),0xe9e6dd,-W/2-2.2,3.5,-.5,0,0,0,4,7,Dp+1],[new THREE.BoxGeometry(1,1,1),0x3f7a34,-W/2-.18,4.6,-1.6,0,0,0,.08,4.6,4.4]);
+  // columnas de tubo azul claro y techo de lámina ondulada (dientes de sierra)
+  for(const x of[-2,4.5])S.push([GG.cyl,0x7fb7d6,x,2.1,Dp/2-.6,0,0,0,.12,4.2,.12],[new THREE.BoxGeometry(1,1,1),0x4a7fb0,x,.3,Dp/2-.6,0,0,0,.5,.6,.5]);
+  S.push([new THREE.BoxGeometry(1,1,1),0x7a7f86,0,4.2,Dp/2-.6,0,0,0,W,.1,.1],[new THREE.BoxGeometry(1,1,1),0x7a7f86,0,4.2,-Dp/2+.4,0,0,0,W,.1,.1]);
+  for(let i=0;i<14;i++){const x=-W/2+.5+i;S.push([new THREE.BoxGeometry(1,1,1),0xd8c7a0,x-.25,4.4,0,0,0,.42,.55,.05,Dp+.8],[new THREE.BoxGeometry(1,1,1),0xc9b68c,x+.25,4.4,0,0,0,-.42,.55,.05,Dp+.8])}
+  // máquinas de presión (azules) y foco
+  S.push([new THREE.BoxGeometry(1,1,1),0x2650a8,5.6,.9,Dp/2-1,0,.2,0,.6,1.8,.4],[new THREE.BoxGeometry(1,1,1),0x1a2a5a,5.6,1.5,Dp/2-.79,0,.2,0,.4,.3,.02],[GG.sph,0xf4f4f0,3.4,3.6,Dp/2-1.5,0,0,0,.15,.15,.15]);
+  // cuatrimoto amarilla en lavado y la manguera
+  {const q=[[new THREE.BoxGeometry(1,1,1),0xe8c21e,.8,.75,0,0,0,0,1,.4,1.6],[new THREE.BoxGeometry(1,1,1),0x1d1d1d,.8,1.05,-.1,0,0,0,.5,.18,.7],[GG.cyl,0x7a7a7a,.8,1.25,.55,0,0,0,.03,.4,.03],[new THREE.BoxGeometry(1,1,1),0x7a7a7a,.8,1.45,.55,0,0,0,.8,.04,.04]];
+    for(const[x,z]of[[.25,.6],[1.35,.6],[.25,-.6],[1.35,-.6]])q.push([GG.cyl,0x1d1d1d,x,.33,z,0,0,Math.PI/2,.33,.28,.33]);S.push(...q)}
+  for(let i=0;i<10;i++)S.push([GG.cyl,0x1d1d1d,-1.2+i*.3,.15,1.8+Math.sin(i)*.4,0,0,Math.PI/2,.025,.32,.025]);
+  // cocinita del lado derecho: techito, muro rojo bajo, mesa con sillas, refri
+  S.push([new THREE.BoxGeometry(1,1,1),0xe9e6dd,W/2+3.2,1.6,-2.2,0,0,0,5.6,3.2,4.4],[new THREE.BoxGeometry(1,1,1),0xb53a2c,W/2+3.2,.6,Dp/2-3.6,0,0,0,5.6,1.2,.15],[new THREE.BoxGeometry(1,1,1),0xa9aeb2,W/2+3.2,3.25,1,0,0,0,6.2,.08,8.2]);
+  for(const[x,z]of[[W/2+.5,Dp/2-.2],[W/2+5.9,Dp/2-.2]])S.push([new THREE.BoxGeometry(1,1,1),0x7a5a3a,x,1.6,z,0,0,0,.18,3.2,.18]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xe9e9e9,W/2+2.6,.75,1,0,0,0,1.4,.06,.8],[new THREE.BoxGeometry(1,1,1),0xc0392b,W/2+2,.42,1.6,0,0,0,.45,.06,.45],[new THREE.BoxGeometry(1,1,1),0x3a6fb5,W/2+3.2,.42,1.6,0,0,0,.45,.06,.45],[new THREE.BoxGeometry(1,1,1),0xf4f4f2,W/2+5,.8,2.4,0,0,0,.8,1.6,.7]);
+  // banqueta de adoquín
+  S.push([new THREE.BoxGeometry(1,1,1),0xbf8f80,2,.08,Dp/2+1.2,0,0,0,W+10,.16,2.4]);
+  g.add(mesh(mergeParts(S),VCM,0,0,0));
+  // letrero de "Car Wash La Burbuja" con burbujas
+  const sg=ctex(512,160,(c,w,h)=>{const gr=c.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#2aa8e0');gr.addColorStop(1,'#1d5fa8');c.fillStyle=gr;c.fillRect(0,0,w,h);
+    for(let q=0;q<22;q++){const x=Math.random()*w,y=Math.random()*h,r=6+Math.random()*16;c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.beginPath();c.arc(x,y,r,0,7);c.stroke();c.fillStyle='rgba(255,255,255,.25)';c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x-r*.35,y-r*.35,r*.2,0,7);c.fill()}
+    c.fillStyle='#ffffff';c.textAlign='center';c.textBaseline='middle';c.font='800 30px Arial';c.fillText('CAR WASH',w/2,44);c.font='italic 900 58px Georgia, serif';c.strokeStyle='#0d3a6b';c.lineWidth=6;c.strokeText('La Burbuja',w/2,110);c.fillText('La Burbuja',w/2,110)});
+  const sgm=new THREE.MeshLambertMaterial({map:sg});const sm=mesh(new THREE.PlaneGeometry(4.4,1.4),sgm,1.5,2.7,-Dp/2+.32,false);g.add(sm);
+  const sm2=mesh(new THREE.PlaneGeometry(3.4,1.06),sgm,W/2-.3,3.8,Dp/2-.4,false);sm2.rotation.y=-.35;g.add(sm2);
+  bakeGroup(g,null);
+  const v=randVillager('man');const p=burW(-1,1.2);v.position.set(p[0],0,p[1]);v.rotation.y=BUR.th+1.3;scene.add(v);BUR.vend={g:v,cd:2,r0:v.rotation.y};
+  const v2=randVillager('man');const p2=burW(-5.6,-1);v2.position.set(p2[0],0,p2[1]);v2.rotation.y=BUR.th+.6;scene.add(v2);
+  {const q=burW(0,-Dp/2+.15);addRect(q[0],q[1],BUR.th,W,.4,4)}{const q=burW(-W/2+.15,0);addRect(q[0],q[1],BUR.th,.4,Dp,4)}{const q=burW(.8,0);addRect(q[0],q[1],BUR.th,1.1,1.7,1.2)}
+  {const q=burW(-W/2-2.2,-.5);addRect(q[0],q[1],BUR.th,4,Dp+1,7)}{const q=burW(W/2+3.2,-2.2);addRect(q[0],q[1],BUR.th,5.6,4.4,3.2)}for(const x of[-2,4.5]){const q=burW(x,Dp/2-.6);addCircle(q[0],q[1],.3,4)}
+  const l=burW(1,0);addLabel('Car Wash La Burbuja',l[0],5.8,l[1],'place',100)}
+const BUR_LINES=['¿Se la lavo, jefe? Queda rechinando de limpia.','¡Lavado de cuatrimotos, camionetas y motos!','¿Con encerado o nomás la lavadita?','Ahorita le toca, nomás termino esta.','¿Le aspiro por dentro también?'];
+function burFrame(dt){const t=BUR.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
+  animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(BUR_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -2111,7 +2156,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();agroClear();gs2Clear();llaClear();gueClear();toqClear();hjzClear();cucClear();jaqClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
+function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();agroClear();gs2Clear();llaClear();gueClear();toqClear();hjzClear();cucClear();jaqClear();burClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]]))&&!pip(T[i],T[i+1],GLO.plaza))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -3035,7 +3080,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();buildAgro();buildGas2();buildLlantera();buildGueros();buildToques();buildHotelJuarez();buildCucha();buildJaque();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();buildAgro();buildGas2();buildLlantera();buildGueros();buildToques();buildHotelJuarez();buildCucha();buildJaque();buildBurbuja();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
@@ -3244,7 +3289,7 @@ window.JUAR_DIAG=()=>({AU:AU.on,ctx:AU.ctx&&AU.ctx.state,vozAny:VOZ.any&&VOZ.any
   mode:P.mode,inside:!!INSIDE,playing,night:+nightF.toFixed(2),crowd:crowd&&{N:crowd.N,running:crowd.running,moving:crowd.moving,wait:crowd.wait,s0:+crowd.s0.toFixed(1),x0:+crowd.xs[0].toFixed(1),z0:+crowd.zs[0].toFixed(1),dist:Math.round(Math.hypot(actor().x-crowd.xs[0],actor().z-crowd.zs[0])),vis:crowd.parts[0].m.visible},
   amb:{w:AMB.w.filter(e=>e.g.visible).length,r:AMB.r.filter(e=>e.g.visible).length,bump:+AMB.bump.toFixed(2),qcd:+AMB.qcd.toFixed(1)},mp:{status:MP.status,cab:MP.cab,peers:MP.peers.size}});
 window.JUAR_VOZ=(t)=>speakLine(t||'¡Quítate, zorimbo!',{},1,'prio');
-function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);sanFrame(dt);tlaFrame(dt);agroFrame(dt);gs2Frame(dt);llaFrame(dt);gueFrame(dt);toqFrame(dt);cucFrame(dt);jaqFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
+function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);sanFrame(dt);tlaFrame(dt);agroFrame(dt);gs2Frame(dt);llaFrame(dt);gueFrame(dt);toqFrame(dt);cucFrame(dt);jaqFrame(dt);burFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
   // si alguien se te atraviesa y no te deja pasar, tu vaquero(a) le reclama
   const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:P.mode==='truck'?T.pos:null;AMB.qcd-=dt;
   if(me&&out&&playing){const rr=P.mode==='horse'?1.3:P.mode==='truck'?2.2:.75;let hit=null;
