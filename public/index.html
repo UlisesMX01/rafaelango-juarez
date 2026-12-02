@@ -1887,6 +1887,49 @@ function buildCamellon(isRef){const R=roadSegs.filter(isRef),O=roadSegs.filter(s
   scene.add(mesh(mergeParts(S),VCM,0,0,0,false));
   const bl=inst(new THREE.BoxGeometry(.28,.05,.52),NL.bulb,LAMP.length/5,false);bl.material=NL.bulbI||bl.material;const dm=new THREE.Object3D();for(let k=0;k<LAMP.length;k+=5){dm.position.set(LAMP[k],9.66,LAMP[k+1]);dm.rotation.set(0,LAMP[k+2],0);dm.updateMatrix();bl.setMatrixAt(k/5,dm.matrix)}
   for(let k=0;k<pts.length;k+=1){const p=pts[k];if(k%3===0)addCircle(p.x,p.z,.3,3)}}
+// --- Edificio de 3 plantas sobre Reforma: refaccionaria "Refacciones Eléctricas y Mecánicas TOQUES" (planta baja izquierda) y forrajera a la derecha
+const TOQ={C:[384.5,246.8],th:Math.atan2(-.522,.853),W:32,Dp:12,H:10,vend:null};
+function toqW(lx,lz){const c=Math.cos(TOQ.th),s=Math.sin(TOQ.th);return[TOQ.C[0]+lx*c+lz*s,TOQ.C[1]-lx*s+lz*c]}
+function toqClear(){const c=Math.cos(TOQ.th),s=Math.sin(TOQ.th),inL=(x,z,m)=>{const dx=x-TOQ.C[0],dz=z-TOQ.C[1],lx=dx*c-dz*s,lz=dx*s+dz*c;return Math.abs(lx)<TOQ.W/2+m&&Math.abs(lz)<TOQ.Dp/2+2+m};
+  {const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(!inL(h[i],h[i+1],4))for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!inL(T[i],T[i+1],1))o.push(T[i],T[i+1],T[i+2]);D.trees=o}}
+function buildToques(){const{W,Dp,H}=TOQ,g=new THREE.Group();g.position.set(TOQ.C[0],0,TOQ.C[1]);g.rotation.y=TOQ.th;scene.add(g);const k=24,S=[];
+  // fachada completa: concreto gris, ventanales corridos, pilastras amarillas arriba; abajo la refaccionaria (izq.) y la forrajera (der.)
+  const fr=ctex(W*k,H*k,(c,w,h)=>{const m=x=>x*k;c.fillStyle='#9a9c95';c.fillRect(0,0,w,h);c.fillStyle='rgba(60,70,50,.18)';for(let q=0;q<60;q++)c.fillRect(Math.random()*w,Math.random()*h*.6,40,3);
+    // tercer piso
+    for(let i=0;i<16;i++){const x=m(i*2);c.fillStyle='#d6b23a';c.fillRect(x,m(.1),m(.25),m(2.4));c.fillStyle=i<9?'#1d2228':'#2b3036';c.fillRect(x+m(.3),m(.3),m(1.65),m(1.6))}
+    c.fillStyle='#8e9089';c.fillRect(0,m(2.5),w,m(1));
+    // segundo piso
+    for(let i=0;i<14;i++){const x=m(1+i*2.15);c.fillStyle='#1f262c';c.fillRect(x,m(3.7),m(1.8),m(1.8));c.fillStyle='rgba(230,230,225,.5)';c.fillRect(x+m(.15),m(3.8),m(.5),m(1.6))}
+    c.fillStyle='#8e9089';c.fillRect(0,m(5.5),w,m(.9));
+    // planta baja (6.4 a 10 m): refaccionaria
+    const y0=m(6.4);c.fillStyle='#e9e6dd';c.fillRect(0,y0,w,h-y0);
+    c.fillStyle='#22389c';c.fillRect(0,y0,m(19.5),m(1.7));c.fillStyle='#ffffff';c.font=`900 ${m(.62)}px Arial`;c.textAlign='center';c.textBaseline='middle';c.fillText('REFACCIONES ELÉCTRICAS Y MECÁNICAS',m(9.75),y0+m(.45),m(18.6));
+    c.fillStyle='#e8433a';c.font=`900 ${m(.9)}px Georgia, serif`;c.strokeStyle='#ffffff';c.lineWidth=4;c.strokeText('TOQUES',m(9.75),y0+m(1.25));c.fillText('TOQUES',m(9.75),y0+m(1.25));
+    c.fillStyle='#ffffff';c.fillRect(m(.3),y0+m(1.85),m(10.4),m(1.6));c.fillStyle='#d8302a';c.font=`900 ${m(.8)}px Arial`;c.fillText('REFACCIONARIA',m(5.5),y0+m(2.35),m(9.6));
+    const ico=[['#d8302a','MOTOR'],['#1d5fa8','FRENOS'],['#2e7d4f','BUJÍAS'],['#e8a020','BANDAS'],['#555','BATERÍAS'],['#8e5bb5','FILTROS']];ico.forEach(([col,t],i)=>{const x=m(.8+i*1.65),y=y0+m(2.95);c.fillStyle=col;c.beginPath();c.arc(x+m(.3),y,m(.22),0,7);c.fill();c.fillStyle='#222';c.font=`800 ${m(.22)}px Arial`;c.fillText(t,x+m(.3),y+m(.36))});
+    c.fillStyle='#2a3a44';c.fillRect(m(10.9),y0+m(1.85),m(8.4),m(1.75));c.fillStyle='#93b4c4';c.fillRect(m(11),y0+m(1.95),m(4),m(1.6));c.fillRect(m(15.2),y0+m(1.95),m(4),m(1.6));
+    for(let r=0;r<3;r++)for(let q=0;q<14;q++){c.fillStyle=['#e94b3c','#2f78c9','#f2c12e','#777','#3a9a4a'][(q+r)%5];c.fillRect(m(11.2)+q*m(.55),y0+m(2.1)+r*m(.45),m(.4),m(.3))}
+    c.fillStyle='#2a3a8a';c.fillRect(0,h-m(.3),m(19.5),m(.3));
+    // forrajera de la derecha: letrero blanco, cortina, cochera abierta
+    c.fillStyle='#f2efe8';c.fillRect(m(19.6),y0,w-m(19.6),m(1.1));c.fillStyle='#c0392b';c.font=`800 ${m(.55)}px Georgia, serif`;c.fillText('Alimentos Balanceados',m(25.5),y0+m(.58),m(11));
+    c.fillStyle='#d9d6cc';c.fillRect(m(19.8),y0+m(1.3),m(2.6),m(2.3));c.strokeStyle='#a9a69c';c.lineWidth=2;for(let y=y0+m(1.4);y<h-m(.1);y+=5){c.beginPath();c.moveTo(m(19.9),y);c.lineTo(m(22.3),y);c.stroke()}
+    c.fillStyle='#2b2622';c.fillRect(m(23),y0+m(1.3),m(3.6),m(2.3));c.fillRect(m(27.5),y0+m(1.3),m(4.2),m(2.3));c.fillStyle='#8a2a2a';c.fillRect(m(19.6),h-m(.5),w-m(19.6),m(.5))});
+  const gm=M(0x9a9c95),fm=new THREE.MeshLambertMaterial({map:fr});g.add(mesh(new THREE.BoxGeometry(W,H,Dp),[gm,gm,M(0x7d7f79),gm,fm,gm],0,H/2,0));
+  // balcón con barandal blanco sobre la refaccionaria, losas, rampa de cochera y banqueta de adoquín
+  S.push([new THREE.BoxGeometry(1,1,1),0xb7b9b2,-W/2+9.75,3.68,Dp/2+.6,0,0,0,19.5,.18,1.2]);for(let x=-W/2+.2;x<-W/2+19.4;x+=1.2)S.push([new THREE.BoxGeometry(1,1,1),0xf2f2ee,x,4.25,Dp/2+1.15,0,0,0,.06,1,.06]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xf2f2ee,-W/2+9.75,4.75,Dp/2+1.15,0,0,0,19.5,.08,.08],[new THREE.BoxGeometry(1,1,1),0xf2f2ee,-W/2+9.75,4.3,Dp/2+1.15,0,0,0,19.5,.05,.05]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xe2dfd6,W/2-6.2,3.62,Dp/2+.7,0,0,0,12.4,.25,1.4],[new THREE.BoxGeometry(1,1,1),0x2f4fa8,W/2-8,.12,Dp/2+.9,-.06,0,0,7.5,.12,1.6],[new THREE.BoxGeometry(1,1,1),0xc0392b,W/2-8,.2,Dp/2+.15,0,0,0,7.5,.06,.1]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xc4806e,0,.08,Dp/2+2.2,0,0,0,W+4,.16,2.6],[new THREE.BoxGeometry(1,1,1),0xe9c032,0,.1,Dp/2+3.5,0,0,0,W+4,.2,.14]);
+  S.push([new THREE.BoxGeometry(1,1,1),0xb23a2c,-W/2-3,1.8,-1,0,0,0,6,3.6,8]);// casa roja del lado izquierdo
+  g.add(mesh(mergeParts(S),VCM,0,0,0));
+  const rd=makeRedila(0xf4f4f4,[]);rd.position.set(-2.6,0,Dp/2+4.3);rd.rotation.y=-Math.PI/2;g.add(rd);const car=makeCarNPC(0xf2f2f2,false);car.position.set(W/2-4.5,0,Dp/2-.8);car.rotation.y=Math.PI/2;g.add(car);
+  bakeGroup(g,null);
+  const v=randVillager('man');const p=toqW(-6,Dp/2+1.2);v.position.set(p[0],0,p[1]);v.rotation.y=TOQ.th;scene.add(v);TOQ.vend={g:v,cd:2,r0:TOQ.th};
+  addRect(TOQ.C[0],TOQ.C[1],TOQ.th,W,Dp,H);{const q=toqW(-2.6,Dp/2+4.3);addRect(q[0],q[1],TOQ.th+Math.PI/2,2.3,5.2,2.5)}
+  const l=toqW(-W/2+9.75,Dp/2);addLabel('Refaccionaria Toques',l[0],H+1.2,l[1],'place',110)}
+const TOQ_LINES=['¿Qué refacción busca, jefe?','¡Bujías, bandas y filtros, pásele!','¿Pa’ qué modelo es su camioneta?','Si no la tengo, se la consigo pa’ mañana.','¿Le checo la batería?'];
+function toqFrame(dt){const t=TOQ.vend;if(!t)return;const a=actor(),x=t.g.position.x,z=t.g.position.z,d=Math.hypot(x-a.x,z-a.z);t.g.visible=d<110&&!INSIDE;if(!t.g.visible)return;t.cd-=dt;const T2=performance.now()/1000;
+  animVillager(t.g,0,0,T2);let want=t.r0;if(d<8){want=Math.atan2(a.x-x,a.z-z);if(d<6&&t.cd<=0){t.cd=20;say(t.g,pick(TOQ_LINES))}}let dh=want-t.g.rotation.y;dh=Math.atan2(Math.sin(dh),Math.cos(dh));t.g.rotation.y+=dh*Math.min(1,dt*3)}
 // --- Hotel San Benito (Prolongación Benito Juárez esquina Olimpiada del 68): edificio en U de dos pisos, pilastras blancas con piedra laqueada, pórtico con techo de cuatro aguas, caseta de vigilancia y reja negra
 const HOTEL=(()=>{const u=[.868,-.496],n=[-.496,-.868],O=[38.3,-62.8];return{u,n,O,th:Math.atan2(-n[0],-n[1]),W:36,D:36}})();
 function hotelW(lx,lz){const{u,n,O}=HOTEL;return[O[0]+u[0]*lx-n[0]*lz,O[1]+u[1]*lx-n[1]*lz]}// lz negativo = hacia adentro del terreno
@@ -1940,7 +1983,7 @@ function buildHotel(){const g=new THREE.Group();g.position.set(HOTEL.O[0],0,HOTE
   const cw=hotelW(0,-DD/2);addRect(...hotelW(0,-DD+5),HOTEL.th,HOTEL.W-2,10.4,8);addRect(...hotelW(-W+4,-DD/2-2),HOTEL.th,8,20,8);addRect(...hotelW(W-4,-DD/2-2.5),HOTEL.th,8,19,8);
   addRect(...hotelW((-W-5)/2,0),HOTEL.th,W-5,.4,2);addRect(...hotelW((6.5+W-7)/2,0),HOTEL.th,W-13.5,.4,2);addCircle(...hotelW(3.2,-1.6),1,3);
   addLabel('Hotel San Benito',cw[0],9.5,cw[1],'place',120)}
-function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();agroClear();gs2Clear();llaClear();gueClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
+function build(){ganMove();carnClearHouses();portClear();hotelClear();gasClear();hgClear();locClear();banClear();palaClear();sanClear();mtbClear();tlaClear();agroClear();gs2Clear();llaClear();gueClear();toqClear();{const h=D.houses,o=[];for(let i=0;i<h.length;i+=8)if(Math.hypot(h[i]+13.6,h[i+1]+47.2)>1.5&&Math.hypot(h[i]-28.9,h[i+1]+40.3)>1.5)for(let k=0;k<8;k++)o.push(h[i+k]);D.houses=o}// la casita pegada a la fachada del palacio estorba la escalera derecha; la casa junto a la fuente de tinajas tampoco va: ahí es toda la glorieta
   parqPoly();{const T=D.trees,o=[];for(let i=0;i<T.length;i+=3)if(!pip(T[i],T[i+1],PARQ.P.concat([PARQ.P[0]]))&&!pip(T[i],T[i+1],GLO.plaza))o.push(T[i],T[i+1],T[i+2]);D.trees=o}
   const[XMIN,XMAX,ZMIN,ZMAX]=D.bounds;
   // ground
@@ -2864,7 +2907,7 @@ const SKINS=[0xb07850,0x8d5a3b,0xc68e62,0x9a6a48],SHIRTS2=[0xd94f3d,0x3d7dd9,0xf
 function randVillager(kind){const fem=kind==='fem'||(kind!=='man'&&Math.random()<.5);return makeVillager({fem,kid:kind==='kid',shirt:pick(SHIRTS2),pants:pick([0x33405a,0x5a4632,0x2c3550,0x3a3a3a]),skirt:pick(SKIRTS),skin:pick(SKINS),hair:pick([0x1e140e,0x2b1a0e,0x14100c,0x4a3020]),hat:!fem&&Math.random()<.6,hatC:pick([0xd9b56a,0xf2ede2,0x6b4a2f]),sleeve:Math.random()<.5,ribbon:pick([0xc0392b,0xf2a516,0x3d7dd9])})}
 function lifeAdd(o){LIFE.npcs.push(o);scene.add(o.g);return o}
 
-function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();buildAgro();buildGas2();buildLlantera();buildGueros();const[cx,cz]=townC();
+function lifeInit(){bubbleInit();buildPortales();buildTaxis();buildCalle();buildHotel();buildPresidente();buildGasolinera();buildHotelGas();buildLocales();buildBanco();buildPalapa();buildSancho();buildMontebuey();buildTlapaleria();buildAgro();buildGas2();buildLlantera();buildGueros();buildToques();const[cx,cz]=townC();
   // más gente caminando por las banquetas
   const town=roadSegs.filter(s=>(s.t==='r'||s.t==='u'||s.t==='s')&&Math.hypot((s.ax+s.bx)/2-cx,(s.az+s.bz)/2-cz)<480&&Math.hypot(s.bx-s.ax,s.bz-s.az)>25);
   for(let i=0;i<18&&town.length;i++){const s=town[Math.floor(Math.random()*town.length)],g=randVillager(i%6===5?'kid':null);scene.add(g);
@@ -3073,7 +3116,7 @@ window.JUAR_DIAG=()=>({AU:AU.on,ctx:AU.ctx&&AU.ctx.state,vozAny:VOZ.any&&VOZ.any
   mode:P.mode,inside:!!INSIDE,playing,night:+nightF.toFixed(2),crowd:crowd&&{N:crowd.N,running:crowd.running,moving:crowd.moving,wait:crowd.wait,s0:+crowd.s0.toFixed(1),x0:+crowd.xs[0].toFixed(1),z0:+crowd.zs[0].toFixed(1),dist:Math.round(Math.hypot(actor().x-crowd.xs[0],actor().z-crowd.zs[0])),vis:crowd.parts[0].m.visible},
   amb:{w:AMB.w.filter(e=>e.g.visible).length,r:AMB.r.filter(e=>e.g.visible).length,bump:+AMB.bump.toFixed(2),qcd:+AMB.qcd.toFixed(1)},mp:{status:MP.status,cab:MP.cab,peers:MP.peers.size}});
 window.JUAR_VOZ=(t)=>speakLine(t||'¡Quítate, zorimbo!',{},1,'prio');
-function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);sanFrame(dt);tlaFrame(dt);agroFrame(dt);gs2Frame(dt);llaFrame(dt);gueFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
+function ambFrame(dt){if(GLO.tr)GLO.tr.rotation.y-=dt*.22;calleFrame(dt);presFrame(dt);gasFrame(dt);entFrame(dt);palaFrame(dt);sanFrame(dt);tlaFrame(dt);agroFrame(dt);gs2Frame(dt);llaFrame(dt);gueFrame(dt);toqFrame(dt);if(!AMB.ready)return;const a=actor(),out=!INSIDE,T3=LIFE.t;AMB.t-=dt;const night=nightF>.6;
   // si alguien se te atraviesa y no te deja pasar, tu vaquero(a) le reclama
   const me=P.mode==='foot'?P.pos:P.mode==='horse'?H.pos:P.mode==='truck'?T.pos:null;AMB.qcd-=dt;
   if(me&&out&&playing){const rr=P.mode==='horse'?1.3:P.mode==='truck'?2.2:.75;let hit=null;
