@@ -630,12 +630,14 @@ const labels=[];
 function makeLabel(text,kind){
   const fs=kind==='street'?34:kind==='name'?30:42,pad=12;
   const c=document.createElement('canvas'),g=c.getContext('2d');g.font=`700 ${fs}px "Work Sans",sans-serif`;
-  const w=Math.ceil(g.measureText(text).width)+pad*2,h=fs+pad*1.6;c.width=w;c.height=h;
+  const L=String(text).split('\n'),fs2=Math.round(fs*.72);text=L[0];// renglones extra, más chicos (p. ej. un apodo entre paréntesis)
+  let w0=g.measureText(text).width;g.font=`italic 600 ${fs2}px "Work Sans",sans-serif`;for(const l of L.slice(1))w0=Math.max(w0,g.measureText(l).width);
+  const w=Math.ceil(w0)+pad*2,h0=fs+pad*1.6,h=h0+(L.length-1)*fs2*1.15;c.width=w;c.height=h;
   g.font=`700 ${fs}px "Work Sans",sans-serif`;g.textBaseline='middle';
   const bg=kind==='street'?'#1f5d3a':kind==='name'?'rgba(16,30,20,.75)':'#f2a516',fg=kind==='place'?'#2a1a05':'#fbf3e2';
   g.fillStyle=bg;const r=kind==='street'?6:h/2;g.beginPath();g.moveTo(r,0);g.arcTo(w,0,w,h,r);g.arcTo(w,h,0,h,r);g.arcTo(0,h,0,0,r);g.arcTo(0,0,w,0,r);g.fill();
   if(kind==='street'){g.strokeStyle='#fbf3e2';g.lineWidth=3;g.strokeRect(4,4,w-8,h-8)}
-  g.fillStyle=fg;g.fillText(text,pad,h/2+1);
+  g.fillStyle=fg;if(L.length>1){g.textAlign='center';g.fillText(text,w/2,h0/2+1);g.font=`italic 600 ${fs2}px "Work Sans",sans-serif`;L.slice(1).forEach((l,i)=>g.fillText(l,w/2,h0-pad*.3+fs2*(.5+i*1.15)))}else g.fillText(text,pad,h/2+1);
   const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthWrite:false,fog:false}));
   const k=kind==='street'?1/72:kind==='name'?1/125:1/58;s.scale.set(w*k,h*k,1);s.renderOrder=5;return s}
@@ -3181,7 +3183,7 @@ function hud(dt){toastT-=dt;if(toastT<0)$('toast').style.opacity=0;if(mapOpen){b
     else html=`<h3>${m.name}</h3>Vacas en el corral: <b>${active.n||0} de ${cows.filter(c=>c.main).length}</b> · <span class="t">${fmt(active.t)}</span>`;
     html+='<br><button id="cancel" type="button">Cancelar misión</button>'}
   if(html!==lastObj){$('obj').innerHTML=html;lastObj=html;const cb=$('cancel');if(cb)cb.addEventListener('pointerdown',e=>{e.stopPropagation();endMission(false,'Misión cancelada')})}
-  const r=roadNear(a.x,a.z,14,true);$('place').textContent=INSIDE?INSIDE.name:r?D.names[r.s.n]:'';$('clock').textContent=clockText();
+  const r=roadNear(a.x,a.z,14,true);$('place').textContent=INSIDE?INSIDE.name:r?String(D.names[r.s.n]||'').replace('\n',' '):'';$('clock').textContent=clockText();
   const cp=camera.position;for(const l of labels)l.s.visible=Math.hypot(l.s.position.x-cp.x,l.s.position.z-cp.z)<l.range}
 
 
